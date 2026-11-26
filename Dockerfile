@@ -23,13 +23,15 @@ COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/src/data/market-holidays.json ./src/data/market-holidays.json
 COPY --from=builder /app/package.json ./package.json
 
-# 預設資料庫目錄對齊 /app/.scratch/market-cache，100% 向後相容 QNAP 既定掛載
-# 如需自訂路徑，可在執行時透過環境變數 LAKEHOUSE_DB_PATH 覆寫
-RUN mkdir -p /app/.scratch/market-cache
+# 預設資料庫與獨立加密金鑰庫目錄（Spec 0251 T07：物理隔離且以非特權 node 進程執行）
+RUN mkdir -p /app/.scratch/market-cache /app/.scratch/vault \
+  && chown -R node:node /app/.scratch
 
-VOLUME ["/app/.scratch/market-cache"]
+VOLUME ["/app/.scratch/market-cache", "/app/.scratch/vault"]
 EXPOSE 3000
 STOPSIGNAL SIGTERM
+
+USER node
 
 HEALTHCHECK --interval=60s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/healthz || exit 1

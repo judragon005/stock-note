@@ -426,12 +426,14 @@ function createMarketApiMiddleware(customDbPath) {
     // 0.05 GET /api/market/macro (Spec 0209 Tickets 02, 03, 05 宏觀戰情室 3.0 即時脈搏與市場廣度端點)
     if (pathname === '/api/market/macro' && (req.method || 'GET').toUpperCase() === 'GET') {
       const headers = req.headers || {};
-      const fredApiKey = headers['x-fred-key'] || process.env.FRED_API_KEY || '';
-      const finmindApiKey = headers['x-finmind-key'] || process.env.FINMIND_API_KEY || '';
-      const finnhubApiKey = headers['x-finnhub-key'] || process.env.FINNHUB_API_KEY || '';
-      const fmpApiKey = headers['x-fmp-key'] || process.env.FMP_API_KEY || '';
-      const tiingoApiKey = headers['x-tiingo-key'] || process.env.TIINGO_API_KEY || '';
-      const alphaVantageApiKey = headers['x-alphavantage-key'] || process.env.ALPHAVANTAGE_API_KEY || '';
+      const { getProviderSecretWithEnvFallback } = require('./vault-db-core.cjs');
+      const fredApiKey = headers['x-fred-key'] || getProviderSecretWithEnvFallback('fred', 'FRED_API_KEY');
+      const finmindApiKey = headers['x-finmind-key'] || getProviderSecretWithEnvFallback('finmind', 'FINMIND_API_KEY');
+      const finnhubApiKey = headers['x-finnhub-key'] || getProviderSecretWithEnvFallback('finnhub', 'FINNHUB_API_KEY');
+      const fmpApiKey = headers['x-fmp-key'] || getProviderSecretWithEnvFallback('fmp', 'FMP_API_KEY');
+      const tiingoApiKey = headers['x-tiingo-key'] || getProviderSecretWithEnvFallback('tiingo', 'TIINGO_API_KEY');
+      const alphaVantageApiKey =
+        headers['x-alphavantage-key'] || getProviderSecretWithEnvFallback('alphavantage', 'ALPHAVANTAGE_API_KEY');
 
       const forceRefresh = query.refresh === '1' || query.refresh === 'true';
       const now = Date.now();
@@ -596,8 +598,12 @@ function createMarketApiMiddleware(customDbPath) {
       return res.end(JSON.stringify(status));
     }
 
-    // 0.2 POST /api/market/backfill-all (Spec 0168 / Ticket 08)
+    // 0.2 POST /api/market/backfill-all (Spec 0168 / Spec 0251 T05 POST-only guard)
     if (pathname === '/api/market/backfill-all') {
+      if ((req.method || 'GET').toUpperCase() !== 'POST') {
+        res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'POST' });
+        return res.end(JSON.stringify({ error: 'METHOD_NOT_ALLOWED', message: '僅允許 POST 請求' }));
+      }
       const { triggerBackfillTask, getBackfillGlobalStatus } = require('./backfill-full-market-history.cjs');
       const targetMarket = (query.market || 'ALL').toUpperCase();
       const targetDays = query.days === 'auto' || !query.days ? 'auto' : (parseInt(query.days, 10) || 250);
@@ -617,8 +623,12 @@ function createMarketApiMiddleware(customDbPath) {
       );
     }
 
-    // 0.3 POST /api/market/backfill-cancel (Spec 0187 / Ticket 03)
+    // 0.3 POST /api/market/backfill-cancel (Spec 0187 / Spec 0251 T05 POST-only guard)
     if (pathname === '/api/market/backfill-cancel') {
+      if ((req.method || 'GET').toUpperCase() !== 'POST') {
+        res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'POST' });
+        return res.end(JSON.stringify({ error: 'METHOD_NOT_ALLOWED', message: '僅允許 POST 請求' }));
+      }
       const { cancelBackfillTask, getBackfillGlobalStatus } = require('./backfill-full-market-history.cjs');
       const cancelRes = cancelBackfillTask();
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -631,8 +641,12 @@ function createMarketApiMiddleware(customDbPath) {
       );
     }
 
-    // 0.4 POST /api/market/backfill-reset (Spec 0187 / Ticket 03)
+    // 0.4 POST /api/market/backfill-reset (Spec 0187 / Spec 0251 T05 POST-only guard)
     if (pathname === '/api/market/backfill-reset') {
+      if ((req.method || 'GET').toUpperCase() !== 'POST') {
+        res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'POST' });
+        return res.end(JSON.stringify({ error: 'METHOD_NOT_ALLOWED', message: '僅允許 POST 請求' }));
+      }
       const { resetBackfillGlobalStatus, getBackfillGlobalStatus } = require('./backfill-full-market-history.cjs');
       const resetRes = resetBackfillGlobalStatus();
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });

@@ -1,5 +1,5 @@
 import { calculateHoldingsAttribution } from './engine/attributionEngine';
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   TradeRecord,
   MarketType,
@@ -48,38 +48,14 @@ import { usePriceAutoRefresh } from './hooks/usePriceAutoRefresh';
 import { Header } from './components/Header';
 import { SummaryCards } from './components/SummaryCards';
 import { AllocationChart } from './components/AllocationChart';
-import { PortfolioGrowthChart } from './components/PortfolioGrowthChart';
 import { HoldingsTable } from './components/HoldingsTable';
-import { TradeHistoryTable } from './components/TradeHistoryTable';
-import { CashLedgerWorkspace } from './components/CashLedgerWorkspace';
-import { DividendLogView } from './components/DividendLogView';
-import { TradeModal } from './components/TradeModal';
-import { EnhancedImportModal } from './components/EnhancedImportModal';
 import { ImportDeduplicationMode } from './engine/tradeDeduplicator';
-import { CorporateActionScannerModal } from './components/CorporateActionScannerModal';
-import { BrokerAccountsModal } from './components/BrokerAccountsModal';
-import { FrictionCenterModal } from './components/FrictionCenterModal';
-import { XirrDetailModal } from './components/XirrDetailModal';
-import { OmniTechnicalInspectorModal } from './components/OmniTechnicalInspectorModal';
-import { FinancialForensicModal } from './components/financial/FinancialForensicModal';
-import { EquityDeepDiveModal } from './components/equityDeepDive/EquityDeepDiveModal';
-import { MarginStressModal } from './components/MarginStressModal';
 import { WorkspaceTabs, WorkspaceTabKey } from './components/WorkspaceTabs';
-import { WarRoomWorkspace } from './components/WarRoomWorkspace';
 import {
   loadTargetAllocations,
   loadActiveTargetAllocationId,
   DEFAULT_MARKET_ALLOCATION,
 } from './utils/allocationStorage';
-import { MuscleBookerWorkspace } from './components/MuscleBookerWorkspace';
-import { ZavySlowWealthWorkspace } from './components/zavy/ZavySlowWealthWorkspace';
-import { ChipsWorkspace } from './components/ChipsWorkspace';
-import { FirePlanningWorkspace } from './components/FirePlanningWorkspace';
-import { SettingsWorkspace } from './components/SettingsWorkspace';
-import { BehavioralAuditWorkspace } from './components/BehavioralAuditWorkspace';
-import { StockAnalysisWorkspace } from './components/analysis/StockAnalysisWorkspace';
-import { AiForceDashboardView } from './components/aiForceDashboard/AiForceDashboardView';
-import { ReconciliationModal } from './components/ReconciliationModal';
 import { syncTradesWithCashTransactions, calculateAccountBalances, aggregateInterestIncomeDetails, reconcilePendingDividendTrades } from './engine/cashLedgerEngine';
 import { calculatePortfolioXirr, calculateSecurityXirr, XirrResult, CashFlowEvent } from './engine/xirrCalculator';
 import { calculatePortfolioExposure, calculateActiveMarginDebt } from './engine/riskExposureEngine';
@@ -90,10 +66,102 @@ import { buildTaxComplianceStatus } from './engine/taxComplianceEngine';
 import { CorporateActionSessionCache, scanCorporateActions } from './engine/corporateActionScanner';
 import { initializeStorageAsync } from './utils/storage';
 import { createSystemSnapshot, exportFullDatabaseJSON, importFullDatabaseJSON } from './utils/db';
-import { ExportDatabaseModal } from './components/ExportDatabaseModal';
 import { StockTrackerUnifiedArchiveV2 } from './types/stock';
 import { useMarketCatchupSync } from './hooks/useMarketCatchupSync';
 import { WorkspaceErrorBoundary } from './components/common/WorkspaceErrorBoundary';
+import { migrateLegacyPlaintextApiKeys } from './engine/apiKeyStorage';
+
+// Spec 0251 T11: 非首屏 13 個工作區視圖全量 React.lazy 動態載入（保留首屏 portfolio 同步零閃爍）
+const PortfolioGrowthChart = lazy(() =>
+  import('./components/PortfolioGrowthChart').then((m) => ({ default: m.PortfolioGrowthChart }))
+);
+const TradeHistoryTable = lazy(() =>
+  import('./components/TradeHistoryTable').then((m) => ({ default: m.TradeHistoryTable }))
+);
+const CashLedgerWorkspace = lazy(() =>
+  import('./components/CashLedgerWorkspace').then((m) => ({ default: m.CashLedgerWorkspace }))
+);
+const DividendLogView = lazy(() =>
+  import('./components/DividendLogView').then((m) => ({ default: m.DividendLogView }))
+);
+const WarRoomWorkspace = lazy(() =>
+  import('./components/WarRoomWorkspace').then((m) => ({ default: m.WarRoomWorkspace }))
+);
+const MuscleBookerWorkspace = lazy(() =>
+  import('./components/MuscleBookerWorkspace').then((m) => ({ default: m.MuscleBookerWorkspace }))
+);
+const ZavySlowWealthWorkspace = lazy(() =>
+  import('./components/zavy/ZavySlowWealthWorkspace').then((m) => ({ default: m.ZavySlowWealthWorkspace }))
+);
+const ChipsWorkspace = lazy(() =>
+  import('./components/ChipsWorkspace').then((m) => ({ default: m.ChipsWorkspace }))
+);
+const FirePlanningWorkspace = lazy(() =>
+  import('./components/FirePlanningWorkspace').then((m) => ({ default: m.FirePlanningWorkspace }))
+);
+const SettingsWorkspace = lazy(() =>
+  import('./components/SettingsWorkspace').then((m) => ({ default: m.SettingsWorkspace }))
+);
+const BehavioralAuditWorkspace = lazy(() =>
+  import('./components/BehavioralAuditWorkspace').then((m) => ({ default: m.BehavioralAuditWorkspace }))
+);
+const StockAnalysisWorkspace = lazy(() =>
+  import('./components/analysis/StockAnalysisWorkspace').then((m) => ({ default: m.StockAnalysisWorkspace }))
+);
+const AiForceDashboardView = lazy(() =>
+  import('./components/aiForceDashboard/AiForceDashboardView').then((m) => ({ default: m.AiForceDashboardView }))
+);
+
+// Spec 0251 T12: 全站 12 顆彈窗 React.lazy + 條件掛載（未開啟零下載）
+const TradeModal = lazy(() => import('./components/TradeModal').then((m) => ({ default: m.TradeModal })));
+const EnhancedImportModal = lazy(() =>
+  import('./components/EnhancedImportModal').then((m) => ({ default: m.EnhancedImportModal }))
+);
+const CorporateActionScannerModal = lazy(() =>
+  import('./components/CorporateActionScannerModal').then((m) => ({ default: m.CorporateActionScannerModal }))
+);
+const BrokerAccountsModal = lazy(() =>
+  import('./components/BrokerAccountsModal').then((m) => ({ default: m.BrokerAccountsModal }))
+);
+const FrictionCenterModal = lazy(() =>
+  import('./components/FrictionCenterModal').then((m) => ({ default: m.FrictionCenterModal }))
+);
+const XirrDetailModal = lazy(() =>
+  import('./components/XirrDetailModal').then((m) => ({ default: m.XirrDetailModal }))
+);
+const OmniTechnicalInspectorModal = lazy(() =>
+  import('./components/OmniTechnicalInspectorModal').then((m) => ({ default: m.OmniTechnicalInspectorModal }))
+);
+const FinancialForensicModal = lazy(() =>
+  import('./components/financial/FinancialForensicModal').then((m) => ({ default: m.FinancialForensicModal }))
+);
+const EquityDeepDiveModal = lazy(() =>
+  import('./components/equityDeepDive/EquityDeepDiveModal').then((m) => ({ default: m.EquityDeepDiveModal }))
+);
+const MarginStressModal = lazy(() =>
+  import('./components/MarginStressModal').then((m) => ({ default: m.MarginStressModal }))
+);
+const ReconciliationModal = lazy(() =>
+  import('./components/ReconciliationModal').then((m) => ({ default: m.ReconciliationModal }))
+);
+const ExportDatabaseModal = lazy(() =>
+  import('./components/ExportDatabaseModal').then((m) => ({ default: m.ExportDatabaseModal }))
+);
+
+const WorkspaceSuspenseFallback: React.FC = () => (
+  <div
+    className="glass-card"
+    style={{
+      padding: '32px',
+      margin: '16px 0',
+      textAlign: 'center',
+      color: 'var(--text-secondary)',
+      fontSize: '0.95rem',
+    }}
+  >
+    載入工作區模組中...
+  </div>
+);
 
 export const App: React.FC = () => {
   const [isStorageInitialized, setIsStorageInitialized] = useState(false);
@@ -140,6 +208,7 @@ export const App: React.FC = () => {
   // 非同步初始化 IndexedDB 與狀態同步
   const loadAllFromDB = useCallback(async () => {
     try {
+      migrateLegacyPlaintextApiKeys().catch(() => undefined);
       const data = await initializeStorageAsync();
       const { updatedTrades: reconciledTrades } = reconcilePendingDividendTrades(data.trades);
       setTrades(reconciledTrades);
@@ -197,10 +266,12 @@ export const App: React.FC = () => {
     saveApiKeysConfigToStorage(keys);
   };
 
-  // 監聽並持久化 accountingView
+  // 監聽並持久化 accountingView (Spec 0251 T09: Boot Hydration Gate)
   useEffect(() => {
-    saveAccountingViewToStorage(accountingView);
-  }, [accountingView]);
+    if (isStorageInitialized) {
+      saveAccountingViewToStorage(accountingView);
+    }
+  }, [accountingView, isStorageInitialized]);
 
   // 監聽並將色彩主題套用到 DOM
   useEffect(() => {
@@ -289,10 +360,12 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  // 持久化交易紀錄
+  // 持久化交易紀錄 (Spec 0251 T09: Boot Hydration Gate 阻斷冷啟動範例資料覆毀真實 IDB 帳本)
   useEffect(() => {
-    saveTradesToStorage(trades);
-  }, [trades]);
+    if (isStorageInitialized) {
+      saveTradesToStorage(trades);
+    }
+  }, [trades, isStorageInitialized]);
 
   // 持久化自訂市價快照
   useEffect(() => {
@@ -793,24 +866,20 @@ export const App: React.FC = () => {
         console.error('Failed to import full database from unified archive:', err);
       }
 
-      // 2. 狀態機與持久層全面同態更新
+      // 2. 狀態機全面同態更新（由受水合閘門保護之 useEffect 單次持久化，消除雙寫競態）
       const p = unifiedArchive.payload;
       setTrades(finalTrades);
-      saveTradesToStorage(finalTrades);
 
       if (p.brokerAccounts && p.brokerAccounts.length > 0) {
         setAccounts(p.brokerAccounts);
-        saveBrokerAccountsToStorage(p.brokerAccounts);
       }
 
       if (p.cashTransactions && p.cashTransactions.length > 0) {
         setCashTransactions(p.cashTransactions);
-        saveCashTransactionsToStorage(p.cashTransactions);
       }
 
       if (p.loanRecords && p.loanRecords.length > 0) {
         setLoanRecords(p.loanRecords);
-        saveLoanRecordsToStorage(p.loanRecords);
       }
 
       if (p.corporateActions && p.corporateActions.length > 0) {
@@ -1111,6 +1180,7 @@ export const App: React.FC = () => {
       )}
 
       {/* 活頁: ⚡ 主力戰情室 (AI Force Decision Dashboard) */}
+      <Suspense fallback={<WorkspaceSuspenseFallback />}>
       {activeTab === 'aiforce' && (
         <AiForceDashboardView
           initialSymbol={aiForceTarget.symbol}
@@ -1347,8 +1417,12 @@ export const App: React.FC = () => {
           usdRate={usdToTwdRate}
         />
       )}
+      </Suspense>
 
+      {/* Spec 0251 T12: 全站 12 顆彈窗條件掛載 + React.lazy（未開啟零 chunk 下載） */}
+      <Suspense fallback={null}>
       {/* 交易錄入與編輯彈窗 */}
+      {isModalOpen && (
       <TradeModal
         isOpen={isModalOpen}
         onClose={() => {
@@ -1364,16 +1438,20 @@ export const App: React.FC = () => {
         trades={trades}
         accounts={accounts}
       />
+      )}
 
       {/* 券商帳戶與費率管理彈窗 */}
+      {isBrokerAccountsOpen && (
       <BrokerAccountsModal
         isOpen={isBrokerAccountsOpen}
         onClose={() => setIsBrokerAccountsOpen(false)}
         accounts={accounts}
         onSaveAccounts={setAccounts}
       />
+      )}
 
       {/* 交易摩擦成本深度分析儀彈窗 */}
+      {isFrictionCenterOpen && (
       <FrictionCenterModal
         isOpen={isFrictionCenterOpen}
         onClose={() => setIsFrictionCenterOpen(false)}
@@ -1382,16 +1460,20 @@ export const App: React.FC = () => {
         selectedAccountId={selectedAccountId}
         taxComplianceStatus={taxComplianceStatus}
       />
+      )}
 
       {/* 智慧掃描公司行動彈窗 */}
+      {isScannerOpen && (
       <CorporateActionScannerModal
         isOpen={isScannerOpen}
         onClose={() => setIsScannerOpen(false)}
         trades={trades}
         onApplyActions={handleApplyCorporateActions}
       />
+      )}
 
       {/* 增強型 CSV / JSON 智慧匯入精靈彈窗 */}
+      {isEnhancedImportModalOpen && (
       <EnhancedImportModal
         isOpen={isEnhancedImportModalOpen}
         onClose={() => setIsEnhancedImportModalOpen(false)}
@@ -1399,8 +1481,10 @@ export const App: React.FC = () => {
         existingTrades={trades}
         onConfirmImport={handleConfirmEnhancedImport}
       />
+      )}
 
       {/* 系統全態封包匯出確認彈窗 (Spec 0234) */}
+      {isExportDatabaseModalOpen && (
       <ExportDatabaseModal
         isOpen={isExportDatabaseModalOpen}
         onClose={() => setIsExportDatabaseModalOpen(false)}
@@ -1410,8 +1494,10 @@ export const App: React.FC = () => {
         loansCount={loanRecords.length}
         onConfirmExport={handleConfirmExportDatabase}
       />
+      )}
 
       {/* XIRR 現金流明細與收斂診斷透視彈窗 */}
+      {xirrModalState.isOpen && (
       <XirrDetailModal
         isOpen={xirrModalState.isOpen}
         onClose={() => setXirrModalState((prev) => ({ ...prev, isOpen: false }))}
@@ -1421,8 +1507,10 @@ export const App: React.FC = () => {
         cashFlows={xirrModalState.cashFlows}
         currency={xirrModalState.currency}
       />
+      )}
 
       {/* 質押維持率極端壓力測試與追繳逆運算模擬器彈窗 */}
+      {isMarginStressOpen && (
       <MarginStressModal
         isOpen={isMarginStressOpen}
         onClose={() => setIsMarginStressOpen(false)}
@@ -1430,8 +1518,10 @@ export const App: React.FC = () => {
         loans={loanRecords}
         usdToTwdRate={usdToTwdRate}
       />
+      )}
 
       {/* 跨券商持倉對帳審計與匯入衝突消解器彈窗 */}
+      {isReconciliationOpen && (
       <ReconciliationModal
         isOpen={isReconciliationOpen}
         onClose={() => setIsReconciliationOpen(false)}
@@ -1440,8 +1530,10 @@ export const App: React.FC = () => {
         selectedAccountId={selectedAccountId}
         accounts={accounts}
       />
+      )}
 
       {/* 全市場個股全技術指標透視分析彈窗 */}
+      {omniModalState.isOpen && (
       <OmniTechnicalInspectorModal
         isOpen={omniModalState.isOpen}
         onClose={() => setOmniModalState((prev) => ({ ...prev, isOpen: false }))}
@@ -1449,8 +1541,10 @@ export const App: React.FC = () => {
         initialMarket={omniModalState.market}
         holdings={holdings}
       />
+      )}
 
       {/* 穿透式財報深度戰情室與防雷鑑識彈窗 */}
+      {financialForensicState.isOpen && (
       <FinancialForensicModal
         isOpen={financialForensicState.isOpen}
         onClose={() => setFinancialForensicState((prev) => ({ ...prev, isOpen: false }))}
@@ -1460,8 +1554,10 @@ export const App: React.FC = () => {
         fmpApiKey={apiKeys.fmpApiKey}
         finmindToken={apiKeys.finmindToken}
       />
+      )}
 
       {/* 全市場個股 7 步深度投研與決策閉環視窗 (Debt #0037 / Spec 0173) */}
+      {deepDiveState.isOpen && (
       <EquityDeepDiveModal
         isOpen={deepDiveState.isOpen}
         onClose={() => setDeepDiveState((prev) => ({ ...prev, isOpen: false }))}
@@ -1471,6 +1567,8 @@ export const App: React.FC = () => {
         holdings={holdings}
         input={deepDiveResolvedInput}
       />
+      )}
+      </Suspense>
     </div>
   );
 };

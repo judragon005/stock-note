@@ -1,7 +1,7 @@
 # 技術債 0046：中央金鑰庫與私有雲全端代理架構 (Centralized Key Vault & NAS Proxy Mesh)
 
 - **建立日期**：2026-10-09
-- **狀態**：`OPEN`
+- **狀態**：`RESOLVED` (已於 v9.33.0 / Spec 0251 / ADR 0251 / Issue #617 完整解決)
 - **關聯規格**：[Spec 0175](file:///d:/APP/%E8%82%A1%E7%A5%A8%E7%B4%80%E9%8C%84/docs/specs/0175-api-key-probe-csp-cors-and-endpoint-repair-spec.md)、[Spec 0168](file:///d:/APP/%E8%82%A1%E7%A5%A8%E7%B4%80%E9%8C%84/docs/specs/0168-zero-csv-dual-market-backfill-and-unified-api-key-console-spec.md)
 - **嚴重性**：Medium (架構完整性與跨裝置體驗演進)
 

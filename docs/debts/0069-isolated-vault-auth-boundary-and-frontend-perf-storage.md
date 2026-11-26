@@ -1,7 +1,7 @@
 # Debt 0069: 獨立 Vault 加密隔離、NAS 認證邊界與前端 Code-Splitting／儲存競態瘦身 (Wave 4)
 
 - **優先級 (Priority)**: `P2`
-- **狀態 (Status)**: `OPEN`
+- **狀態 (Status)**: `RESOLVED` (已於 v9.33.0 / Spec 0251 / ADR 0251 / Issue #617 Wave 4 完整解決)
 - **發現來源**: Spec 0247 五路正交法醫審計 (Issue `#609`)
 - **標籤**: `Security` · `Architecture` · `Performance` · `Storage` · `Wave4`
 - **預計觸發時機**: Wave 4（規劃為 `Spec 0251`，與 [Debt 0046](0046-centralized-key-vault-and-nas-proxy-mesh.md) 一併清償）

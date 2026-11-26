@@ -236,6 +236,45 @@ export async function dbPut<T>(storeName: StoreName, value: T): Promise<void> {
   });
 }
 
+const storeWriteQueues = new Map<StoreName, Promise<void>>();
+
+function enqueueStoreWrite(storeName: StoreName, task: () => Promise<void>): Promise<void> {
+  const prev = storeWriteQueues.get(storeName) ?? Promise.resolve();
+  const next = prev.catch(() => undefined).then(task);
+  const tracked = next.catch(() => undefined);
+  storeWriteQueues.set(storeName, tracked);
+  return next;
+}
+
+/**
+ * 單一 readwrite 事務內原子清空並寫入整個 Store，並透過 per-store 佇列嚴格串行化 (Spec 0251 T08)
+ * 徹底根除分離式 dbClear().then(dbBatchPut) 造成的併發交錯與半空狀態競態
+ */
+export function dbReplaceStoreAtomic<T>(storeName: StoreName, values: T[]): Promise<void> {
+  const snapshot = Array.isArray(values) ? [...values] : [];
+  return enqueueStoreWrite(storeName, async () => {
+    const db = await openDB();
+    if (!db.objectStoreNames.contains(storeName)) {
+      return;
+    }
+    await new Promise<void>((resolve, reject) => {
+      try {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        store.clear();
+        for (const val of snapshot) {
+          store.put(val);
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(new Error('Transaction aborted'));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
+}
+
 /**
  * 批量寫入多筆資料 (批次事務)
  */
@@ -653,17 +692,11 @@ export async function exportFullDatabaseJSON(redactSensitive = false): Promise<s
       settingsMap.apiKeys = redactApiKeysMap(settingsMap.apiKeys);
     }
 
-    settings = settings.map((s) => {
-      if (s.key === 'apiKeys' && s.value && typeof s.value === 'object') {
-        return { ...s, value: redactApiKeysMap(s.value) };
-      }
-      return s;
-    });
-
     // Spec 0247 T04: 同步深層清洗歷史時光機快照內之明文金鑰副本
     snapshots = redactSnapshotsForExport(snapshots);
   }
 
+  // Spec 0251 T10: 僅輸出單份標準 payload（消除重複 data 雙份序列化，體積直降 ~50%；匯入端仍 100% 相容舊版 data）
   const exportObj: StockTrackerUnifiedArchiveV2 = {
     schemaVersion: '2.0.0',
     generator: 'StockTracker-Core',
@@ -686,15 +719,6 @@ export async function exportFullDatabaseJSON(redactSensitive = false): Promise<s
       totalLoans: loanRecords.length,
       totalCorporateActions: corporateActions.length,
     },
-    data: {
-      trades,
-      brokerAccounts,
-      cashTransactions,
-      loanRecords,
-      corporateActions,
-      snapshots,
-      settings,
-    },
   };
 
   return JSON.stringify(exportObj, null, 2);
@@ -713,37 +737,30 @@ export async function importFullDatabaseJSON(jsonStr: string): Promise<void> {
   const { trades, brokerAccounts, cashTransactions, loanRecords, snapshots, settings, corporateActions } = validated.data;
 
   if (trades) {
-    await dbClear('trades');
-    await dbBatchPut('trades', trades);
+    await dbReplaceStoreAtomic('trades', trades);
   }
   if (brokerAccounts) {
-    await dbClear('brokerAccounts');
-    await dbBatchPut('brokerAccounts', safeSanitizeObject(brokerAccounts));
+    await dbReplaceStoreAtomic('brokerAccounts', safeSanitizeObject(brokerAccounts));
   }
   if (cashTransactions) {
-    await dbClear('cashTransactions');
-    await dbBatchPut('cashTransactions', safeSanitizeObject(cashTransactions));
+    await dbReplaceStoreAtomic('cashTransactions', safeSanitizeObject(cashTransactions));
   }
   if (loanRecords) {
-    await dbClear('loanRecords');
-    await dbBatchPut('loanRecords', safeSanitizeObject(loanRecords));
+    await dbReplaceStoreAtomic('loanRecords', safeSanitizeObject(loanRecords));
   }
   if (snapshots) {
-    await dbClear('snapshots');
-    await dbBatchPut('snapshots', safeSanitizeObject(snapshots));
+    await dbReplaceStoreAtomic('snapshots', safeSanitizeObject(snapshots));
   }
   if (settings) {
-    await dbClear('settings');
     if (Array.isArray(settings)) {
-      await dbBatchPut('settings', safeSanitizeObject(settings));
+      await dbReplaceStoreAtomic('settings', safeSanitizeObject(settings));
     } else if (typeof settings === 'object') {
       const items = Object.entries(settings).map(([key, value]) => ({ key, value }));
-      await dbBatchPut('settings', safeSanitizeObject(items));
+      await dbReplaceStoreAtomic('settings', safeSanitizeObject(items));
     }
   }
   if (corporateActions) {
-    await dbClear('corporateActions');
-    await dbBatchPut('corporateActions', safeSanitizeObject(corporateActions));
+    await dbReplaceStoreAtomic('corporateActions', safeSanitizeObject(corporateActions));
   }
 }
 

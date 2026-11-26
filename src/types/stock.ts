@@ -687,8 +687,8 @@ export interface StockTrackerUnifiedArchiveV2 {
     totalLoans: number;
     totalCorporateActions: number;
   };
-  // 向下相容 V1 之 data 欄位
-  data: {
+  // 向下相容歷史 V1 備份之 data 欄位（Spec 0251 T10 新版匯出僅保留單份 payload）
+  data?: {
     trades: TradeRecord[];
     brokerAccounts: BrokerAccount[];
     cashTransactions: CashTransaction[];

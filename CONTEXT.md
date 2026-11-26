@@ -190,6 +190,22 @@ _Avoid_: Escape Broadcast Storm, Naive Overflow Reset
 阻斷式對話框（Modal Overlay）納入 `ModalShell` 堆疊與焦點陷阱管理（`z-index >= 1000`）；非阻斷浮動資訊氣泡（Floating Tooltip，如 `TermTooltip`）鎖定於 `--z-tooltip: 950` 層級，不納入彈窗堆疊且不穿透彈窗遮罩。
 _Avoid_: Tooltip-Modal Mixing, Unbounded z-999999
 
+**Isolated Key Vault (物理隔離加密金鑰庫)** _(新增於 Spec 0251 / ADR 0251)_:
+獨立於公開市場湖倉（`market_history.db`）之外的專屬加密憑證庫（`vault.db`），存放於獨立隔離目錄並以最小權限（`0600`）與 AES-256-GCM 保護，確保湖倉滾動備份（`VACUUM INTO`）永不外帶外部金融 API 金鑰。
+_Avoid_: Shared-DB Secret Table, Plaintext Key Store, XOR Obfuscation
+
+**Server-Side Credential Injection Mesh (後端代注憑證代理網格)** _(新增於 Spec 0251 / ADR 0251)_:
+NAS 在線模式下由後端統一解密金鑰、注入合規 `User-Agent` 與執行 429 輪替的受控外發代理層；瀏覽器僅見末四碼遮罩預覽，明文 API 金鑰永不落盤前端儲存或暴露於瀏覽器 Query Param。
+_Avoid_: Client-Side Key Query Param, Plaintext Key Sync, Open Wildcard Proxy
+
+**NAS Perimeter Guard (NAS 雙層認證與來源邊界守衛)** _(新增於 Spec 0251 / ADR 0251)_:
+覆蓋所有 NAS 寫入路由與外部代理的雙層存取護欄：預設強制 Same-Origin / 白名單 CORS 與 HTTP Method 鎖定（防跨站 GET/POST CSRF），並支援透過選配 `NAS_ACCESS_TOKEN` 升級為常數時間比對之 Bearer / `HttpOnly` Cookie 認證閘門。
+_Avoid_: Wildcard CORS, Unauthenticated Open Proxy, GET-Triggered Mutation
+
+**Boot Hydration Gate & Atomic Store Replacement (冷啟動水合閘門與單一寫入原子儲存置換)** _(新增於 Spec 0251 / ADR 0251)_:
+前端持久化層之雙重一致性防線：在 IndexedDB 初始水合完成前封鎖所有狀態回寫（杜絕冷啟動範例資料覆毀真實帳本），並將集合寫入收斂至單一 `readwrite` 事務內的序列化佇列（消除分離式 `clear` / `put` 交錯競態）。
+_Avoid_: Ungated Mount Write, Split Clear-Then-Put Race, Duplicate Backup Serialization
+
 **TPEx Warrant Exclusion Alignment (櫃買權證排除與兩市口徑對齊)** _(新增於 V8.97.0 / Spec 0184)_:
 於 TPEx 1430 收盤行情解析時，過濾排除 6 碼以 7 開頭之櫃買認購/認售權證標的（如 `700001`~`739999`），與上市端 `ALLBUT0999` 標準齊平。單日入庫檔數由 ~8,000 檔收斂至 ~2,400 檔核心標的（股票、主要 ETF 與可轉債），削減 70% 無效記錄。
 _Avoid_: Warrant Flooding, Asymmetric Market Scope

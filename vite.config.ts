@@ -200,8 +200,8 @@ export default defineConfig({
             }
             return 'vendor-libs';
           }
-          if (id.includes('/src/engine/')) {
-            return 'app-engines';
+          if (id.includes('/src/data/stockDictionary')) {
+            return 'data-stock-dictionary';
           }
           if (id.includes('/src/components/aiForceDashboard/')) {
             return 'app-aiforce';

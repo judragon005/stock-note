@@ -381,7 +381,8 @@ describe('Spec 0247 (Wave 0): 系統免疫強化 — 資安邊界、鎖內逾時
         const parsedRedacted = JSON.parse(redactedJson);
         expect(parsedRedacted.isRedacted).toBe(true);
         expect(parsedRedacted.payload.snapshots[0].payload.apiKeys.finmindToken).toBe('');
-        expect(parsedRedacted.data.snapshots[0].payload.apiKeys.fmpApiKey).toBe('');
+        expect(parsedRedacted.payload.snapshots[0].payload.apiKeys.fmpApiKey).toBe('');
+        expect(parsedRedacted.data).toBeUndefined();
 
         const fullJson = await exportFullDatabaseJSON(false);
         expect(fullJson).toContain(secretA);
