@@ -3,6 +3,7 @@
  * Wave 4 (Spec 0251) T01 / T05 / T06 / T07 / T02 後端安全與隔離金鑰庫契約測試
  */
 
+process.env.NODE_ENV = 'test';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -196,17 +197,17 @@ async function runTests() {
         assert.equal(hz.authRequired, true);
 
         // 無憑證存取敏感 API 回 401
-        const unauthRes = await fetch(`${srv.baseUrl}/api/market/sync-status`);
+        const unauthRes = await fetch(`${srv.baseUrl}/api/vault/keys`);
         assert.equal(unauthRes.status, 401);
 
         // 錯誤 Bearer 回 401
-        const badBearer = await fetch(`${srv.baseUrl}/api/market/sync-status`, {
+        const badBearer = await fetch(`${srv.baseUrl}/api/vault/keys`, {
           headers: { Authorization: 'Bearer wrong-token' },
         });
         assert.equal(badBearer.status, 401);
 
         // 正確 Bearer 放行
-        const okBearer = await fetch(`${srv.baseUrl}/api/market/sync-status`, {
+        const okBearer = await fetch(`${srv.baseUrl}/api/vault/keys`, {
           headers: { Authorization: `Bearer ${TOKEN}` },
         });
         assert.equal(okBearer.status, 200);
@@ -231,7 +232,7 @@ async function runTests() {
         assert.ok(setCookie.includes('SameSite=Strict'), 'Session Cookie 必須含 SameSite=Strict');
 
         const cookiePair = setCookie.split(';')[0];
-        const cookieAuthed = await fetch(`${srv.baseUrl}/api/market/sync-status`, {
+        const cookieAuthed = await fetch(`${srv.baseUrl}/api/vault/keys`, {
           headers: { Cookie: cookiePair },
         });
         assert.equal(cookieAuthed.status, 200);
