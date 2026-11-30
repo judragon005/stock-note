@@ -22,6 +22,7 @@ import type { QuarterlyFinancialRecord } from '../types/financialForensic';
 import { validateFullDatabaseBackup, safeSanitizeObject } from '../engine/securitySanitizer';
 import { redactApiKeysMap } from '../engine/csvSanitizer';
 import {
+  IDB_MIRROR_LOCAL_STORAGE_KEYS,
   collectLocalStorageForBackup,
   restoreLocalStorageFromBackup,
   syncCoreMirrorsToLocalStorage,
@@ -1375,7 +1376,7 @@ export async function clearCorporateActionsCache(): Promise<void> {
     await dbClear('corporateActions');
   }
   if (typeof localStorage !== 'undefined' && typeof localStorage.removeItem === 'function') {
-    localStorage.removeItem('STOCK_TRACKER_CA_CACHE_V1');
+    localStorage.removeItem(IDB_MIRROR_LOCAL_STORAGE_KEYS.corporateActions);
   }
 }
 

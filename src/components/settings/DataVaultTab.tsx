@@ -540,6 +540,26 @@ export const DataVaultTab: React.FC<DataVaultTabProps> = ({
           </span>
         </div>
 
+        <div className="cockpit-row" data-testid="storage-credential-status">
+          <span>即時憑證配置狀態</span>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <span
+              className={`settings-status-pill ${stats?.systemConfig.hasFinMindKey ? 'settings-status-pill--ok' : ''}`}
+              data-testid="storage-finmind-status"
+            >
+              <span className={`cockpit-dot ${stats?.systemConfig.hasFinMindKey ? 'cockpit-dot--ok' : 'cockpit-dot--idle'}`} />
+              FinMind：{stats?.systemConfig.hasFinMindKey ? '已設定' : '未設定'}
+            </span>
+            <span
+              className={`settings-status-pill ${stats?.systemConfig.hasFmpKey ? 'settings-status-pill--ok' : ''}`}
+              data-testid="storage-fmp-status"
+            >
+              <span className={`cockpit-dot ${stats?.systemConfig.hasFmpKey ? 'cockpit-dot--ok' : 'cockpit-dot--idle'}`} />
+              FMP：{stats?.systemConfig.hasFmpKey ? '已設定' : '未設定'}
+            </span>
+          </div>
+        </div>
+
         <div className="cockpit-grid-4">
           {ALL_INDEXED_DB_STORES.map((storeName) => (
             <div key={storeName} className="cockpit-kpi">

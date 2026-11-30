@@ -21,7 +21,11 @@ import type {
 } from '../types/stock';
 import type { TaxComplianceStatus } from '../types/dividend';
 import { getLocalStorageInspectionStats } from '../utils/db';
-import { BrokersFrictionTab } from './settings/BrokersFrictionTab';
+import { fetchVaultKeySummaries } from '../engine/financialProxyClient';
+import { loadEncryptedKeyPool } from '../engine/apiKeyStorage';
+import { ACTIVE_PROVIDERS } from '../engine/apiKeyPoolTypes';
+import { fetchMarketSyncStatus } from '../hooks/useMarketCatchupSync';
+import { BrokersFrictionTab, countUnsplitTaxTrades } from './settings/BrokersFrictionTab';
 import { DataVaultTab } from './settings/DataVaultTab';
 import type { ControlPlaneHealthSummary, SettingsDomainTab } from './settings/types';
 import { UnifiedApiKeyManager } from './UnifiedApiKeyManager';
@@ -86,6 +90,7 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
   const [activeDomain, setActiveDomain] = useState<SettingsDomainTab>(initialTab);
   const [indexedDbHealthy, setIndexedDbHealthy] = useState<boolean>(true);
   const [activeKeysCount, setActiveKeysCount] = useState<number>(0);
+  const [lakehouseGapCount, setLakehouseGapCount] = useState<number>(0);
   const [runtimeMode, setRuntimeMode] = useState<'nas' | 'local'>('local');
 
   useEffect(() => {
@@ -94,19 +99,53 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    getLocalStorageInspectionStats()
-      .then((stats) => {
-        if (cancelled) return;
-        setIndexedDbHealthy(stats.isIndexedDbHealthy);
-        setRuntimeMode(stats.systemConfig.credentialSource === 'NAS_VAULT' ? 'nas' : 'local');
-        const count =
-          (stats.systemConfig.hasFinMindKey ? 1 : 0) +
-          (stats.systemConfig.hasFmpKey ? 1 : 0);
-        setActiveKeysCount(count);
-      })
-      .catch(() => {
+    void (async () => {
+      try {
+        const stats = await getLocalStorageInspectionStats();
+        if (!cancelled) {
+          setIndexedDbHealthy(stats.isIndexedDbHealthy);
+          setRuntimeMode(stats.systemConfig.credentialSource === 'NAS_VAULT' ? 'nas' : 'local');
+        }
+      } catch {
         if (!cancelled) setIndexedDbHealthy(false);
-      });
+      }
+
+      // 統計全 5 活躍供應商真實啟用憑證總數（NAS Vault 優先，離線回退 WebCrypto 加密池）
+      try {
+        const vaultSummaries = await fetchVaultKeySummaries();
+        if (!cancelled && Array.isArray(vaultSummaries)) {
+          setRuntimeMode('nas');
+          setActiveKeysCount(
+            vaultSummaries.filter(
+              (k) => k.enabled !== false && (ACTIVE_PROVIDERS as readonly string[]).includes(k.provider)
+            ).length
+          );
+        } else if (!cancelled) {
+          const pool = await loadEncryptedKeyPool();
+          const localEnabled = pool.filter(
+            (k) =>
+              k.enabled !== false &&
+              Boolean(k.key) &&
+              (ACTIVE_PROVIDERS as readonly string[]).includes(k.provider)
+          ).length;
+          setActiveKeysCount(localEnabled);
+        }
+      } catch {
+        if (!cancelled) setActiveKeysCount(0);
+      }
+
+      // 接線湖倉即時缺口數（tw.gapCount / missingPlanes + us.isStale）
+      try {
+        const syncStatus = await fetchMarketSyncStatus();
+        if (!cancelled && syncStatus) {
+          const twGaps = Math.max(syncStatus.tw?.gapCount ?? 0, syncStatus.tw?.missingPlanes?.length ?? 0);
+          const usGaps = syncStatus.us?.isStale ? 1 : 0;
+          setLakehouseGapCount(twGaps + usGaps);
+        }
+      } catch {
+        // 離線或後端不可達時維持 0，由湖倉分頁呈現連線詳情
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -116,22 +155,12 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
   // Spec 0252 T08: 單一發送，禁止同時觸發 onSaveApiKeys 與 onUpdateApiKeys 造成重複呼叫
   const handleApiKeysChange = onSaveApiKeys ?? onUpdateApiKeys ?? (() => {});
 
-  const unsplitTaxTradeCount = useMemo(
-    () =>
-      trades.filter(
-        (t) =>
-          t.market === 'TW' &&
-          t.type === 'SELL' &&
-          (t.tax === undefined || t.tax === 0) &&
-          t.fee > 0
-      ).length,
-    [trades]
-  );
+  const unsplitTaxTradeCount = useMemo(() => countUnsplitTaxTrades(trades), [trades]);
 
   const healthSummary: ControlPlaneHealthSummary = {
     runtimeMode,
     activeVaultKeysCount: activeKeysCount,
-    lakehouseGapCount: 0,
+    lakehouseGapCount,
     indexedDbHealthy,
     unsplitTaxTradeCount,
   };
@@ -169,12 +198,23 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
           </span>
         </div>
 
-        {healthSummary.unsplitTaxTradeCount > 0 && (
-          <span className="settings-status-pill settings-status-pill--warn mono">
-            <AlertTriangle size={14} aria-hidden={true} />
-            待拆分稅費 {healthSummary.unsplitTaxTradeCount} 筆
-          </span>
-        )}
+        <div className="settings-status-strip__group">
+          {healthSummary.lakehouseGapCount > 0 && (
+            <span
+              className="settings-status-pill settings-status-pill--warn mono"
+              data-testid="status-lakehouse-gaps"
+            >
+              <AlertTriangle size={14} aria-hidden={true} />
+              湖倉缺口 {healthSummary.lakehouseGapCount}
+            </span>
+          )}
+          {healthSummary.unsplitTaxTradeCount > 0 && (
+            <span className="settings-status-pill settings-status-pill--warn mono">
+              <AlertTriangle size={14} aria-hidden={true} />
+              待拆分稅費 {healthSummary.unsplitTaxTradeCount} 筆
+            </span>
+          )}
+        </div>
       </header>
 
       {/* 220px 左軌固定導航 + 右側焦點畫布 */}

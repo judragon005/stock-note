@@ -422,6 +422,68 @@
   border: 1px solid var(--cockpit-border);
 }
 
+.cockpit-row--compact {
+  padding: 7px 10px;
+  font-size: 0.78rem;
+}
+
+.cockpit-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cockpit-inline--tight {
+  gap: 6px;
+}
+
+.cockpit-plane-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.cockpit-progress {
+  width: 100%;
+  height: 8px;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cockpit-progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.cockpit-code-block {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--cockpit-bg-0);
+  font-size: 0.75rem;
+  overflow-x: auto;
+}
+
+.cockpit-details-summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cockpit-kpi__value--sm { font-size: 0.9rem; }
+.cockpit-kpi__value--xs { font-size: 0.78rem; word-break: break-all; }
+.cockpit-select--auto { width: auto; }
+.cockpit-muted { color: var(--cockpit-text-muted); }
+.cockpit-secondary { color: var(--cockpit-text-secondary); }
+.cockpit-sub-flat { margin: 0; }
+
 /* ── Accessibility: Keyboard Focus Ring & Reduced Motion ────────────────── */
 .settings-cockpit button:focus-visible,
 .settings-cockpit input:focus-visible,
