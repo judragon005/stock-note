@@ -12,6 +12,7 @@ export interface DatabaseBackupExport {
     snapshots?: unknown[];
     settings?: unknown[];
     corporateActions?: unknown[];
+    userLocalStorage?: Record<string, string>;
   };
 }
 
@@ -46,6 +47,13 @@ const MAX_NOTE_LENGTH = 2000;
 const MAX_TAGS_COUNT = 20;
 const MAX_TAG_LENGTH = 50;
 
+const ZERO_SHARE_ALLOWED_TYPES = new Set([
+  'DIVIDEND',
+  'STOCK_SPLIT',
+  'CAPITAL_REDUCTION',
+  'TENDER_OFFER',
+]);
+
 /**
  * 單筆交易紀錄合法性與數值邊界硬性熔斷守門員
  */
@@ -63,14 +71,19 @@ export function sanitizeTradeRecord(trade: unknown): TradeRecord | null {
 
   if (!t.date || typeof t.date !== 'string') return null;
 
-  // 2. 數值邊界檢驗 (shares)
-  const shares = typeof t.shares === 'number' ? t.shares : Number(t.shares);
-  if (!Number.isFinite(shares) || shares <= 0 || shares > MAX_SHARES) {
+  const normalizedType = (typeof t.type === 'string' && t.type.trim() ? t.type.trim().toUpperCase() : 'BUY');
+  const allowZeroShares = ZERO_SHARE_ALLOWED_TYPES.has(normalizedType);
+
+  // 2. 數值邊界檢驗 (shares)：純現金股利、拆股、減資與公開收購允許 shares >= 0 (Spec 0252 Ticket 01)
+  const rawShares = t.shares === undefined || t.shares === null ? (allowZeroShares ? 0 : NaN) : t.shares;
+  const shares = typeof rawShares === 'number' ? rawShares : Number(rawShares);
+  if (!Number.isFinite(shares) || shares > MAX_SHARES || (allowZeroShares ? shares < 0 : shares <= 0)) {
     return null;
   }
 
   // 3. 數值邊界檢驗 (price)
-  const price = typeof t.price === 'number' ? t.price : Number(t.price);
+  const rawPrice = t.price === undefined || t.price === null ? (allowZeroShares ? 0 : NaN) : t.price;
+  const price = typeof rawPrice === 'number' ? rawPrice : Number(rawPrice);
   if (!Number.isFinite(price) || price < 0 || price > MAX_PRICE) {
     return null;
   }
@@ -94,16 +107,19 @@ export function sanitizeTradeRecord(trade: unknown): TradeRecord | null {
       .map((tag) => tag.slice(0, MAX_TAG_LENGTH));
   }
 
+  const resolvedMarket = t.market === 'US' ? 'US' : 'TW';
+  const defaultAccountId = resolvedMarket === 'US' ? 'broker-us-default' : 'broker-tw-default';
+
   return {
     ...t,
     id: t.id || `trade-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     date: t.date,
     symbol: cleanSymbol,
     name: t.name || cleanSymbol,
-    market: t.market === 'US' ? 'US' : 'TW',
-    currency: t.currency || (t.market === 'US' ? 'USD' : 'TWD'),
-    type: t.type || 'BUY',
-    accountId: t.accountId || 'broker-tw-default',
+    market: resolvedMarket,
+    currency: t.currency || (resolvedMarket === 'US' ? 'USD' : 'TWD'),
+    type: normalizedType,
+    accountId: t.accountId || defaultAccountId,
     shares,
     price,
     fee,

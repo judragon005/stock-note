@@ -5,13 +5,25 @@
 
 export type ProviderType = 'finmind' | 'finnhub' | 'fred' | 'polygon' | 'coingecko' | 'sec' | 'fmp' | 'alphavantage' | 'tiingo';
 
-export type KeyHealthStatus = 'HEALTHY' | 'COOLING_DOWN' | 'QUOTA_EXHAUSTED' | 'INVALID';
+/**
+ * 設定中心活躍供應商清單（剔除 4 個零消費幽靈供應商，保留 ProviderType 聯集向後相容舊備份反序列化 — Spec 0252 T06）
+ */
+export const ACTIVE_PROVIDERS: readonly ProviderType[] = ['finmind', 'tiingo', 'fred', 'fmp', 'sec'] as const;
+
+export type KeyHealthStatus =
+  | 'HEALTHY'
+  | 'COOLING_DOWN'
+  | 'QUOTA_EXHAUSTED'
+  | 'INVALID'
+  | 'RATE_LIMITED'
+  | 'NETWORK_ERROR';
 
 export interface ApiKeyItem {
   id: string;               // 唯一標識 ID (UUID 或隨機 hash)
   provider: ProviderType;   // API 服務提供商
-  key: string;              // 實際 API Token
+  key: string;              // 實際 API Token（NAS 模式下為遮罩預覽）
   alias?: string;           // 識別別名 (例如 "個人主帳號", "備用池1")
+  enabled?: boolean;        // 是否啟用參與調度 (預設 true)
   weight: number;           // 派發權重 (預設 1)
   dailyQuotaLimit: number;  // 單日上限 (-1 代表無上限)
   totalRequestsToday: number; // 今日累計請求數
@@ -52,6 +64,7 @@ export function createDefaultApiKeyItem(
     provider,
     key,
     alias: options?.alias,
+    enabled: options?.enabled ?? true,
     weight: options?.weight ?? 1,
     dailyQuotaLimit: options?.dailyQuotaLimit ?? (provider === 'tiingo' ? 500 : 300),
     totalRequestsToday: options?.totalRequestsToday ?? 0,

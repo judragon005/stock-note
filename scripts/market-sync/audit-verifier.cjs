@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { formatDateYMD, saveJsonAtomic } = require('./market-sync-core.cjs');
 const { isTradingDay } = require('./trading-calendar-engine.cjs');
+const { MARKET_HEALTH_THRESHOLDS } = require('./sync-thresholds.cjs');
 
 /**
  * 檢查指定日期是否為目標市場交易日（委派共享交易日曆引擎 SSOT，Spec 0248 T09）
@@ -71,7 +72,7 @@ function auditUsLakehouseUniverse(targetDate, customDbPath) {
     candlesCount,
     totalCandles,
     coverageRate: Number(Math.min(100, coverageRate).toFixed(2)),
-    status: totalUsRegistered >= 1500 ? 'HEALTHY_UNIVERSE' : 'TIER_1_ONLY',
+    status: totalUsRegistered >= MARKET_HEALTH_THRESHOLDS.US_UNIVERSE_HEALTHY_MIN ? 'HEALTHY_UNIVERSE' : 'TIER_1_ONLY',
   };
 }
 

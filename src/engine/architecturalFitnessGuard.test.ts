@@ -261,7 +261,8 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
         path.basename(f).includes('Modal') &&
         path.basename(f) !== 'ModalShell.tsx'
     );
-    expect(modalFiles.length).toBeGreaterThanOrEqual(19);
+    // Spec 0252 收斂 3 顆重複 Header Modal 並新增 ConfirmActionModal，總計維持 >= 18
+    expect(modalFiles.length).toBeGreaterThanOrEqual(18);
 
     const missingModalShell: string[] = [];
     const rawOverlayOffenders: string[] = [];
@@ -393,5 +394,62 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     const storageSrc = fs.readFileSync(path.join(ROOT, 'src', 'utils', 'storage.ts'), 'utf8');
     expect(storageSrc).not.toMatch(/dbClear\s*\([^)]*\)\s*\.then\s*\(/);
     expect(storageSrc).toContain('dbReplaceStoreAtomic');
+  });
+
+  it('不變量 21 (Spec 0252 T13): 備份與快照還原路徑嚴禁使用分離式 await dbClear(...) + dbBatchPut 非原子置換', () => {
+    const dbSrc = fs.readFileSync(path.join(ROOT, 'src', 'utils', 'db.ts'), 'utf8');
+    // 僅允許單純快取清除函式使用 dbClear，restoreSystemSnapshot / importFullDatabaseJSON 內禁止 await dbClear
+    const restoreBlockMatch = dbSrc.match(/export\s+async\s+function\s+restoreSystemSnapshot[\s\S]*?\n\}/);
+    expect(restoreBlockMatch).not.toBeNull();
+    expect(restoreBlockMatch?.[0] || '').not.toMatch(/await\s+dbClear\s*\(/);
+    expect(restoreBlockMatch?.[0] || '').toContain('dbReplaceStoreAtomic');
+
+    const importBlockMatch = dbSrc.match(/export\s+async\s+function\s+importFullDatabaseJSON[\s\S]*?\n\}/);
+    expect(importBlockMatch).not.toBeNull();
+    expect(importBlockMatch?.[0] || '').not.toMatch(/await\s+dbClear\s*\(/);
+  });
+
+  it('不變量 22 (Spec 0252 T13): 設定中心全控制平面元件嚴禁殘留裸原生 alert() / confirm()', () => {
+    const settingsFiles = [
+      path.join(ROOT, 'src', 'components', 'SettingsWorkspace.tsx'),
+      path.join(ROOT, 'src', 'components', 'UnifiedApiKeyManager.tsx'),
+      path.join(ROOT, 'src', 'components', 'ApiKeyProviderCard.tsx'),
+      path.join(ROOT, 'src', 'components', 'MarketScheduleHubSection.tsx'),
+      ...collectFiles(path.join(ROOT, 'src', 'components', 'settings'), '.tsx'),
+    ].filter((f) => fs.existsSync(f) && !f.endsWith('.test.tsx'));
+
+    const offenders: string[] = [];
+    for (const file of settingsFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/\b(?:window\.)?(?:alert|confirm)\s*\(/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('不變量 23 (Spec 0252 T13): 設定中心嚴禁殘留無效 CSS 旋轉類名 (animate-spin / 孤立 spin) 且重複 Modal 與舊死碼已物理刪除', () => {
+    const settingsFiles = [
+      path.join(ROOT, 'src', 'components', 'SettingsWorkspace.tsx'),
+      path.join(ROOT, 'src', 'components', 'UnifiedApiKeyManager.tsx'),
+      path.join(ROOT, 'src', 'components', 'ApiKeyProviderCard.tsx'),
+      path.join(ROOT, 'src', 'components', 'MarketScheduleHubSection.tsx'),
+      ...collectFiles(path.join(ROOT, 'src', 'components', 'settings'), '.tsx'),
+    ].filter((f) => fs.existsSync(f) && !f.endsWith('.test.tsx'));
+
+    const offenders: string[] = [];
+    for (const file of settingsFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/\banimate-spin\b/.test(content) || /className\s*=\s*["'][^"']*(?:^|\s)spin(?:\s|$)[^"']*["']/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+    expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'ApiKeyPoolManager.tsx'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'BrokerAccountsModal.tsx'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'FrictionCenterModal.tsx'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'ExportDatabaseModal.tsx'))).toBe(false);
   });
 });

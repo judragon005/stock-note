@@ -245,7 +245,7 @@ describe('SettingsWorkspace - Local Storage Inspector & Data Transparency', () =
       expect(stats.stores.length).toBeGreaterThanOrEqual(10);
     });
 
-    it('應正確採集已設定之 API 金鑰與偏好設定狀態', async () => {
+    it('應忽略已廢棄明文金鑰鍵、不回傳靜態 TWSE 假狀態，並正確採集偏好設定狀態', async () => {
       localStorage.setItem(
         'STOCK_TRACKER_API_KEYS_V1',
         JSON.stringify({
@@ -257,9 +257,9 @@ describe('SettingsWorkspace - Local Storage Inspector & Data Transparency', () =
       localStorage.setItem('STOCK_TRACKER_BROKER_FEE_DISCOUNT_V1', '0.2');
 
       const stats = await getLocalStorageInspectionStats();
-      expect(stats.systemConfig.hasFinMindKey).toBe(true);
-      expect(stats.systemConfig.hasFmpKey).toBe(true);
-      expect(stats.systemConfig.hasTwseConfig).toBe(true);
+      expect(stats.systemConfig.hasFinMindKey).toBe(false);
+      expect(stats.systemConfig.hasFmpKey).toBe(false);
+      expect(stats.systemConfig.hasTwseConfig).toBe(false);
       expect(stats.systemConfig.accountingView).toBe('BROKER');
       expect(stats.systemConfig.brokerFeeDiscount).toBe(0.2);
     });

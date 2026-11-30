@@ -76,5 +76,27 @@ describe('E2EE Backup Engine (Seam: 零知識主密碼端對端加密備份)', (
         '無效的 E2EE 備份檔案格式'
       );
     });
+
+    it('Spec 0252 Ticket 02: 解密應動態尊重封包內自訂 crypto.iterations（缺省回退 100_000）', async () => {
+      // 使用非預設 150_000 次 PBKDF2 迭代加密
+      const customEncrypted = await exportE2EEEncryptedBackup(
+        sampleDatabaseJson,
+        masterPassphrase,
+        150_000
+      );
+      const parsed = JSON.parse(customEncrypted);
+      expect(parsed.crypto.iterations).toBe(150_000);
+
+      // 應使用封包內 150_000 次正確解開
+      const decrypted = await decryptE2EEBackup(customEncrypted, masterPassphrase);
+      expect(JSON.parse(decrypted)).toEqual(JSON.parse(sampleDatabaseJson));
+
+      // 若封包省略 iterations，應自動回退預設 100_000 次並正常解開預設封包
+      const defaultEncrypted = await exportE2EEEncryptedBackup(sampleDatabaseJson, masterPassphrase);
+      const withoutIter = JSON.parse(defaultEncrypted);
+      delete withoutIter.crypto.iterations;
+      const decryptedFallback = await decryptE2EEBackup(JSON.stringify(withoutIter), masterPassphrase);
+      expect(JSON.parse(decryptedFallback)).toEqual(JSON.parse(sampleDatabaseJson));
+    });
   });
 });

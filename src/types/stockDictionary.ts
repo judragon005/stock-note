@@ -22,5 +22,6 @@ export interface StockDictionaryStats {
   twCount: number;
   usCount: number;
   customCount: number;
+  officialSyncCount?: number;
   lastUpdated?: string;
 }

@@ -15,10 +15,18 @@ import {
 } from '../types/stock';
 import { logger } from './logger';
 import { getStockDictionaryStats } from '../engine/stockNameResolver';
+import { loadEncryptedKeyPool } from '../engine/apiKeyStorage';
+import { fetchVaultKeySummaries } from '../engine/financialProxyClient';
 import { SymbolOhlcvStore, SymbolIndicatorsStore } from '../types/indicators';
 import type { QuarterlyFinancialRecord } from '../types/financialForensic';
 import { validateFullDatabaseBackup, safeSanitizeObject } from '../engine/securitySanitizer';
 import { redactApiKeysMap } from '../engine/csvSanitizer';
+import {
+  IDB_MIRROR_LOCAL_STORAGE_KEYS,
+  collectLocalStorageForBackup,
+  restoreLocalStorageFromBackup,
+  syncCoreMirrorsToLocalStorage,
+} from './backupStorageRegistry';
 
 export const DB_NAME = 'StockTrackerDB';
 export const DB_VERSION = 4;
@@ -47,6 +55,7 @@ export interface SystemSnapshotPayload {
   historicalPrices: HistoricalDailyPriceMap;
   historicalFx: HistoricalFxRateMap;
   priceMetadata: PriceMetadataStore;
+  corporateActions?: StoredCorporateAction[];
   apiKeys: ApiKeysConfig;
   accountingView: AccountingView;
 }
@@ -427,7 +436,7 @@ async function rotateSnapshots(): Promise<void> {
 }
 
 /**
- * 自快照一鍵還原資料庫
+ * 自快照一鍵還原資料庫（全原子置換 + 同步清理 localStorage 鏡像 — Spec 0252 Ticket 02）
  */
 export async function restoreSystemSnapshot(snapshotId: string): Promise<SystemSnapshot> {
   const snapshot = await dbGet<SystemSnapshot>('snapshots', snapshotId);
@@ -437,42 +446,50 @@ export async function restoreSystemSnapshot(snapshotId: string): Promise<SystemS
 
   const { payload } = snapshot;
 
-  // 清空並覆寫所有核心 Store
-  await dbClear('trades');
-  if (payload.trades?.length) {
-    await dbBatchPut('trades', payload.trades);
-  }
+  // 全部核心集合一律採單一事務原子置換 (dbReplaceStoreAtomic)，杜絕半空狀態與競態
+  await dbReplaceStoreAtomic('trades', payload.trades || []);
+  await dbReplaceStoreAtomic('brokerAccounts', payload.brokerAccounts || []);
+  await dbReplaceStoreAtomic('cashTransactions', payload.cashTransactions || []);
+  await dbReplaceStoreAtomic('loanRecords', payload.loanRecords || []);
 
-  await dbClear('brokerAccounts');
-  if (payload.brokerAccounts?.length) {
-    await dbBatchPut('brokerAccounts', payload.brokerAccounts);
-  }
+  const priceItems =
+    payload.historicalPrices && Object.keys(payload.historicalPrices).length > 0
+      ? Object.entries(payload.historicalPrices).map(([symbol, data]) => ({ symbol, prices: data }))
+      : [];
+  await dbReplaceStoreAtomic('historicalPrices', priceItems);
 
-  await dbClear('cashTransactions');
-  if (payload.cashTransactions?.length) {
-    await dbBatchPut('cashTransactions', payload.cashTransactions);
-  }
-
-  await dbClear('loanRecords');
-  if (payload.loanRecords?.length) {
-    await dbBatchPut('loanRecords', payload.loanRecords);
-  }
-
-  await dbClear('historicalPrices');
-  if (payload.historicalPrices && Object.keys(payload.historicalPrices).length > 0) {
-    const priceItems = Object.entries(payload.historicalPrices).map(([symbol, data]) => ({ symbol, prices: data }));
-    await dbBatchPut('historicalPrices', priceItems);
-  }
-
-  await dbClear('historicalFx');
+  let fxItems: Array<{ pair: string; fxRates: any }> = [];
   if (payload.historicalFx && Object.keys(payload.historicalFx).length > 0) {
-    const fxItems = Object.entries(payload.historicalFx).map(([pair, data]) => ({ pair, fxRates: data }));
-    await dbBatchPut('historicalFx', fxItems);
+    const firstVal = Object.values(payload.historicalFx)[0];
+    if (typeof firstVal === 'number') {
+      fxItems = [{ pair: 'USD/TWD', fxRates: payload.historicalFx }];
+    } else {
+      fxItems = Object.entries(payload.historicalFx).map(([pair, data]) => ({ pair, fxRates: data }));
+    }
   }
+  await dbReplaceStoreAtomic('historicalFx', fxItems);
 
-  await dbClear('priceMetadata');
-  if (payload.priceMetadata) {
-    await dbPut('settings', { key: 'priceMetadata', value: payload.priceMetadata });
+  // 修復 priceMetadata 錯寫至 settings 的缺陷：正確寫回 priceMetadata 儲存區
+  let priceMetaItems: Array<Record<string, any>> = [];
+  if (payload.priceMetadata && typeof payload.priceMetadata === 'object') {
+    if (payload.priceMetadata.quotes && typeof payload.priceMetadata.quotes === 'object') {
+      priceMetaItems = Object.entries(payload.priceMetadata.quotes).map(([symbol, quote]) => ({
+        symbol,
+        ...(quote && typeof quote === 'object' ? quote : {}),
+      }));
+    } else {
+      priceMetaItems = Object.entries(payload.priceMetadata as Record<string, any>)
+        .filter(([k]) => k !== 'lockedSymbols' && k !== 'lastGlobalUpdate' && k !== 'exchangeRateQuote')
+        .map(([symbol, meta]) => ({
+          symbol,
+          ...(meta && typeof meta === 'object' ? meta : { value: meta }),
+        }));
+    }
+  }
+  await dbReplaceStoreAtomic('priceMetadata', priceMetaItems);
+
+  if (Array.isArray(payload.corporateActions)) {
+    await dbReplaceStoreAtomic('corporateActions', payload.corporateActions);
   }
 
   if (payload.apiKeys) {
@@ -482,6 +499,20 @@ export async function restoreSystemSnapshot(snapshotId: string): Promise<SystemS
   if (payload.accountingView) {
     await dbPut('settings', { key: 'accountingView', value: payload.accountingView });
   }
+
+  // 標記已完成遷移，並同步覆寫／清空對應 localStorage 鏡像鍵，防止空集合還原後殭屍資料復活
+  await dbPut('settings', { key: 'migration_completed', value: true });
+  syncCoreMirrorsToLocalStorage({
+    trades: payload.trades || [],
+    brokerAccounts: payload.brokerAccounts || [],
+    cashTransactions: payload.cashTransactions || [],
+    loanRecords: payload.loanRecords || [],
+    historicalPrices: payload.historicalPrices || {},
+    historicalFx: payload.historicalFx || {},
+    priceMetadata: payload.priceMetadata || { quotes: {}, lockedSymbols: [] },
+    accountingView: payload.accountingView,
+    corporateActions: payload.corporateActions,
+  });
 
   return snapshot;
 }
@@ -655,22 +686,25 @@ export async function exportFullDatabaseJSON(redactSensitive = false): Promise<s
   let snapshots = await dbGetAll<SystemSnapshot>('snapshots');
   let settings = await dbGetAll<{ key: string; value: any }>('settings');
 
-  // 若 IndexedDB 尚未寫入但 LocalStorage 有資料，執行平滑備援讀取
-  if (trades.length === 0 && typeof localStorage !== 'undefined') {
-    const raw = localStorage.getItem(STORAGE_KEYS.TRADES);
-    if (raw) try { trades.push(...JSON.parse(raw)); } catch {}
-  }
-  if (brokerAccounts.length === 0 && typeof localStorage !== 'undefined') {
-    const raw = localStorage.getItem(STORAGE_KEYS.ACCOUNTS);
-    if (raw) try { brokerAccounts.push(...JSON.parse(raw)); } catch {}
-  }
-  if (cashTransactions.length === 0 && typeof localStorage !== 'undefined') {
-    const raw = localStorage.getItem(STORAGE_KEYS.CASH);
-    if (raw) try { cashTransactions.push(...JSON.parse(raw)); } catch {}
-  }
-  if (loanRecords.length === 0 && typeof localStorage !== 'undefined') {
-    const raw = localStorage.getItem(STORAGE_KEYS.LOANS);
-    if (raw) try { loanRecords.push(...JSON.parse(raw)); } catch {}
+  // 僅於尚未完成遷移時執行 LocalStorage 平滑備援讀取，避免已還原空帳本後誤從舊鏡像復活殭屍資料 (Spec 0252 Ticket 02)
+  const migrated = settings.some((s) => s?.key === 'migration_completed' && Boolean(s.value));
+  if (!migrated && typeof localStorage !== 'undefined') {
+    if (trades.length === 0) {
+      const raw = localStorage.getItem(STORAGE_KEYS.TRADES);
+      if (raw) try { trades.push(...JSON.parse(raw)); } catch {}
+    }
+    if (brokerAccounts.length === 0) {
+      const raw = localStorage.getItem(STORAGE_KEYS.ACCOUNTS);
+      if (raw) try { brokerAccounts.push(...JSON.parse(raw)); } catch {}
+    }
+    if (cashTransactions.length === 0) {
+      const raw = localStorage.getItem(STORAGE_KEYS.CASH);
+      if (raw) try { cashTransactions.push(...JSON.parse(raw)); } catch {}
+    }
+    if (loanRecords.length === 0) {
+      const raw = localStorage.getItem(STORAGE_KEYS.LOANS);
+      if (raw) try { loanRecords.push(...JSON.parse(raw)); } catch {}
+    }
   }
 
   // 構造 settings 物件字典
@@ -696,9 +730,12 @@ export async function exportFullDatabaseJSON(redactSensitive = false): Promise<s
     snapshots = redactSnapshotsForExport(snapshots);
   }
 
-  // Spec 0251 T10: 僅輸出單份標準 payload（消除重複 data 雙份序列化，體積直降 ~50%；匯入端仍 100% 相容舊版 data）
+  // Spec 0252 Ticket 01: 收集全站白名單使用者 localStorage 設定鍵（脫敏模式自動剔除敏感憑證與設備種子）
+  const userLocalStorage = collectLocalStorageForBackup(redactSensitive);
+
+  // Spec 0251 T10 + Spec 0252 Ticket 01: 單份標準 payload 升級至向下相容 2.1.0（匯入端仍 100% 相容 V1 data / V2 2.0.0）
   const exportObj: StockTrackerUnifiedArchiveV2 = {
-    schemaVersion: '2.0.0',
+    schemaVersion: '2.1.0',
     generator: 'StockTracker-Core',
     version: DB_VERSION,
     exportedAt: new Date().toISOString(),
@@ -711,6 +748,7 @@ export async function exportFullDatabaseJSON(redactSensitive = false): Promise<s
       corporateActions,
       settings: settingsMap,
       snapshots,
+      userLocalStorage,
     },
     metrics: {
       totalTrades: trades.length,
@@ -734,19 +772,33 @@ export async function importFullDatabaseJSON(jsonStr: string): Promise<void> {
     throw new Error('Invalid database backup format or failed security validation');
   }
 
-  const { trades, brokerAccounts, cashTransactions, loanRecords, snapshots, settings, corporateActions } = validated.data;
+  const {
+    trades,
+    brokerAccounts,
+    cashTransactions,
+    loanRecords,
+    snapshots,
+    settings,
+    corporateActions,
+    userLocalStorage,
+  } = validated.data;
+
+  const cleanBrokerAccounts = brokerAccounts ? safeSanitizeObject(brokerAccounts) : undefined;
+  const cleanCash = cashTransactions ? safeSanitizeObject(cashTransactions) : undefined;
+  const cleanLoans = loanRecords ? safeSanitizeObject(loanRecords) : undefined;
+  const cleanCorporateActions = corporateActions ? safeSanitizeObject(corporateActions) : undefined;
 
   if (trades) {
     await dbReplaceStoreAtomic('trades', trades);
   }
-  if (brokerAccounts) {
-    await dbReplaceStoreAtomic('brokerAccounts', safeSanitizeObject(brokerAccounts));
+  if (cleanBrokerAccounts) {
+    await dbReplaceStoreAtomic('brokerAccounts', cleanBrokerAccounts);
   }
-  if (cashTransactions) {
-    await dbReplaceStoreAtomic('cashTransactions', safeSanitizeObject(cashTransactions));
+  if (cleanCash) {
+    await dbReplaceStoreAtomic('cashTransactions', cleanCash);
   }
-  if (loanRecords) {
-    await dbReplaceStoreAtomic('loanRecords', safeSanitizeObject(loanRecords));
+  if (cleanLoans) {
+    await dbReplaceStoreAtomic('loanRecords', cleanLoans);
   }
   if (snapshots) {
     await dbReplaceStoreAtomic('snapshots', safeSanitizeObject(snapshots));
@@ -759,9 +811,26 @@ export async function importFullDatabaseJSON(jsonStr: string): Promise<void> {
       await dbReplaceStoreAtomic('settings', safeSanitizeObject(items));
     }
   }
-  if (corporateActions) {
-    await dbReplaceStoreAtomic('corporateActions', safeSanitizeObject(corporateActions));
+  if (cleanCorporateActions) {
+    await dbReplaceStoreAtomic('corporateActions', cleanCorporateActions);
   }
+
+  // 標記遷移已完成，防止後續水合／匯出誤回退至舊 localStorage
+  await dbPut('settings', { key: 'migration_completed', value: true });
+
+  // Spec 0252 Ticket 01: 還原白名單內之使用者 localStorage 設定鍵
+  if (userLocalStorage && typeof userLocalStorage === 'object') {
+    restoreLocalStorageFromBackup(userLocalStorage);
+  }
+
+  // Spec 0252 Ticket 02: 同步覆寫／清空對應 localStorage 鏡像鍵，杜絕空集合還原後重載復活殭屍資料
+  syncCoreMirrorsToLocalStorage({
+    trades,
+    brokerAccounts: cleanBrokerAccounts as unknown[] | undefined,
+    cashTransactions: cleanCash as unknown[] | undefined,
+    loanRecords: cleanLoans as unknown[] | undefined,
+    corporateActions: cleanCorporateActions as unknown[] | undefined,
+  });
 }
 
 /**
@@ -829,9 +898,11 @@ export async function saveCorporateActionsToDB(actions: StoredCorporateAction[])
 
 /**
  * 取得本地資料庫與儲存空間檢測指標 (Local Storage Inspection Stats)
+ * Spec 0252 Ticket 03: 誠實追蹤 IndexedDB 健康度、完整涵蓋全部 13 個儲存區、改讀即時憑證狀態
  */
 export async function getLocalStorageInspectionStats(): Promise<LocalStorageInspectionStats> {
   let isIndexedDbHealthy = false;
+  let idbErrorCount = 0;
   let trades: TradeRecord[] = [];
   let brokerAccounts: BrokerAccount[] = [];
   let cashTransactions: CashTransaction[] = [];
@@ -842,12 +913,19 @@ export async function getLocalStorageInspectionStats(): Promise<LocalStorageInsp
   let corporateActions: StoredCorporateAction[] = [];
   let snapshots: SystemSnapshot[] = [];
   let settings: any[] = [];
+  let historicalOhlcv: SymbolOhlcvStore[] = [];
+  let technicalIndicators: SymbolIndicatorsStore[] = [];
+  let financialStatements: StoredFinancialRecordItem[] = [];
 
   const safeGetAll = async <T>(storeName: StoreName): Promise<T[]> => {
     try {
-      if (typeof indexedDB === 'undefined') return [];
+      if (typeof indexedDB === 'undefined') {
+        idbErrorCount++;
+        return [];
+      }
       return await dbGetAll<T>(storeName);
     } catch (err) {
+      idbErrorCount++;
       logger.warn(`Inspection query fallback for store '${storeName}':`, err);
       return [];
     }
@@ -866,6 +944,9 @@ export async function getLocalStorageInspectionStats(): Promise<LocalStorageInsp
         corporateActions,
         snapshots,
         settings,
+        historicalOhlcv,
+        technicalIndicators,
+        financialStatements,
       ] = await Promise.all([
         safeGetAll<TradeRecord>('trades'),
         safeGetAll<BrokerAccount>('brokerAccounts'),
@@ -877,10 +958,14 @@ export async function getLocalStorageInspectionStats(): Promise<LocalStorageInsp
         safeGetAll<StoredCorporateAction>('corporateActions'),
         safeGetAll<SystemSnapshot>('snapshots'),
         safeGetAll<any>('settings'),
+        safeGetAll<SymbolOhlcvStore>('historicalOhlcv'),
+        safeGetAll<SymbolIndicatorsStore>('technicalIndicators'),
+        safeGetAll<StoredFinancialRecordItem>('financialStatements'),
       ]);
-      isIndexedDbHealthy = true;
+      isIndexedDbHealthy = idbErrorCount === 0;
     }
   } catch (err) {
+    isIndexedDbHealthy = false;
     logger.error('Failed to query IndexedDB inspection stats:', err);
   }
 
@@ -1033,17 +1118,41 @@ export async function getLocalStorageInspectionStats(): Promise<LocalStorageInsp
     // ignore
   }
 
-  // 3. 系統配置與快照
+  // 3. 系統配置與快照（改讀即時 NAS Vault / 本地 WebCrypto 加密池，徹底移除過時 STOCK_TRACKER_API_KEYS_V1 判定）
   const lockedSnapshots = snapshots.filter((s) => s.isLocked).length;
 
-  let apiKeysConfig: ApiKeysConfig = {};
+  let hasFinMindKey = false;
+  let hasFmpKey = false;
+  let credentialSource: 'NAS_VAULT' | 'LOCAL_WEBCRYPTO' | 'NONE' = 'NONE';
   let accountingView = 'DUAL';
   let brokerFeeDiscount = 0.28;
 
   try {
+    // 1) 瀏覽器環境下先探測 NAS Vault 隔離金鑰庫摘要
+    let vaultSummaries = null;
+    if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      vaultSummaries = await fetchVaultKeySummaries();
+    }
+
+    if (Array.isArray(vaultSummaries)) {
+      credentialSource = 'NAS_VAULT';
+      hasFinMindKey = vaultSummaries.some((k) => k.provider === 'finmind' && k.enabled);
+      hasFmpKey = vaultSummaries.some((k) => k.provider === 'fmp' && k.enabled);
+    } else {
+      // 2) 離線模式改讀本地 WebCrypto AES-256-GCM 加密金鑰池
+      const localPool = await loadEncryptedKeyPool();
+      if (localPool.length > 0) {
+        credentialSource = 'LOCAL_WEBCRYPTO';
+        hasFinMindKey = localPool.some((k) => k.provider === 'finmind' && k.enabled && Boolean(k.key?.trim()));
+        hasFmpKey = localPool.some((k) => k.provider === 'fmp' && k.enabled && Boolean(k.key?.trim()));
+      }
+    }
+  } catch {
+    // ignore credential probe errors
+  }
+
+  try {
     if (typeof localStorage !== 'undefined') {
-      const rawApi = localStorage.getItem('STOCK_TRACKER_API_KEYS_V1');
-      if (rawApi) apiKeysConfig = JSON.parse(rawApi);
       const rawView = localStorage.getItem('STOCK_TRACKER_ACCOUNTING_VIEW_V1');
       if (rawView) accountingView = rawView;
       const rawDiscount = localStorage.getItem('STOCK_TRACKER_BROKER_FEE_DISCOUNT_V1');
@@ -1129,6 +1238,24 @@ export async function getLocalStorageInspectionStats(): Promise<LocalStorageInsp
       details: { 涵蓋標的數: corporateActionsSymbols },
     },
     {
+      name: 'historicalOhlcv',
+      count: historicalOhlcv.length,
+      description: '歷史日 K 線 OHLCV 快取',
+      category: 'MARKET_CACHE',
+    },
+    {
+      name: 'technicalIndicators',
+      count: technicalIndicators.length,
+      description: '肌肉書僮與技術指標快取',
+      category: 'MARKET_CACHE',
+    },
+    {
+      name: 'financialStatements',
+      count: financialStatements.length,
+      description: '季度財務報表與基本面法醫快取',
+      category: 'MARKET_CACHE',
+    },
+    {
       name: 'snapshots',
       count: snapshots.length,
       description: '資料庫時光機快照備份',
@@ -1186,13 +1313,17 @@ export async function getLocalStorageInspectionStats(): Promise<LocalStorageInsp
       stockDictionaryCustomCount,
       institutionalChipsDays,
       institutionalChipsTotalRecords,
+      historicalOhlcvSymbols: historicalOhlcv.length,
+      technicalIndicatorsSymbols: technicalIndicators.length,
+      financialStatementsCount: financialStatements.length,
     },
     systemConfig: {
       totalSnapshots: snapshots.length,
       lockedSnapshots,
-      hasFinMindKey: !!apiKeysConfig.finmindToken,
-      hasFmpKey: !!apiKeysConfig.fmpApiKey,
-      hasTwseConfig: true,
+      hasFinMindKey,
+      hasFmpKey,
+      hasTwseConfig: false,
+      credentialSource,
       accountingView,
       brokerFeeDiscount,
     },
@@ -1238,11 +1369,14 @@ export async function clearPriceMetadataCache(): Promise<void> {
 }
 
 /**
- * 安全清除公司行動資料庫快取 (不影響交易與交割紀錄)
+ * 安全清除公司行動資料庫快取 (同步清除 IndexedDB 與 localStorage 鏡像鍵 — Spec 0252 Ticket 03)
  */
 export async function clearCorporateActionsCache(): Promise<void> {
   if (typeof indexedDB !== 'undefined') {
     await dbClear('corporateActions');
+  }
+  if (typeof localStorage !== 'undefined' && typeof localStorage.removeItem === 'function') {
+    localStorage.removeItem(IDB_MIRROR_LOCAL_STORAGE_KEYS.corporateActions);
   }
 }
 

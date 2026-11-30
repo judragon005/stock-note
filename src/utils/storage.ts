@@ -271,6 +271,8 @@ export function loadTradesFromStorage(): TradeRecord[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return getDefaultSampleTrades();
     const parsed = JSON.parse(raw);
+    // 明確保存為空陣列 [] 代表使用者已清空或還原空帳本，絕不復活預設範例交易 (Spec 0252 Ticket 02)
+    if (Array.isArray(parsed) && parsed.length === 0) return [];
     const validated = validateTradesSchema(parsed);
     if (validated) return validated;
     return getDefaultSampleTrades();

@@ -14,11 +14,17 @@ describe('Ticket 04: Key Pool Local Storage Encryption Store', () => {
     clearKeyPoolStorage();
   });
 
-  it('1. maskApiKey 應正確遮蔽金鑰敏感資訊', () => {
+  it('1. maskApiKey 應正確遮蔽金鑰敏感資訊且不對已含 • 遮罩前綴之字串進行二次遮罩 (Spec 0252 T05)', () => {
     expect(maskApiKey('fm_live_abcdef123456')).toBe('fm_live_****3456');
     expect(maskApiKey('sk-1234567890')).toBe('sk-1****7890');
     expect(maskApiKey('short')).toBe('s***t');
     expect(maskApiKey('')).toBe('****');
+
+    // 二次遮罩防呆：NAS Vault 遮罩摘要已含 • 時必須原樣呈現，絕不產生 •***4 亂碼
+    expect(maskApiKey('••••1234')).toBe('••••1234');
+    expect(maskApiKey('•••4567')).toBe('•••4567');
+    expect(maskApiKey('fm_••••9012')).toBe('fm_••••9012');
+    expect(maskApiKey('••••')).toBe('••••');
   });
 
   it('2. saveEncryptedKeyPool 與 loadEncryptedKeyPool 應可完整加解密往返存取', async () => {

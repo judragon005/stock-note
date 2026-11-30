@@ -1,0 +1,539 @@
+/* ============================================================================
+ * Spec 0252: Obsidian Dark Cockpit Control Plane Stylesheet
+ * 90-8-2 Dark Cockpit Palette | 4-Surface Elevation | Zero External Dependencies
+ * ============================================================================ */
+
+:root {
+  --cockpit-bg-0: #090d16;
+  --cockpit-bg-1: #0f172a;
+  --cockpit-bg-2: #162033;
+  --cockpit-bg-3: #1e293b;
+  --cockpit-border: rgba(148, 163, 184, 0.16);
+  --cockpit-border-strong: rgba(148, 163, 184, 0.3);
+  --cockpit-text-primary: #f8fafc;
+  --cockpit-text-secondary: #94a3b8;
+  --cockpit-text-muted: #64748b;
+  --cockpit-accent: #38bdf8;
+  --cockpit-accent-soft: rgba(56, 189, 248, 0.12);
+  --cockpit-ok: #10b981;
+  --cockpit-warn: #f59e0b;
+  --cockpit-danger: #ef4444;
+  --cockpit-danger-soft: rgba(239, 68, 68, 0.1);
+  --cockpit-focus-ring: 0 0 0 2px #090d16, 0 0 0 4px #38bdf8;
+}
+
+/* ── Root Shell & 48px Status Strip ─────────────────────────────────────── */
+.settings-cockpit {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  color: var(--cockpit-text-primary);
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.settings-cockpit *,
+.settings-cockpit *::before,
+.settings-cockpit *::after {
+  box-sizing: border-box;
+}
+
+.settings-cockpit .mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-height: 48px;
+  padding: 8px 16px;
+  background: var(--cockpit-bg-1);
+  border: 1px solid var(--cockpit-border);
+  border-radius: 12px;
+}
+
+.settings-status-strip__group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.settings-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--cockpit-bg-2);
+  border: 1px solid var(--cockpit-border);
+  color: var(--cockpit-text-secondary);
+}
+
+.settings-status-pill--ok {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.settings-status-pill--warn {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.settings-status-pill--danger {
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+/* ── 220px Left Sticky Rail + Right Canvas ──────────────────────────────── */
+.settings-cockpit-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.settings-rail {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--cockpit-bg-1);
+  border: 1px solid var(--cockpit-border);
+  border-radius: 12px;
+}
+
+.settings-rail__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cockpit-text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.settings-rail__btn:hover {
+  background: var(--cockpit-bg-2);
+  color: var(--cockpit-text-primary);
+}
+
+.settings-rail__btn[aria-selected='true'] {
+  background: var(--cockpit-accent-soft);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--cockpit-text-primary);
+}
+
+.settings-rail__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-rail__badge {
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--cockpit-bg-3);
+  color: var(--cockpit-text-secondary);
+}
+
+.settings-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ── Obsidian Card Primitives ───────────────────────────────────────────── */
+.cockpit-card {
+  background: var(--cockpit-bg-1);
+  border: 1px solid var(--cockpit-border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cockpit-card--elevated {
+  background: var(--cockpit-bg-2);
+}
+
+.cockpit-card--danger {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.06), var(--cockpit-bg-1));
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.cockpit-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cockpit-card__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cockpit-text-primary);
+}
+
+.cockpit-card__subtitle {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--cockpit-text-secondary);
+}
+
+/* ── Grids, Forms & Controls ────────────────────────────────────────────── */
+.cockpit-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cockpit-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.cockpit-kpi {
+  padding: 12px 14px;
+  background: var(--cockpit-bg-2);
+  border: 1px solid var(--cockpit-border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cockpit-kpi__label {
+  font-size: 0.76rem;
+  color: var(--cockpit-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cockpit-kpi__value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cockpit-text-primary);
+}
+
+.cockpit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cockpit-field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cockpit-text-secondary);
+}
+
+.cockpit-input,
+.cockpit-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cockpit-border-strong);
+  background: var(--cockpit-bg-0);
+  color: var(--cockpit-text-primary);
+  font-size: 0.85rem;
+}
+
+.cockpit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cockpit-border-strong);
+  background: var(--cockpit-bg-2);
+  color: var(--cockpit-text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.cockpit-btn:hover:not(:disabled) {
+  background: var(--cockpit-bg-3);
+}
+
+.cockpit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cockpit-btn--primary {
+  background: var(--cockpit-accent);
+  border-color: var(--cockpit-accent);
+  color: #090d16;
+}
+
+.cockpit-btn--primary:hover:not(:disabled) {
+  background: #7dd3fc;
+}
+
+.cockpit-btn--danger {
+  background: var(--cockpit-danger-soft);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.cockpit-btn--danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.22);
+}
+
+.cockpit-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--cockpit-text-secondary);
+}
+
+.cockpit-btn--ghost:hover:not(:disabled) {
+  background: var(--cockpit-bg-2);
+  color: var(--cockpit-text-primary);
+}
+
+/* ── Status Dots, Banners & Inline Confirm ──────────────────────────────── */
+.cockpit-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.cockpit-dot--ok { background: var(--cockpit-ok); }
+.cockpit-dot--warn { background: var(--cockpit-warn); }
+.cockpit-dot--danger { background: var(--cockpit-danger); }
+.cockpit-dot--idle { background: var(--cockpit-text-muted); }
+
+.cockpit-banner {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--cockpit-border);
+  background: var(--cockpit-bg-2);
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cockpit-banner--ok {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+}
+
+.cockpit-banner--warn {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.1);
+  color: #fde68a;
+}
+
+.cockpit-banner--danger {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+}
+
+/* ── Segmented Provider Tabs ────────────────────────────────────────────── */
+.cockpit-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: var(--cockpit-bg-0);
+  border: 1px solid var(--cockpit-border);
+  border-radius: 10px;
+}
+
+.cockpit-segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cockpit-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cockpit-segmented__btn[aria-selected='true'] {
+  background: var(--cockpit-bg-2);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--cockpit-text-primary);
+}
+
+/* ── Table / Row List ───────────────────────────────────────────────────── */
+.cockpit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cockpit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--cockpit-bg-2);
+  border: 1px solid var(--cockpit-border);
+}
+
+.cockpit-row--compact {
+  padding: 7px 10px;
+  font-size: 0.78rem;
+}
+
+.cockpit-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cockpit-inline--tight {
+  gap: 6px;
+}
+
+.cockpit-plane-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.cockpit-progress {
+  width: 100%;
+  height: 8px;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cockpit-progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.cockpit-code-block {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--cockpit-bg-0);
+  font-size: 0.75rem;
+  overflow-x: auto;
+}
+
+.cockpit-details-summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cockpit-kpi__value--sm { font-size: 0.9rem; }
+.cockpit-kpi__value--xs { font-size: 0.78rem; word-break: break-all; }
+.cockpit-select--auto { width: auto; }
+.cockpit-muted { color: var(--cockpit-text-muted); }
+.cockpit-secondary { color: var(--cockpit-text-secondary); }
+.cockpit-sub-flat { margin: 0; }
+
+/* ── Accessibility: Keyboard Focus Ring & Reduced Motion ────────────────── */
+.settings-cockpit button:focus-visible,
+.settings-cockpit input:focus-visible,
+.settings-cockpit select:focus-visible,
+.settings-cockpit summary:focus-visible,
+.settings-cockpit [tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--cockpit-focus-ring);
+}
+
+@keyframes cockpitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-animation {
+  animation: cockpitSpin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-animation {
+    animation: none;
+  }
+  .settings-cockpit * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Responsive <= 900px: Horizontal Segmented Pill ─────────────────────── */
+@media (max-width: 900px) {
+  .settings-cockpit-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-rail {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .settings-rail__btn {
+    width: auto;
+    flex: 1 0 auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+  }
+
+  .cockpit-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

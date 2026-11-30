@@ -739,7 +739,8 @@ async function fetchAndIngestTwDailyData(dateStr, options = {}) {
 
   // Spec 0218 Ticket 01 (#434) & Spec 0246 Ticket 04:
   // 若處於盤後 Phase 1 (14:40~16:29) 且呼叫端允許先行寫入收盤價量 (allowPartialPhase1)，先入庫 daily_candles 並回報 partial，待 Phase 2 再補齊籌碼
-  if (twseQuotesCount > 0 && (twseChipsCount <= 500 || tpexChipsCount <= 500)) {
+  const minSideChips = MARKET_HEALTH_THRESHOLDS.CHIPS_SIDE_MIN;
+  if (twseQuotesCount > 0 && (twseChipsCount <= minSideChips || tpexChipsCount <= minSideChips)) {
     if (options.allowPartialPhase1) {
       const partialQuotesCount = Object.keys(allQuotes).length;
       if (!options.inMemoryOnly && partialQuotesCount > 0) {
@@ -762,7 +763,7 @@ async function fetchAndIngestTwDailyData(dateStr, options = {}) {
       date: dateStr,
       isTradingDay: true,
       hasError: true,
-      errorReason: `三大法人籌碼雙邊未完全結算或單邊缺失 (上市: ${twseChipsCount} 筆, 上櫃: ${tpexChipsCount} 筆，均須 > 500)`,
+      errorReason: `三大法人籌碼雙邊未完全結算或單邊缺失 (上市: ${twseChipsCount} 筆, 上櫃: ${tpexChipsCount} 筆，均須 > ${minSideChips})`,
       quotesCount: twseQuotesCount + tpexQuotesCount,
       chipsCount: 0,
       twseQuotesCount,

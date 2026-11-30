@@ -13,7 +13,15 @@ export interface VaultKeySummary {
   maskedPreview: string;
   enabled: boolean;
   status: 'ACTIVE' | 'COOLDOWN' | 'INVALID';
+  cooldownUntil?: number | null;
   updatedAt: string;
+}
+
+export interface ToggleVaultKeyResult {
+  ok: boolean;
+  id?: string;
+  enabled?: boolean;
+  error?: string;
 }
 
 export interface FinancialProxyRequestOptions<T> {
@@ -60,14 +68,52 @@ export async function upsertVaultKey(
 }
 
 /**
+ * 切換 NAS 隔離金鑰庫憑證之啟用／停用狀態 (Spec 0252 T05)
+ */
+export async function toggleVaultKeyEnabled(
+  id: string,
+  enabled: boolean,
+  fetcher: typeof fetch = fetch
+): Promise<ToggleVaultKeyResult> {
+  try {
+    const res = await fetcher(`/api/vault/keys/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    });
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        if (errJson?.error) errMsg = String(errJson.error);
+      } catch {}
+      return { ok: false, error: errMsg };
+    }
+    const json = await res.json();
+    return {
+      ok: Boolean(json?.ok ?? true),
+      id: json?.id ?? id,
+      enabled: typeof json?.enabled === 'boolean' ? json.enabled : enabled,
+    };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || '網路請求失敗' };
+  }
+}
+
+/**
  * 刪除 NAS 隔離金鑰庫憑證
  */
 export async function deleteVaultKey(id: string, fetcher: typeof fetch = fetch): Promise<boolean> {
-  const res = await fetcher(`/api/vault/keys/${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-    credentials: 'same-origin',
-  });
-  return res.ok;
+  try {
+    const res = await fetcher(`/api/vault/keys/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      credentials: 'same-origin',
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 /**

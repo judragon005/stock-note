@@ -45,6 +45,8 @@ export function getRawStorageValue(): string | null {
  */
 export function maskApiKey(key: string): string {
   if (!key || key.length === 0) return '****';
+  // 已含遮罩圓點前綴（例如 NAS Vault 回傳之 ••••1234）直接原樣呈現，防止二次遮罩亂碼 (Spec 0252 T05)
+  if (key.includes('•')) return key;
   if (key.length <= 4) return '****';
   if (key.length <= 8) {
     return `${key.charAt(0)}***${key.charAt(key.length - 1)}`;

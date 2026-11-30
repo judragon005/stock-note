@@ -10,11 +10,10 @@ import {
   shouldCloseModalOnKeyDown,
   shouldCloseModalOnBackdropClick,
 } from './ModalShell';
-import { ExportDatabaseModal } from '../ExportDatabaseModal';
-import { BrokerAccountsModal } from '../BrokerAccountsModal';
+import { ConfirmActionModal } from '../settings/ConfirmActionModal';
 import { XirrDetailModal } from '../XirrDetailModal';
 
-describe('Spec 0245 Seam 1 (T01 & T02): ModalShell 視口傳送原語與 ExportDatabaseModal 遷移', () => {
+describe('Spec 0245 Seam 1 (T01 & T02): ModalShell 視口傳送原語與 ConfirmActionModal 遷移', () => {
   describe('T01: ModalShell 公開契約與互動守衛', () => {
     it('isOpen=false 時不掛載任何節點', () => {
       const html = renderToStaticMarkup(
@@ -60,17 +59,15 @@ describe('Spec 0245 Seam 1 (T01 & T02): ModalShell 視口傳送原語與 ExportD
     });
   });
 
-  describe('T02: ExportDatabaseModal 透過 ModalShell 視口居中渲染', () => {
+  describe('T02: ConfirmActionModal 透過 ModalShell 視口居中渲染', () => {
     it('開啟時輸出 .modal-overlay 與 glass-card modal-content，不再使用未定義的 .modal-backdrop', () => {
       const html = renderToStaticMarkup(
-        React.createElement(ExportDatabaseModal, {
+        React.createElement(ConfirmActionModal, {
           isOpen: true,
-          onClose: () => {},
-          tradesCount: 696,
-          cashTransactionsCount: 729,
-          accountsCount: 2,
-          loansCount: 8,
-          onConfirmExport: () => {},
+          title: '確認清除快取',
+          description: '此操作僅清除快取資料，核心帳本不受影響。',
+          onConfirm: () => {},
+          onCancel: () => {},
         })
       );
 
@@ -79,21 +76,17 @@ describe('Spec 0245 Seam 1 (T01 & T02): ModalShell 視口傳送原語與 ExportD
       expect(html).toContain('role="dialog"');
       expect(html).toContain('aria-modal="true"');
       expect(html).not.toContain('modal-backdrop');
-      expect(html).toContain('系統全態封包匯出 (跨裝置 / NAS 遷移)');
-      expect(html).toContain('696');
-      expect(html).toContain('729');
+      expect(html).toContain('確認清除快取');
     });
 
     it('關閉時不渲染任何節點', () => {
       const html = renderToStaticMarkup(
-        React.createElement(ExportDatabaseModal, {
+        React.createElement(ConfirmActionModal, {
           isOpen: false,
-          onClose: () => {},
-          tradesCount: 0,
-          cashTransactionsCount: 0,
-          accountsCount: 0,
-          loansCount: 0,
-          onConfirmExport: () => {},
+          title: '確認清除快取',
+          description: '測試',
+          onConfirm: () => {},
+          onCancel: () => {},
         })
       );
       expect(html).toBe('');
@@ -214,32 +207,20 @@ describe('Spec 0245 Seam 1 (T01 & T02): ModalShell 視口傳送原語與 ExportD
       expect(evaluateModalCloseRequest({})).toBe('ALLOW');
     });
 
-    it('Seam 3 (T04 & T05): BrokerAccountsModal 與 XirrDetailModal 透過 ModalShell flex-fixed 渲染且零幽靈 Tailwind 類別', () => {
-      const brokerHtml = renderToStaticMarkup(
-        React.createElement(BrokerAccountsModal, {
+    it('Seam 3 (T04 & T05): ConfirmActionModal 與 XirrDetailModal 透過 ModalShell 渲染且零幽靈 Tailwind 類別', () => {
+      const confirmHtml = renderToStaticMarkup(
+        React.createElement(ConfirmActionModal, {
           isOpen: true,
-          onClose: () => {},
-          accounts: [
-            {
-              id: 'b-1',
-              name: '國泰證券 (2.8折)',
-              market: 'TW',
-              feeRate: 0.001425,
-              discountRate: 0.28,
-              minFee: 1,
-              taxRate: 0.003,
-              isDefault: true,
-              createdAt: 1700000000000,
-            },
-          ],
-          onSaveAccounts: () => {},
+          title: '刪除券商確認',
+          description: '確定刪除國泰證券？',
+          onConfirm: () => {},
+          onCancel: () => {},
         })
       );
-      expect(brokerHtml).toContain('role="dialog"');
-      expect(brokerHtml).toContain('aria-modal="true"');
-      expect(brokerHtml).toContain('modal-content--flex-fixed');
-      expect(brokerHtml).not.toContain('bg-slate-');
-      expect(brokerHtml).not.toContain('fixed inset-0');
+      expect(confirmHtml).toContain('role="dialog"');
+      expect(confirmHtml).toContain('aria-modal="true"');
+      expect(confirmHtml).not.toContain('bg-slate-');
+      expect(confirmHtml).not.toContain('fixed inset-0');
 
       const xirrHtml = renderToStaticMarkup(
         React.createElement(XirrDetailModal, {

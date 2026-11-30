@@ -65,7 +65,8 @@ import { calculateReceivableDividends, settleDividendAction } from './engine/rec
 import { buildTaxComplianceStatus } from './engine/taxComplianceEngine';
 import { CorporateActionSessionCache, scanCorporateActions } from './engine/corporateActionScanner';
 import { initializeStorageAsync } from './utils/storage';
-import { createSystemSnapshot, exportFullDatabaseJSON, importFullDatabaseJSON } from './utils/db';
+import { createSystemSnapshot, importFullDatabaseJSON } from './utils/db';
+import type { SettingsDomainTab } from './components/settings/types';
 import { StockTrackerUnifiedArchiveV2 } from './types/stock';
 import { useMarketCatchupSync } from './hooks/useMarketCatchupSync';
 import { WorkspaceErrorBoundary } from './components/common/WorkspaceErrorBoundary';
@@ -121,12 +122,6 @@ const EnhancedImportModal = lazy(() =>
 const CorporateActionScannerModal = lazy(() =>
   import('./components/CorporateActionScannerModal').then((m) => ({ default: m.CorporateActionScannerModal }))
 );
-const BrokerAccountsModal = lazy(() =>
-  import('./components/BrokerAccountsModal').then((m) => ({ default: m.BrokerAccountsModal }))
-);
-const FrictionCenterModal = lazy(() =>
-  import('./components/FrictionCenterModal').then((m) => ({ default: m.FrictionCenterModal }))
-);
 const XirrDetailModal = lazy(() =>
   import('./components/XirrDetailModal').then((m) => ({ default: m.XirrDetailModal }))
 );
@@ -144,9 +139,6 @@ const MarginStressModal = lazy(() =>
 );
 const ReconciliationModal = lazy(() =>
   import('./components/ReconciliationModal').then((m) => ({ default: m.ReconciliationModal }))
-);
-const ExportDatabaseModal = lazy(() =>
-  import('./components/ExportDatabaseModal').then((m) => ({ default: m.ExportDatabaseModal }))
 );
 
 const WorkspaceSuspenseFallback: React.FC = () => (
@@ -295,11 +287,13 @@ export const App: React.FC = () => {
   const [aiForceTarget, setAiForceTarget] = useState<{ symbol: string; market: MarketType }>({ symbol: '0050', market: 'TW' });
   const [modalInitialType, setModalInitialType] = useState<TradeType>('BUY');
   const [isScannerOpen, setIsScannerOpen] = useState(false);
-  const [isBrokerAccountsOpen, setIsBrokerAccountsOpen] = useState(false);
-  const [isFrictionCenterOpen, setIsFrictionCenterOpen] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsDomainTab>('brokers');
+  const openSettingsDomain = (tab: SettingsDomainTab) => {
+    setSettingsInitialTab(tab);
+    setActiveTab('settings');
+  };
   const [isMarginStressOpen, setIsMarginStressOpen] = useState(false);
   const [isEnhancedImportModalOpen, setIsEnhancedImportModalOpen] = useState(false);
-  const [isExportDatabaseModalOpen, setIsExportDatabaseModalOpen] = useState(false);
   const [isReconciliationOpen, setIsReconciliationOpen] = useState(false);
 
   // 全指標透視彈窗狀態
@@ -807,28 +801,9 @@ export const App: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  // 系統全態封包匯出 (跨裝置 / NAS 同態遷移)
+  // 系統全態封包匯出：Spec 0252 收斂至設定中心「備份、時光機與字典」分頁
   const handleExportJSON = () => {
-    setIsExportDatabaseModalOpen(true);
-  };
-
-  // 執行全庫資料庫匯出下載
-  const handleConfirmExportDatabase = async (redactSensitive: boolean) => {
-    const jsonStr = await exportFullDatabaseJSON(redactSensitive);
-    const dateStr = getTaipeiDateStr();
-    const fileName = redactSensitive
-      ? `stock_tracker_backup_sanitized_${dateStr}.json`
-      : `stock_tracker_backup_full_${dateStr}.json`;
-
-    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', url);
-    downloadAnchor.setAttribute('download', fileName);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-    URL.revokeObjectURL(url);
+    openSettingsDomain('vault');
   };
 
   // CSV 匯出
@@ -1097,8 +1072,8 @@ export const App: React.FC = () => {
         onRefreshAll={refreshAll}
         onOpenTradeModal={handleOpenNewTrade}
         onOpenScannerModal={() => setIsScannerOpen(true)}
-        onOpenBrokerAccounts={() => setIsBrokerAccountsOpen(true)}
-        onOpenFrictionCenter={() => setIsFrictionCenterOpen(true)}
+        onOpenBrokerAccounts={() => openSettingsDomain('brokers')}
+        onOpenFrictionCenter={() => openSettingsDomain('brokers')}
         onExportJSON={handleExportJSON}
         onExportCSV={handleExportCSV}
         onOpenImportModal={() => setIsEnhancedImportModalOpen(true)}
@@ -1420,6 +1395,8 @@ export const App: React.FC = () => {
           onDataRestored={loadAllFromDB}
           currentMarket={currentMarket}
           usdRate={usdToTwdRate}
+          initialTab={settingsInitialTab}
+          taxComplianceStatus={taxComplianceStatus}
         />
       )}
       </Suspense>
@@ -1445,28 +1422,6 @@ export const App: React.FC = () => {
       />
       )}
 
-      {/* 券商帳戶與費率管理彈窗 */}
-      {isBrokerAccountsOpen && (
-      <BrokerAccountsModal
-        isOpen={isBrokerAccountsOpen}
-        onClose={() => setIsBrokerAccountsOpen(false)}
-        accounts={accounts}
-        onSaveAccounts={setAccounts}
-      />
-      )}
-
-      {/* 交易摩擦成本深度分析儀彈窗 */}
-      {isFrictionCenterOpen && (
-      <FrictionCenterModal
-        isOpen={isFrictionCenterOpen}
-        onClose={() => setIsFrictionCenterOpen(false)}
-        frictionSummary={frictionSummary}
-        accounts={accounts}
-        selectedAccountId={selectedAccountId}
-        taxComplianceStatus={taxComplianceStatus}
-      />
-      )}
-
       {/* 智慧掃描公司行動彈窗 */}
       {isScannerOpen && (
       <CorporateActionScannerModal
@@ -1485,19 +1440,6 @@ export const App: React.FC = () => {
         accounts={accounts}
         existingTrades={trades}
         onConfirmImport={handleConfirmEnhancedImport}
-      />
-      )}
-
-      {/* 系統全態封包匯出確認彈窗 (Spec 0234) */}
-      {isExportDatabaseModalOpen && (
-      <ExportDatabaseModal
-        isOpen={isExportDatabaseModalOpen}
-        onClose={() => setIsExportDatabaseModalOpen(false)}
-        tradesCount={trades.length}
-        cashTransactionsCount={cashTransactions.length}
-        accountsCount={accounts.length}
-        loansCount={loanRecords.length}
-        onConfirmExport={handleConfirmExportDatabase}
       />
       )}
 

@@ -3,7 +3,9 @@ import {
   createDefaultApiKeyItem,
   isKeyUsable,
   computeKeyHealthStatus,
+  ACTIVE_PROVIDERS,
   ApiKeyItem,
+  KeyHealthStatus,
 } from './apiKeyPoolTypes';
 
 describe('Ticket 01: API Key Pool Types and State Schema', () => {
@@ -69,6 +71,23 @@ describe('Ticket 01: API Key Pool Types and State Schema', () => {
     const tiingoItem = createDefaultApiKeyItem('tiingo', 'tiingo_token_abc');
     expect(tiingoItem.provider).toBe('tiingo');
     expect(tiingoItem.dailyQuotaLimit).toBe(500);
+    expect(tiingoItem.enabled).toBe(true);
+  });
+
+  it('5. ACTIVE_PROVIDERS 應嚴格收斂為 5 個真實活躍供應商且不含幽靈供應商 (Spec 0252 T06)', () => {
+    expect([...ACTIVE_PROVIDERS]).toEqual(['finmind', 'tiingo', 'fred', 'fmp', 'sec']);
+    expect(ACTIVE_PROVIDERS).not.toContain('finnhub');
+    expect(ACTIVE_PROVIDERS).not.toContain('coingecko');
+    expect(ACTIVE_PROVIDERS).not.toContain('alphavantage');
+    expect(ACTIVE_PROVIDERS).not.toContain('polygon');
+  });
+
+  it('6. KeyHealthStatus 應支援 RATE_LIMITED 與 NETWORK_ERROR 並與 enabled 欄位相容 (Spec 0252 T05/T06)', () => {
+    const statuses: KeyHealthStatus[] = ['HEALTHY', 'COOLING_DOWN', 'QUOTA_EXHAUSTED', 'INVALID', 'RATE_LIMITED', 'NETWORK_ERROR'];
+    expect(statuses).toHaveLength(6);
+
+    const disabledItem = createDefaultApiKeyItem('finmind', 'key_disabled', { enabled: false });
+    expect(disabledItem.enabled).toBe(false);
   });
 });
 

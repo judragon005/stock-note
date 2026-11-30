@@ -53,7 +53,7 @@
 - 美股有預扣稅時：顯示 `美股預扣 30% -$Y USD`（或折合台幣）。
 - 若無扣繳則保持精簡版面。
 
-#### C. 「交易摩擦成本深度分析儀」彈窗 ([FrictionCenterModal.tsx](file:///d:/APP/股票紀錄/src/components/FrictionCenterModal.tsx))
+#### C. 「交易摩擦成本深度分析儀」（Spec 0252 已收斂至 [BrokersFrictionTab.tsx](file:///d:/APP/股票紀錄/src/components/settings/BrokersFrictionTab.tsx)）
 - 解除互斥覆蓋，改為**獨立雙指標網格**：
   - **指標 1**：台股二代健保 (2.11%) 累計已繳金額與明細。
   - **指標 2**：美股股息 30% 預扣稅累計金額（USD / 折合 TWD）。

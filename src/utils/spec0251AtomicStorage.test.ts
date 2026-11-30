@@ -158,7 +158,7 @@ describe('Spec 0251 Batch 3 (T08 / T10): Atomic IDB Replace, Quota Fallback & Si
     const jsonStr = await exportFullDatabaseJSON(true);
     const parsed = JSON.parse(jsonStr);
 
-    expect(parsed.schemaVersion).toBe('2.0.0');
+    expect(parsed.schemaVersion).toBe('2.1.0');
     expect(parsed.payload).toBeDefined();
     expect(parsed.payload.trades.length).toBe(1);
     expect(parsed.data).toBeUndefined();

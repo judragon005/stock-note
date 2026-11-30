@@ -3,7 +3,7 @@
 一個專為台股與美股投資人打造的現代化多資產記帳、視覺化資產配置與即時公司行動分析系統。
 
 [![GitHub CI](https://github.com/judragon005/stock-note/actions/workflows/ci.yml/badge.svg)](https://github.com/judragon005/stock-note/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Vitest-2684%2F2684%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
+[![Tests](https://img.shields.io/badge/Vitest-2709%2F2709%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-blue)](https://github.com/judragon005/stock-note)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -12,7 +12,14 @@
 
 ## ✨ 核心特色與功能 (Key Features)
 
-### 1. 系統免疫強化 Wave 4（終局收官）— 獨立加密金鑰庫 (`vault.db`)、NAS 認證邊界、原子儲存核心與 Code-Splitting 瘦身 (`Spec 0251`) *(V9.33.0 最新發布 / Spec #0251 / ADR #0251 / Issue #617 · 全站技術債 69/69 清零)*
+### 1. 設定中心全域重組、資料備份完整性加固與 Obsidian Dark Cockpit 控制平面視覺重構 (`Spec 0252`) *(V9.34.0 最新發布 / Spec #0252 / ADR #0252 / Issue #619 · 代碼淨縮減 54%)*
+
+- **Backup Storage Registry & Atomic No-Zombie Restore**：建立 `src/utils/backupStorageRegistry.ts` 集中納管 13 個 IndexedDB 儲存區與 24 個高價值使用者偏好設定鍵（升級向下相容之 `schemaVersion: '2.1.0'`）；`sanitizeTradeRecord` 100% 保留純現金股利／拆股／減資之 `shares >= 0` 紀錄並自動推導美股缺省帳戶；快照還原與全庫匯入全面改採 `dbReplaceStoreAtomic`、修正 `priceMetadata` 歸位並同步覆寫／清空 `localStorage` 鏡像徹底消滅殭屍復活；E2EE 動態讀取 `crypto.iterations`；誠實監控 13 儲存區與股票字典物理隔離（`USER_CUSTOM` 永不覆寫，獨立計數興櫃 `esbCount`）。
+- **Single-Brain Isolated Key Vault & Honest Health Probes**：後端補齊 `cooldownUntil` 與受邊界守衛保護之 `PATCH /api/vault/keys/:id`；前後端測活強制拒絕 HTTP 4xx/5xx 與 FinMind / FMP HTTP 200 業務錯誤 JSON（絕不回退假綠燈），FMP 升級至 `/stable/`；前端僅保留 5 個真實活躍供應商（FinMind、Tiingo、FRED、FMP、SEC EDGAR），物理刪除 492 行舊金鑰池死碼，修復二次遮罩與失敗不落盤本地池。
+- **Lakehouse Telemetry Path, Honest Backfill & Vacuum Endpoint**：`/api/market/sync-status` 傳入實際 `dbPath` 呼叫 `getLaneRetrySnapshot` 直讀 SQLite `scheduler_lane_state`；回補歸零子計數器並回報美股真實寫入筆數；重設鎖定連動協調器釋放過期鎖；新增受 NAS 邊界守衛保護之 `POST /api/market/maintenance/vacuum` 委派 `runIncrementalVacuum`；後端硬編碼門檻全面收斂至 `sync-thresholds.cjs` SSOT。
+- **Obsidian Dark Cockpit Control Plane & Duplicate Modal Pruning**：建立零外部依賴語意樣式表 `src/styles/settings.css`（90-8-2 暗艙色票、48px 狀態條、220px 左軌導覽／$\le 900\text{px}$ 橫向膠囊、全域 `:focus-visible`、`prefers-reduced-motion` 與 `.spin-animation`）；`SettingsWorkspace.tsx` 瘦身至 297 行外殼，抽離 `BrokersFrictionTab.tsx`（合法 `0` 費率／複委託 `minFee`／色點／預設帳戶／`2.8 折`、TWD/USD 幣別切換、無損合流 AMT 與二代健保警示）、`DataVaultTab.tsx`（雙模備份、四維時光機、13 儲存區監控、股票字典與 Danger Zone）與 `MarketScheduleHubSection.tsx`（瘦身至 689 行，串接 `/healthz` + `/api/market/sync-status` 單一遙測流、7 維缺口、增量 Vacuum 按鈕、閒置 0 輪詢、`AbortController`、`401` 解鎖引導、NAS 模式隱藏 `.bat`）；物理刪除 `BrokerAccountsModal`、`FrictionCenterModal`、`ExportDatabaseModal`；全設定中心 0 處原生 `alert()`/`confirm()` 全數替換為 `ConfirmActionModal.tsx` (`ModalShell`)；設定中心 6 檔總計 2,235 行（較基線 4,857 行淨縮減 **53.98%**，超越 $\ge 45\%$ 門檻）；`architecturalFitnessGuard.test.ts` 擴充至 **23 條硬不變量**。
+
+### 2. 系統免疫強化 Wave 4（終局收官）— 獨立加密金鑰庫 (`vault.db`)、NAS 認證邊界、原子儲存核心與 Code-Splitting 瘦身 (`Spec 0251`) *(V9.33.0 / Spec #0251 / ADR #0251 / Issue #617 · 全站技術債 69/69 清零)*
 
 - **Isolated Key Vault & Proxy Mesh**：物理隔離於公開湖倉外的 `vault.db`（`0600`、AES-256-GCM 隨機 IV、`VAULT_MASTER_KEY` 優先／自動生成 `.vault-master.key`）與 `/api/vault/*`、`/api/proxy/financial/:provider` 後端憑證代注＋429 自動輪替；前端 5 條管線與控制台全面支援 NAS 遮罩模式與離線真實 Web Crypto AES-256-GCM + `SmartKeyRotator` 降級。
 - **NAS Perimeter Guard & Non-Root Container**：拔除 `CORS: *` 改採嚴格 Same-Origin/`ALLOWED_ORIGINS` 與突變路由 `POST`-only（防 GET CSRF）；支援選配 `NAS_ACCESS_TOKEN`（`timingSafeEqual` + `HttpOnly; SameSite=Strict` Cookie + `PassphraseModal` 解鎖）；移除 `'unsafe-eval'` 並注入含 `frame-ancestors 'none'` 之 HTTP CSP；雙 `Dockerfile` 切換非特權 `USER node`。

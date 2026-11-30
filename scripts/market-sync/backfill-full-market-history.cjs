@@ -14,6 +14,8 @@ const { runTwDateDrivenBackfill, detectTwDateGaps } = require('./backfill-tw-his
 const {
   withGlobalSyncLock,
   isGlobalSyncLocked,
+  getCoordinatorLockState,
+  releaseStaleGlobalSyncLock,
 } = require('./lakehouse-sync-coordinator.cjs');
 
 /**
@@ -50,6 +52,14 @@ function calculateEta(startedAt, completedDays, totalDays) {
   };
 }
 
+function createInitialTwStatus() {
+  return { status: 'idle', progressPct: 0, totalQuotes: 0, totalChips: 0 };
+}
+
+function createInitialUsStatus() {
+  return { status: 'idle', progressPct: 0, totalQuotes: 0, successCount: 0, failCount: 0, totalInLakehouse: 0 };
+}
+
 /**
  * 全域回補進度狀態 (Spec 0188 / Ticket 06: 分軌進度分離; Spec 0189 / Ticket 03: daysMode)
  */
@@ -65,8 +75,8 @@ let backfillGlobalStatus = {
   totalDays: 0,
   estimatedRemainingMs: null,
   etaFormatted: null,
-  tw: { status: 'idle', progressPct: 0, totalQuotes: 0, totalChips: 0 },
-  us: { status: 'idle', progressPct: 0, totalQuotes: 0, successCount: 0, failCount: 0, totalInLakehouse: 0 },
+  tw: createInitialTwStatus(),
+  us: createInitialUsStatus(),
   error: null,
   startedAt: null,
   updatedAt: Date.now(),
@@ -76,7 +86,12 @@ let backfillGlobalStatus = {
  * 取得當前全域回補狀態
  */
 function getBackfillGlobalStatus() {
-  return { ...backfillGlobalStatus };
+  return {
+    ...backfillGlobalStatus,
+    tw: { ...backfillGlobalStatus.tw },
+    us: { ...backfillGlobalStatus.us },
+    coordinatorLock: getCoordinatorLockState(),
+  };
 }
 
 /**
@@ -95,8 +110,8 @@ function resetBackfillStateForTest() {
     totalDays: 0,
     estimatedRemainingMs: null,
     etaFormatted: null,
-    tw: { status: 'idle', progressPct: 0, totalQuotes: 0, totalChips: 0 },
-    us: { status: 'idle', progressPct: 0, totalQuotes: 0, successCount: 0, failCount: 0, totalInLakehouse: 0 },
+    tw: createInitialTwStatus(),
+    us: createInitialUsStatus(),
     error: null,
     startedAt: null,
     updatedAt: Date.now(),
@@ -213,10 +228,12 @@ function cancelBackfillTask() {
 }
 
 /**
- * 強制重設全域回補狀態 (Spec 0187 / Ticket 03)
- * @returns {{ reset: boolean, message: string }}
+ * 強制重設全域回補狀態 (Spec 0187 / Spec 0252 Ticket 07)
+ * 完整歸零 tw/us 子計數器，並連動協調器釋放過期鎖、誠實回報真實鎖定狀態。
+ * @returns {{ reset: boolean, releasedLock: boolean, lock: object, message: string }}
  */
-function resetBackfillGlobalStatus() {
+function resetBackfillGlobalStatus(options = {}) {
+  const hadOwnAbort = Boolean(activeAbortController);
   if (activeAbortController) {
     try {
       activeAbortController.abort();
@@ -234,11 +251,28 @@ function resetBackfillGlobalStatus() {
   backfillGlobalStatus.totalDays = 0;
   backfillGlobalStatus.estimatedRemainingMs = null;
   backfillGlobalStatus.etaFormatted = null;
+  backfillGlobalStatus.tw = createInitialTwStatus();
+  backfillGlobalStatus.us = createInitialUsStatus();
   backfillGlobalStatus.error = null;
   backfillGlobalStatus.startedAt = null;
   backfillGlobalStatus.updatedAt = Date.now();
 
-  return { reset: true, message: '全域回補狀態與鎖定已強制重設釋放' };
+  const currentLock = getCoordinatorLockState();
+  const isOwnLock = Boolean(hadOwnAbort && currentLock.locked && currentLock.owner === 'manual-backfill');
+  const releaseRes = releaseStaleGlobalSyncLock({
+    maxAgeMs: options.maxAgeMs,
+    force: Boolean(options.forceReleaseLock || isOwnLock),
+    nowMs: options.nowMs,
+  });
+  const lock = releaseRes.lock;
+
+  const message = lock.locked
+    ? `回補狀態已歸零；全域同步鎖仍由 ${lock.owner} 持有中（未過期，未強行釋放）`
+    : releaseRes.released
+      ? '全域回補狀態已歸零，過期同步鎖定已釋放'
+      : '全域回補狀態已完整歸零';
+
+  return { reset: true, releasedLock: releaseRes.released, lock, message };
 }
 
 /**
@@ -267,8 +301,13 @@ function triggerBackfillTask(options = {}) {
   backfillGlobalStatus.totalDays = isAuto ? 0 : days;
   backfillGlobalStatus.completedDays = 0;
   backfillGlobalStatus.progressPct = 0;
+  backfillGlobalStatus.globalProgressPct = 0;
+  backfillGlobalStatus.currentTask = 'STARTING';
+  backfillGlobalStatus.currentDate = null;
   backfillGlobalStatus.estimatedRemainingMs = null;
   backfillGlobalStatus.etaFormatted = '計算中...';
+  backfillGlobalStatus.tw = createInitialTwStatus();
+  backfillGlobalStatus.us = createInitialUsStatus();
   backfillGlobalStatus.startedAt = Date.now();
   backfillGlobalStatus.updatedAt = Date.now();
   backfillGlobalStatus.error = null;
@@ -325,12 +364,24 @@ function triggerBackfillTask(options = {}) {
  * @param {object} [options]
  */
 async function runFullMarketHistoryBackfill(options = {}) {
-  const { market = 'ALL', days = 'auto', throttleMs = 3000, dbPath } = options;
+  const { market = 'ALL', days = 'auto', throttleMs = 3000, dbPath, handlers = {} } = options;
   const db = initSqliteLakehouseDb(dbPath);
+  const twBackfillRunner = handlers.runTwDateDrivenBackfill || runTwDateDrivenBackfill;
+  const twGapDetector = handlers.detectTwDateGaps || detectTwDateGaps;
 
-  if (!backfillGlobalStatus.startedAt) {
-    backfillGlobalStatus.startedAt = Date.now();
-  }
+  // 每次啟動完整歸零子計數器與進度，杜絕跨次累積膨脹 (Spec 0252 Ticket 07)
+  backfillGlobalStatus.market = market;
+  backfillGlobalStatus.daysMode = days === 'auto' ? 'auto' : 'fixed';
+  backfillGlobalStatus.progressPct = 0;
+  backfillGlobalStatus.globalProgressPct = 0;
+  backfillGlobalStatus.completedDays = 0;
+  backfillGlobalStatus.totalDays = days === 'auto' ? 0 : Number(days);
+  backfillGlobalStatus.currentDate = null;
+  backfillGlobalStatus.tw = createInitialTwStatus();
+  backfillGlobalStatus.us = createInitialUsStatus();
+  backfillGlobalStatus.error = null;
+  backfillGlobalStatus.startedAt = Date.now();
+  backfillGlobalStatus.updatedAt = Date.now();
 
   const isAutoMode = days === 'auto';
 
@@ -382,7 +433,7 @@ async function runFullMarketHistoryBackfill(options = {}) {
 
     if (isAutoMode) {
       console.log(`🔍 [智慧補缺] 正在探測 SQLite 湖倉歷史數據水位線與缺口...`);
-      const twGaps = detectTwDateGaps({ dbPath, maxLookbackDays: 250 });
+      const twGaps = twGapDetector({ dbPath, maxLookbackDays: 250 });
       if (!twGaps.hasGaps) {
         console.log(`✔ [智慧補缺] 本地湖倉數據已是最新 (最新在庫: ${twGaps.latestInDbDate || '今日'})，無缺漏交易日！`);
         backfillGlobalStatus.tw.status = 'completed';
@@ -397,7 +448,7 @@ async function runFullMarketHistoryBackfill(options = {}) {
         console.log(`🔍 [智慧補缺] 檢測到 ${twGaps.gapDates.length} 個缺失交易日 (${twGaps.gapDates.join(', ')})，啟動自適應補漏...`);
         backfillGlobalStatus.totalDays = twGaps.gapDates.length;
         twOptions.datesOverride = twGaps.gapDates;
-        const twRes = await runTwDateDrivenBackfill(twOptions);
+        const twRes = await twBackfillRunner(twOptions);
         if (!options.signal?.aborted) {
           backfillGlobalStatus.tw.status = 'completed';
           backfillGlobalStatus.tw.progressPct = 100;
@@ -407,7 +458,7 @@ async function runFullMarketHistoryBackfill(options = {}) {
     } else {
       backfillGlobalStatus.totalDays = Number(days);
       twOptions.days = Number(days);
-      const twRes = await runTwDateDrivenBackfill(twOptions);
+      const twRes = await twBackfillRunner(twOptions);
       if (!options.signal?.aborted) {
         backfillGlobalStatus.tw.status = 'completed';
         backfillGlobalStatus.tw.progressPct = 100;
@@ -422,7 +473,7 @@ async function runFullMarketHistoryBackfill(options = {}) {
     backfillGlobalStatus.us.status = 'running';
 
     try {
-      const { runUsMarketSync } = require('./sync-us-market.cjs');
+      const usSyncRunner = handlers.runUsMarketSync || require('./sync-us-market.cjs').runUsMarketSync;
       const { getProviderSecretWithEnvFallback } = require('./vault-db-core.cjs');
       const isDailyMode = isAutoMode || (typeof days === 'number' && days <= 20);
       const syncConfig = {
@@ -430,17 +481,30 @@ async function runFullMarketHistoryBackfill(options = {}) {
         customDbPath: dbPath,
         tiingoToken: getProviderSecretWithEnvFallback('tiingo', 'TIINGO_API_KEY') || null,
         signal: options.signal,
+        onProgress: (p) => {
+          const total = Math.max(1, Number(p?.total || 1));
+          const index = Math.min(total, Math.max(0, Number(p?.index || 0)));
+          const usPct = Math.round((index / total) * 100);
+          backfillGlobalStatus.us.progressPct = usPct;
+          backfillGlobalStatus.us.successCount = Number(p?.successCount ?? backfillGlobalStatus.us.successCount);
+          backfillGlobalStatus.us.failCount = Number(p?.failCount ?? backfillGlobalStatus.us.failCount);
+          backfillGlobalStatus.us.totalQuotes = Number(p?.totalCandlesWritten ?? backfillGlobalStatus.us.totalQuotes);
+          const globalPct = market === 'ALL' ? Math.round(50 + usPct * 0.5) : usPct;
+          backfillGlobalStatus.progressPct = globalPct;
+          backfillGlobalStatus.globalProgressPct = globalPct;
+          backfillGlobalStatus.updatedAt = Date.now();
+        },
       };
       console.log(`[*] 美股軌道啟動 [模式: ${isDailyMode ? 'DAILY 增量同步' : 'BOOTSTRAP 全量建置'}]...`);
-      const usRes = await runUsMarketSync(syncConfig);
+      const usRes = await usSyncRunner(syncConfig);
 
       if (!options.signal?.aborted) {
         backfillGlobalStatus.us.status = 'completed';
         backfillGlobalStatus.us.progressPct = 100;
       }
-      backfillGlobalStatus.us.successCount = usRes?.successCount || 0;
-      backfillGlobalStatus.us.failCount = usRes?.failCount || 0;
-      backfillGlobalStatus.us.totalQuotes = (usRes?.successCount || 0) * (isAutoMode ? 1 : Number(days));
+      backfillGlobalStatus.us.successCount = Number(usRes?.successCount || 0);
+      backfillGlobalStatus.us.failCount = Number(usRes?.failCount || 0);
+      backfillGlobalStatus.us.totalQuotes = Number(usRes?.totalCandlesWritten ?? 0);
 
       // 查詢 SQLite sync_checkpoints 統計美股在庫標的總數 (Spec 0186 / Ticket 02)
       try {
