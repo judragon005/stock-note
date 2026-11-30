@@ -112,6 +112,9 @@ export async function migrateLegacyPlaintextApiKeys(): Promise<{ migratedCount: 
       [parsed.fmpApiKey, 'fmp'],
       [parsed.alphaVantageKey, 'alphavantage'],
       [parsed.tiingoToken, 'tiingo'],
+      [parsed.fredApiKey, 'fred'],
+      [parsed.finnhubApiKey, 'finnhub'],
+      [parsed.polygonApiKey, 'polygon'],
     ];
 
     const existing = await loadEncryptedKeyPool();

@@ -70,6 +70,7 @@ import { StockTrackerUnifiedArchiveV2 } from './types/stock';
 import { useMarketCatchupSync } from './hooks/useMarketCatchupSync';
 import { WorkspaceErrorBoundary } from './components/common/WorkspaceErrorBoundary';
 import { migrateLegacyPlaintextApiKeys } from './engine/apiKeyStorage';
+import { loadFullStockDictionary } from './engine/stockNameResolver';
 
 // Spec 0251 T11: 非首屏 13 個工作區視圖全量 React.lazy 動態載入（保留首屏 portfolio 同步零閃爍）
 const PortfolioGrowthChart = lazy(() =>
@@ -165,6 +166,10 @@ const WorkspaceSuspenseFallback: React.FC = () => (
 
 export const App: React.FC = () => {
   const [isStorageInitialized, setIsStorageInitialized] = useState(false);
+  const [, setDictHydrationTick] = useState(0);
+  useEffect(() => {
+    loadFullStockDictionary().then(() => setDictHydrationTick((n) => n + 1));
+  }, []);
   const [trades, setTrades] = useState<TradeRecord[]>(() => {
     const loaded = loadTradesFromStorage();
     return reconcilePendingDividendTrades(loaded).updatedTrades;
@@ -260,10 +265,10 @@ export const App: React.FC = () => {
     if (isStorageInitialized) saveBrokerAccountsToStorage(accounts);
   }, [accounts, isStorageInitialized]);
 
-  // 監聽並持久化 apiKeys
+  // 監聽並持久化 apiKeys (Spec 0251 T03: 嚴禁再將明文金鑰回寫至 STOCK_TRACKER_API_KEYS_V1)
   const handleSaveApiKeys = (keys: ApiKeysConfig) => {
     setApiKeys(keys);
-    saveApiKeysConfigToStorage(keys);
+    saveApiKeysConfigToStorage({ customProxyUrl: keys.customProxyUrl });
   };
 
   // 監聽並持久化 accountingView (Spec 0251 T09: Boot Hydration Gate)

@@ -6,6 +6,7 @@
 import { logger } from '../utils/logger';
 import type { QuarterlyFinancialRecord } from '../types/financialForensic';
 import { deriveSharesOutstanding } from './keyMetricsEngine';
+import { executeFinancialProviderRequest } from './financialProxyClient';
 
 export interface CompanyDividendPolicyRecord {
   year: number;
@@ -112,14 +113,22 @@ export async function fetchCompanyDividendHistory(
 
   if (market === 'TW') {
     try {
-      const tokenParam = token ? `&token=${encodeURIComponent(token)}` : '';
-      const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockDividend&data_id=${encodeURIComponent(
-        cleanSymbol
-      )}&start_date=2015-01-01${tokenParam}`;
-
-      const res = await fetch(url);
-      if (res.ok) {
-        const json = await res.json();
+      const json = await executeFinancialProviderRequest<any>({
+        provider: 'finmind',
+        path: '/api/v4/data',
+        query: {
+          dataset: 'TaiwanStockDividend',
+          data_id: cleanSymbol,
+          start_date: '2015-01-01',
+        },
+        buildOfflineUrl: (apiKey) =>
+          `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockDividend&data_id=${encodeURIComponent(
+            cleanSymbol
+          )}&start_date=2015-01-01${apiKey ? `&token=${encodeURIComponent(apiKey)}` : ''}`,
+        parser: (text) => JSON.parse(text),
+        fallbackKey: token,
+      });
+      if (json) {
         if (Array.isArray(json?.data) && json.data.length > 0) {
           const mapByYear = new Map<number, CompanyDividendPolicyRecord>();
 

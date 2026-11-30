@@ -13,6 +13,7 @@ import {
   fetchLakehouseFinancials,
   backfillLakehouseFinancials,
 } from './lakehouseFinancialClient';
+import { executeFinancialProviderRequest } from './financialProxyClient';
 
 export interface FinmindFinancialItem {
   date: string;
@@ -268,9 +269,8 @@ export async function fetchTaiwanQuarterlyFinancials(
     }
   }
 
-  // 2. 外部 API 並行請求三大報表 (綜合損益表、資產負債表、現金流量表)
+  // 2. 外部 API 並行請求三大報表 (Spec 0251 T04: 在線走後端代注網格，離線走 SmartKeyRotator)
   try {
-    const tokenParam = token ? `&token=${encodeURIComponent(token)}` : '';
     const datasets = [
       'TaiwanStockFinancialStatements',
       'TaiwanStockBalanceSheet',
@@ -279,15 +279,26 @@ export async function fetchTaiwanQuarterlyFinancials(
 
     const fetchDataset = async (dataset: string): Promise<FinmindFinancialItem[]> => {
       try {
-        const url = `https://api.finmindtrade.com/api/v4/data?dataset=${dataset}&data_id=${encodeURIComponent(
-          cleanSymbol
-        )}&start_date=2021-01-01${tokenParam}`;
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000);
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!res.ok) return [];
-        const json = await res.json();
+        const json = await executeFinancialProviderRequest<any>({
+          provider: 'finmind',
+          path: '/api/v4/data',
+          query: {
+            dataset,
+            data_id: cleanSymbol,
+            start_date: '2021-01-01',
+          },
+          buildOfflineUrl: (apiKey) =>
+            `https://api.finmindtrade.com/api/v4/data?dataset=${dataset}&data_id=${encodeURIComponent(
+              cleanSymbol
+            )}&start_date=2021-01-01${apiKey ? `&token=${encodeURIComponent(apiKey)}` : ''}`,
+          parser: (text) => JSON.parse(text),
+          fallbackKey: token,
+          fetcher: (url) => {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3000);
+            return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timeoutId));
+          },
+        });
         return Array.isArray(json?.data) ? json.data : [];
       } catch {
         return [];

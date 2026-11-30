@@ -128,6 +128,17 @@ function buildProviderTargetUrl(provider, reqPath, queryObj, secret) {
   };
 }
 
+function applyUpstreamKeyVerdict(vaultStore, keyId, status) {
+  if (!keyId) return;
+  if (status === 429) {
+    vaultStore.updateKeyStatus(String(keyId), 'COOLDOWN', Date.now() + DEFAULT_COOLDOWN_MS);
+  } else if (status === 401 || status === 403) {
+    vaultStore.updateKeyStatus(String(keyId), 'INVALID', 0);
+  } else if (status >= 200 && status < 300) {
+    vaultStore.updateKeyStatus(String(keyId), 'ACTIVE', 0);
+  }
+}
+
 async function readJsonPayload(req, readRequestBodyFn, maxBytes = 64 * 1024) {
   const buf = await readRequestBodyFn(req, maxBytes);
   const raw = buf.toString('utf8').trim();
@@ -228,16 +239,7 @@ async function handleVaultApiRequest(
 
       const text = await upstream.text();
       const latencyMs = Date.now() - start;
-
-      if (body.keyId) {
-        if (upstream.status === 429) {
-          vaultStore.updateKeyStatus(String(body.keyId), 'COOLDOWN', Date.now() + DEFAULT_COOLDOWN_MS);
-        } else if (upstream.status === 401 || upstream.status === 403) {
-          vaultStore.updateKeyStatus(String(body.keyId), 'INVALID', 0);
-        } else if (upstream.status >= 200 && upstream.status < 300) {
-          vaultStore.updateKeyStatus(String(body.keyId), 'ACTIVE', 0);
-        }
-      }
+      applyUpstreamKeyVerdict(vaultStore, body.keyId, upstream.status);
 
       return safeSendJson(
         res,
@@ -313,18 +315,9 @@ async function handleVaultApiRequest(
         lastContentType = upstream.headers?.get?.('content-type') || 'application/json; charset=utf-8';
         lastBody = await upstream.text();
 
-        if (upstream.status === 429 && candidate.id) {
-          vaultStore.updateKeyStatus(candidate.id, 'COOLDOWN', Date.now() + DEFAULT_COOLDOWN_MS);
+        applyUpstreamKeyVerdict(vaultStore, candidate.id, upstream.status);
+        if ((upstream.status === 429 || upstream.status === 401 || upstream.status === 403) && candidate.id) {
           continue; // 自動輪替下一把可用金鑰
-        }
-
-        if ((upstream.status === 401 || upstream.status === 403) && candidate.id) {
-          vaultStore.updateKeyStatus(candidate.id, 'INVALID', 0);
-          continue;
-        }
-
-        if (upstream.status >= 200 && upstream.status < 300 && candidate.id) {
-          vaultStore.updateKeyStatus(candidate.id, 'ACTIVE', 0);
         }
 
         if (res.headersSent || res.writableEnded) return;

@@ -813,11 +813,12 @@ async function fetchTwTotalMarginMaintenance(options = {}) {
  * 平行抓取 Macro War Room 3.0 全維度跨市場即時脈搏 (Spec 0209 Tickets 02, 03, 04, 05)
  */
 async function fetchFullMacroWarRoomPulse(options = {}) {
+  const { getProviderSecretWithEnvFallback } = require('./vault-db-core.cjs');
   const {
-    fredApiKey = process.env.FRED_API_KEY,
-    finmindApiKey = process.env.FINMIND_API_KEY,
-    tiingoApiKey = process.env.TIINGO_API_KEY,
-    alphaVantageApiKey = process.env.ALPHAVANTAGE_API_KEY,
+    fredApiKey = getProviderSecretWithEnvFallback('fred', 'FRED_API_KEY'),
+    finmindApiKey = getProviderSecretWithEnvFallback('finmind', 'FINMIND_API_KEY'),
+    tiingoApiKey = getProviderSecretWithEnvFallback('tiingo', 'TIINGO_API_KEY'),
+    alphaVantageApiKey = getProviderSecretWithEnvFallback('alphavantage', 'ALPHAVANTAGE_API_KEY'),
     fetchJson,
     fetchText,
     fetchBuffer,

@@ -83,17 +83,32 @@ export async function unlockNasSession(token: string, fetcher: typeof fetch = fe
   return res.ok;
 }
 
+async function parseResponsePayload<T>(res: Response, parser: (text: string) => T): Promise<T> {
+  if (typeof res.text === 'function') {
+    const text = await res.text();
+    return parser(text);
+  }
+  if (typeof (res as any).json === 'function') {
+    const jsonData = await (res as any).json();
+    return parser(JSON.stringify(jsonData));
+  }
+  throw new Error('Response object lacks both text() and json()');
+}
+
 /**
  * 雙模執行外部金融 API 請求：
- * 1. NAS 在線優先透過 POST /api/proxy/financial/:provider 由後端代注憑證與 429 輪替（瀏覽器 URL 零明文金鑰）
+ * 1. NAS 在線（瀏覽器環境或顯式啟用）優先透過 POST /api/proxy/financial/:provider 由後端代注憑證與 429 輪替（瀏覽器 URL 零明文金鑰）
  * 2. 純靜態離線降級經由 SmartKeyRotator.executeWithRotation() 執行客戶端 429 輪替
  */
 export async function executeFinancialProviderRequest<T>(
   options: FinancialProxyRequestOptions<T>
 ): Promise<T> {
   const fetcher = options.fetcher ?? fetch;
+  const shouldTryServerProxy =
+    options.preferServerProxy === true ||
+    (options.preferServerProxy !== false && typeof window !== 'undefined');
 
-  if (options.preferServerProxy !== false) {
+  if (shouldTryServerProxy) {
     try {
       const proxyRes = await fetcher(`/api/proxy/financial/${encodeURIComponent(options.provider)}`, {
         method: 'POST',
@@ -105,8 +120,7 @@ export async function executeFinancialProviderRequest<T>(
         }),
       });
       if (proxyRes.ok) {
-        const text = await proxyRes.text();
-        return options.parser(text);
+        return parseResponsePayload(proxyRes, options.parser);
       }
     } catch {
       // 無 NAS 後端時平滑降級至離線 SmartKeyRotator
@@ -118,11 +132,28 @@ export async function executeFinancialProviderRequest<T>(
     globalKeyRotator.registerKey(options.provider, options.fallbackKey.trim());
   }
 
+  // 若無任何已註冊之該供應商金鑰（如公開免 Key 查詢或測試未注入 Token），直接以無憑證公開網址執行
+  if (globalKeyRotator.getKeys(options.provider).length === 0) {
+    const publicRes = await fetcher(options.buildOfflineUrl(''));
+    if (!publicRes.ok) {
+      throw new Error(`HTTP Error: ${publicRes.status}`);
+    }
+    return parseResponsePayload(publicRes, options.parser);
+  }
+
   return globalKeyRotator.executeWithRotation<T>(
     {
       provider: options.provider,
       endpointUrl: options.buildOfflineUrl,
-      fetcher: (url) => fetcher(url),
+      fetcher: async (url) => {
+        const res = await fetcher(url);
+        return {
+          ok: res.ok,
+          status: res.status,
+          text: async () =>
+            typeof res.text === 'function' ? res.text() : JSON.stringify(await (res as any).json()),
+        } as Response;
+      },
       maxRetriesPerKey: 1,
     },
     options.parser

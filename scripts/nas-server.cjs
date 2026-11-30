@@ -566,15 +566,16 @@ function createNasServer({
     }
 
     // 3. 所有 /api/* 路由：先驗 CORS/Same-Origin（寫入或代理），再驗 NAS_ACCESS_TOKEN（若已啟用）
+    let cachedOriginVerdict = null;
     if (reqPathname.startsWith('/api/')) {
-      const originVerdict = evaluateOriginAccess(req, allowedOriginsSet);
+      cachedOriginVerdict = evaluateOriginAccess(req, allowedOriginsSet);
       const isMutationOrProxy =
-        reqMethod !== 'GET' && reqMethod !== 'HEAD' ||
+        (reqMethod !== 'GET' && reqMethod !== 'HEAD') ||
         reqPathname === '/api/proxy' ||
         reqPathname.startsWith('/api/proxy/') ||
         Boolean(matchPrefixProxyRoute(req.url));
 
-      if (isMutationOrProxy && !originVerdict.allowed) {
+      if (isMutationOrProxy && !cachedOriginVerdict.allowed) {
         return safeSendJson(res, 403, { error: 'CROSS_ORIGIN_BLOCKED', message: '跨站來源存取已遭 NAS 安全邊界阻斷' });
       }
 
@@ -585,15 +586,14 @@ function createNasServer({
             res,
             401,
             { error: 'UNAUTHORIZED', authRequired: true, message: '請先提供有效的 NAS 存取權杖' },
-            buildStrictCorsHeaders(originVerdict)
+            buildStrictCorsHeaders(cachedOriginVerdict)
           );
         }
       }
     }
 
     if (reqPathname.startsWith('/api/vault/') || reqPathname.startsWith('/api/proxy/financial/')) {
-      const originVerdict = evaluateOriginAccess(req, allowedOriginsSet);
-      const corsHeaders = buildStrictCorsHeaders(originVerdict);
+      const corsHeaders = buildStrictCorsHeaders(cachedOriginVerdict);
       handleVaultApiRequest(req, res, {
         vaultStore,
         upstreamFetcher,

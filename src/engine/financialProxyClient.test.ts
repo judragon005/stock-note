@@ -23,6 +23,7 @@ describe('Spec 0251 T04: Financial Proxy Client (Online Proxy Mesh + Offline Sma
       buildOfflineUrl: (k) => `https://api.finmindtrade.com/api/v4/data?token=${k}`,
       parser: (txt) => JSON.parse(txt),
       fallbackKey: 'should_not_appear_in_url',
+      preferServerProxy: true,
       fetcher: mockFetch,
     });
 
@@ -53,6 +54,7 @@ describe('Spec 0251 T04: Financial Proxy Client (Online Proxy Mesh + Offline Sma
       path: '/api/v4/data',
       buildOfflineUrl: (k) => `https://api.finmindtrade.com/api/v4/data?token=${k}`,
       parser: (txt) => JSON.parse(txt),
+      preferServerProxy: true,
       fetcher: mockFetch,
     });
 

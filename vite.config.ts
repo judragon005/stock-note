@@ -75,6 +75,7 @@ export default defineConfig({
   ],
   test: {
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    setupFiles: ['./src/test/setupDictionary.ts'],
     teardownTimeout: 60000,
     testTimeout: 30000,
   },

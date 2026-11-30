@@ -336,9 +336,6 @@ function getSharedVaultStore(options = {}) {
   if (sharedVaultInstance && sharedVaultPath === targetPath && !options.masterKey) {
     return sharedVaultInstance;
   }
-  if (sharedVaultInstance && sharedVaultPath === targetPath) {
-    return sharedVaultInstance;
-  }
   const instance = createVaultStore(options);
   if (!options.masterKey) {
     sharedVaultInstance = instance;

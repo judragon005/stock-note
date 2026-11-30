@@ -19,6 +19,7 @@ export interface KeyProbeOptions {
   cooldownMs?: number;
   proxyUrl?: string;
   skipRelay?: boolean;
+  vaultKeyId?: string;
 }
 
 const DEFAULT_COOLDOWN_MS = 30000;
@@ -135,8 +136,36 @@ export async function probeApiKey(
     let latencyMs = 0;
     let usedRelay = false;
 
-    // 優先路由：透過本地 Vite 中介層 /api/market/probe-key 代測，消滅瀏覽器 CORS 阻斷
-    if (!options?.proxyUrl && !options?.skipRelay) {
+    // 0. NAS Vault 優先路由：當指定 vaultKeyId 時透過 POST /api/vault/probe 由後端解密代測，瀏覽器 URL 零明文金鑰 (Spec 0251 T04)
+    if (options?.vaultKeyId && !options?.proxyUrl && !options?.skipRelay) {
+      try {
+        const vaultProbeRes = await fetcher('/api/vault/probe', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(
+            options?.vaultKeyId
+              ? { keyId: options.vaultKeyId }
+              : { provider, secret: key }
+          ),
+        });
+        if (vaultProbeRes && vaultProbeRes.status === 200) {
+          const parsedVault = JSON.parse(await vaultProbeRes.text());
+          if (parsedVault && typeof parsedVault.httpStatus === 'number') {
+            httpStatus = parsedVault.httpStatus;
+            statusText = parsedVault.statusText || '';
+            rawBody = parsedVault.body || parsedVault.error || '';
+            latencyMs = parsedVault.latencyMs ?? (Date.now() - start);
+            usedRelay = true;
+          }
+        }
+      } catch {
+        // 無 Vault 端點時平滑降級至 Vite 中介層或直連
+      }
+    }
+
+    // 1. 次選路由：透過本地 Vite 中介層 /api/market/probe-key 代測，消滅瀏覽器 CORS 阻斷
+    if (!usedRelay && !options?.proxyUrl && !options?.skipRelay) {
       try {
         const relayRes = await fetcher('/api/market/probe-key', {
           method: 'POST',
