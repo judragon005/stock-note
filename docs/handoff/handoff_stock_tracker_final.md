@@ -1,7 +1,13 @@
 # 股票紀錄與分析儀 (Stock Tracker & Analyzer) - 專案全量交接手冊 (Final Handoff Dossier)
 
-> **交接產生時間**：2026-11-26 12:40 (UTC+8)  
+> **交接產生時間**：2026-11-30 10:00 (UTC+8)  
 > **當前最新里程碑**：
+> - **V9.33.0 系統免疫強化 Wave 4（終局收官）— 獨立加密金鑰庫 (`vault.db`)、NAS 認證邊界、原子儲存核心與 Code-Splitting 瘦身（69/69 技術債 100% 清零）**（ADR 0251, Spec 0251, Issue #617）：
+>   - **Isolated Key Vault & Proxy Mesh (T01–T04)**：新增 `vault-db-core.cjs`（獨立目錄 `vault.db`、`0600`、AES-256-GCM、`VAULT_MASTER_KEY` 優先／自動生成 `.vault-master.key`）與 `vault-proxy-mesh.cjs`（`/api/vault/*` 零明文 CRUD、`/api/vault/probe`、`/api/proxy/financial/:provider` 後端代注憑證與 429 輪替）；後端排程全面聯通 `vault.db`；前端 5 條管線與 `UnifiedApiKeyManager` 接入 `financialProxyClient.ts`（離線降級真實 Web Crypto 與 `SmartKeyRotator.executeWithRotation()`）；`storage.ts` 單點剝除明文金鑰回寫。
+>   - **NAS Perimeter Guard, HTTP CSP & Non-Root Docker (T05–T07)**：新增 `nas-perimeter-guard.cjs` 移除 `CORS: *`、強制 Same-Origin/`ALLOWED_ORIGINS` 與突變路由 `POST`-only（防 GET CSRF）；支援選配 `NAS_ACCESS_TOKEN`（`timingSafeEqual` + `HttpOnly; SameSite=Strict` Cookie + `PassphraseModal` 401 解鎖）；移除 `index.html` `'unsafe-eval'` 並於 `nas-server.cjs` 注入含 `frame-ancestors 'none'` 之 HTTP CSP；雙 `Dockerfile` 切換 `USER node`。
+>   - **Atomic Storage Kernel & Single-Payload Export (T08–T10)**：`db.ts` 實作單一事務 `dbReplaceStoreAtomic` 與 per-store 序列化佇列替換 6 處分離式清空競態，加配額降級；`App.tsx` 補齊 `isStorageInitialized` 水合閘門與匯入去重；`exportFullDatabaseJSON` 僅輸出單份 `payload`（體積減半、100% 相容舊版 `data`）。
+>   - **Code-Splitting, 308 KB Dictionary Decoupling & 20 CI Invariants (T11–T15)**：13 非首屏工作區與 12 彈窗全量 `React.lazy`＋條件掛載；`stockNameResolver`/`priceFetcher`/`lookThroughEngine` 切斷 308.6 KB 字典同步強依賴改採核心熱表＋背景動態水合，`index-*.js` 降至 `351.92 kB` (gzip `102.94 kB`)；`architecturalFitnessGuard.test.ts` 升級至 **20 條硬不變量**；[Debt 0046](../debts/0046-centralized-key-vault-and-nas-proxy-mesh.md) 與 [Debt 0069](../debts/0069-isolated-vault-auth-boundary-and-frontend-perf-storage.md) 結案 `RESOLVED`，達成 **69/69 技術債 100% 清零**（詳細交接見 [2026-11-30-v9.33.0-spec0251-vault-perimeter-wave4-handoff.md](2026-11-30-v9.33.0-spec0251-vault-perimeter-wave4-handoff.md)）。
+>   - **品質狀態**：三輪雙軸程式碼審查終審 **PASS**，後端測試 **12/12 通過**、前端與整合測試 **2,684/2,684 通過 (100% Passed / 325 個測試套件)**，TypeScript Strict 0 錯誤，生產打包 `npm run build` 100% 綠燈，全量文檔稽核 (`npm run lint:docs`) 100% 通過。
 > - **V9.32.0 系統免疫強化 Wave 3 — 視口對話層作業系統 (Viewport Overlay Kernel)、75 處幽靈 Tailwind 根除、E2EE 遮罩密碼原語與全站 23 顆彈窗收斂**（ADR 0250, Spec 0250, Issue #615）：
 >   - **Viewport Overlay Kernel (T01–T02)**：`ModalShell.tsx` 升級支援 `layout="scroll" | "flex-fixed"`、三層高度（`1000/1100/1200`）與 `TOOLTIP_Z_INDEX = 950` SSOT、模組級 `OverlayStack` 頂層 `Escape` 仲裁、`ScrollLockLedger` 非 LIFO 引用計數捲動鎖、原生 Focus Trap＋焦點復原、`closeLocked` Ref 穩定化、`dirty` 非阻塞內聯確認橫幅與 `.btn-danger`。
 >   - **E2EE Masked Passphrase & Dead Code Removal (T03)**：建立 `critical` 層級 `PassphraseModal.tsx`（`setup`/`unlock`＋`externalError` 原地重試＋卸載清零），徹底汰換 `SettingsWorkspace.tsx` 3 處明文 `window.prompt()` 並物理移除零引用死碼 `ImportModal.tsx`。
@@ -147,10 +153,10 @@
 - **專案本機路徑**：`d:\APP\股票紀錄`
 - **遠端儲存庫**：`git@github.com:judragon005/stock-note.git`
 - **當前工作分支**：`main` (已完全同步主幹，Working Tree Clean)
-- **單元測試套件**：**2,671/2,671 通過 (323 test suites / 100% 綠燈) + 後端測試 11/11 通過**
+- **單元測試套件**：**2,684/2,684 通過 (325 test suites / 100% 綠燈) + 後端測試 12/12 通過**
 - **型別檢查**：TypeScript Strict Mode **0 Errors / 0 Warnings**
 - **生產環境構建**：`npm run build` 打包順利通過，0 錯誤
-- **當前釋出版本**：**V9.32.0**
+- **當前釋出版本**：**V9.33.0**（全站技術債 **69/69 · 100% `RESOLVED`**）
 - **工作區與分支整潔度**：工作區乾淨受控，本地 feature/fix 分支已完全合併並清理。
 - **資安與隱私防護**：本機所有個人交易、質押數據、財務隱私與 API Tokens 均受 Web Crypto 原生 AES-GCM 加密保護，搭配 LocalStorage / IndexedDB 本地隔離與 `.gitignore` 保護，絕不推播至遠端。
 
@@ -179,6 +185,7 @@
 
 | 規格編號 (PRD) | 架構決策紀錄 (ADR) | 本地票券目錄 (.scratch/) | 關聯 Issue / PR | 版本 | 核心主題 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [`Spec 0251`](file:///d:/APP/股票紀錄/docs/specs/0251-isolated-key-vault-nas-perimeter-and-atomic-boot-storage-spec.md) | [`ADR 0251`](file:///d:/APP/股票紀錄/docs/adr/0251-isolated-key-vault-nas-perimeter-and-atomic-boot-storage.md) | [`.scratch/v9.33.0-spec0251-vault-perimeter-wave4/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.33.0-spec0251-vault-perimeter-wave4/issues/) | Issue #617 | V9.33.0 | 系統免疫強化 Wave 4（收官）：獨立加密 `vault.db`、NAS 認證邊界、原子儲存核心與 Code-Splitting 瘦身（69/69 清零） |
 | [`Spec 0250`](file:///d:/APP/股票紀錄/docs/specs/0250-viewport-overlay-kernel-ghost-tailwind-and-e2ee-passphrase-spec.md) | [`ADR 0250`](file:///d:/APP/股票紀錄/docs/adr/0250-viewport-overlay-kernel-ghost-tailwind-and-e2ee-passphrase.md) | [`.scratch/v9.32.0-spec0250-viewport-overlay-wave3/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.32.0-spec0250-viewport-overlay-wave3/issues/) | Issue #615 | V9.32.0 | 系統免疫強化 Wave 3：視口對話層作業系統、75 處幽靈 Tailwind 根除、E2EE 遮罩密碼原語與全站 23 顆彈窗收斂 |
 | [`Spec 0249`](file:///d:/APP/股票紀錄/docs/specs/0249-quant-indicator-ssot-resonance-hardening-and-ttm-cashflow-spec.md) | [`ADR 0249`](file:///d:/APP/股票紀錄/docs/adr/0249-quant-indicator-ssot-resonance-hardening-and-ttm-cashflow.md) | [`.scratch/v9.31.0-spec0249-quant-ssot-wave2/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.31.0-spec0249-quant-ssot-wave2/issues/) | Issue #613 | V9.31.0 | 系統免疫強化 Wave 2：量化指標與稅費 SSOT 收斂、共鳴引擎四態檢傷解耦與 TTM 動態現金流學習 |
 | [`Spec 0248`](file:///d:/APP/股票紀錄/docs/specs/0248-lakehouse-index-scheduler-ledger-and-watermark-guard-spec.md) | [`ADR 0248`](file:///d:/APP/股票紀錄/docs/adr/0248-lakehouse-index-scheduler-ledger-and-watermark-guard.md) | [`.scratch/v9.30.0-spec0248-lakehouse-scheduler-wave1/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.30.0-spec0248-lakehouse-scheduler-wave1/issues/) | Issue #611 | V9.30.0 | 系統免疫強化 Wave 1：SQLite 四大高頻表日期索引、持久化單一排程帳本、三軌假性成功防禦與審計日曆／權證收斂 |

@@ -3,7 +3,7 @@
 一個專為台股與美股投資人打造的現代化多資產記帳、視覺化資產配置與即時公司行動分析系統。
 
 [![GitHub CI](https://github.com/judragon005/stock-note/actions/workflows/ci.yml/badge.svg)](https://github.com/judragon005/stock-note/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Vitest-2671%2F2671%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
+[![Tests](https://img.shields.io/badge/Vitest-2684%2F2684%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-blue)](https://github.com/judragon005/stock-note)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -12,7 +12,13 @@
 
 ## ✨ 核心特色與功能 (Key Features)
 
-### 1. 系統免疫強化 Wave 3 — 視口對話層作業系統 (Viewport Overlay Kernel)、75 處幽靈 Tailwind 根除、E2EE 遮罩密碼原語與全站 23 顆彈窗收斂 (`Spec 0250`) *(V9.32.0 最新發布 / Spec #0250 / ADR #0250 / Issue #615)*
+### 1. 系統免疫強化 Wave 4（終局收官）— 獨立加密金鑰庫 (`vault.db`)、NAS 認證邊界、原子儲存核心與 Code-Splitting 瘦身 (`Spec 0251`) *(V9.33.0 最新發布 / Spec #0251 / ADR #0251 / Issue #617 · 全站技術債 69/69 清零)*
+
+- **Isolated Key Vault & Proxy Mesh**：物理隔離於公開湖倉外的 `vault.db`（`0600`、AES-256-GCM 隨機 IV、`VAULT_MASTER_KEY` 優先／自動生成 `.vault-master.key`）與 `/api/vault/*`、`/api/proxy/financial/:provider` 後端憑證代注＋429 自動輪替；前端 5 條管線與控制台全面支援 NAS 遮罩模式與離線真實 Web Crypto AES-256-GCM + `SmartKeyRotator` 降級。
+- **NAS Perimeter Guard & Non-Root Container**：拔除 `CORS: *` 改採嚴格 Same-Origin/`ALLOWED_ORIGINS` 與突變路由 `POST`-only（防 GET CSRF）；支援選配 `NAS_ACCESS_TOKEN`（`timingSafeEqual` + `HttpOnly; SameSite=Strict` Cookie + `PassphraseModal` 解鎖）；移除 `'unsafe-eval'` 並注入含 `frame-ancestors 'none'` 之 HTTP CSP；雙 `Dockerfile` 切換非特權 `USER node`。
+- **Atomic Storage Kernel & Sub-Second Boot**：`dbReplaceStoreAtomic` 單一事務序列化佇列＋`Boot Hydration Gate`＋`QuotaExceededError` 降級＋單份 `payload` 備份瘦身；13 工作區＋12 彈窗全量 `React.lazy` 並將 308.6 KB 字典移出首屏同步鏈（`index-*.js` 降至 `351.92 kB`）；`architecturalFitnessGuard.test.ts` 升級至 **20 條硬不變量**，正式清償最後兩債 `Debt 0046` 與 `Debt 0069`。
+
+### 2. 系統免疫強化 Wave 3 — 視口對話層作業系統 (Viewport Overlay Kernel)、75 處幽靈 Tailwind 根除、E2EE 遮罩密碼原語與全站 23 顆彈窗收斂 (`Spec 0250`) *(V9.32.0 / Spec #0250 / ADR #0250 / Issue #615)*
 
 - **Viewport Overlay Kernel (`ModalShell` 強化)**：支援 `scroll`／`flex-fixed` 雙版面、三層視口高度（`1000/1100/1200`）與 `TOOLTIP_Z_INDEX = 950` 分層 SSOT、模組級 `OverlayStack` 頂層 `Escape` 仲裁、`ScrollLockLedger` 非 LIFO 引用計數捲動鎖、原生 Focus Trap＋焦點復原與非阻塞髒表單內聯確認護欄。
 - **E2EE 遮罩密碼原語與死碼移除**：建立 `critical` 層級 `PassphraseModal`（支援 `setup`/`unlock`、`externalError` 原地重試與卸載清零），徹底替換明文 `window.prompt()` 並移除零引用死碼 `ImportModal.tsx`。
