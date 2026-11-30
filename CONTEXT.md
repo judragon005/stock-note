@@ -3183,6 +3183,16 @@ $$\beta = \frac{\text{Cov}(r_p, r_b)}{\text{Var}(r_b)}, \quad r = \frac{\text{Co
     2. **Four-State Resonance Triage (四維共鳴四態檢傷裁決)**：將 `buildTechnicalResonance` 解耦為四獨立支柱純函式與 `arbitrateResonanceSummary`，盤中零量全四維統一退回前收定錨、KDJ 顯式交叉優先於鈍化、獨立計數 `warnCount`（四態恆和為 4）、`VOLATILITY_SQUEEZE` 賦予獨立權重矩陣 (`VOL 1.4 / MACD 1.2 / KDJ 0.7 / RSI 0.7`)，並補齊空頭 `!hasConflict` 降級與 `WARN` 失效防線方向校準。_Avoid_: Warn Count Evaporation into Neutral, Dulling Shadowing Crossovers, Reversed Warn Invalidation Rule
     3. **TTM Cashflow Projection Hierarchy (TTM 真實配息三層投影階梯)**：重構未來 12 個月現金流解析為嚴格四階（`customPayoutRates` > `TTM 真實每股配息與慣性月份` > `DEFAULT_DIVIDEND_PROFILES` > `0`），全面廢除 `4.5%` 假殖利率猜測，並擴展湖倉按需同步在席美股近 2 年真實現金股利至 `corporate_action_calendar`（受因果屏障保護）。_Avoid_: Static Profile Overriding TTM, Fake 4.5% US Yield Inflation, Unbounded Future Dividend Leakage
 
+- **Settings Control Plane Reorg, Backup Storage Registry & Obsidian Dark Cockpit (設定中心全域重組、全站備份白名單註冊表、NAS Vault 單腦收斂與暗艙控制平面)**:
+  - 核心模組：`src/utils/backupStorageRegistry.ts`、`src/styles/settings.css`、`src/components/SettingsWorkspace.tsx`、`src/components/settings/BrokersFrictionTab.tsx`、`src/components/settings/DataVaultTab.tsx`、`src/components/settings/ConfirmActionModal.tsx`、`src/components/UnifiedApiKeyManager.tsx`、`src/components/ApiKeyProviderCard.tsx`、`src/components/MarketScheduleHubSection.tsx`、`src/engine/apiKeyHealthProbe.ts`、`src/engine/stockNameResolver.ts`、`src/engine/stockDictionarySync.ts`、`scripts/market-sync/vault-db-core.cjs`、`scripts/market-sync/vault-proxy-mesh.cjs`、`scripts/market-sync/vite-market-middleware.cjs`、`scripts/market-sync/lakehouse-sync-coordinator.cjs`、`scripts/market-sync/backfill-full-market-history.cjs`。
+  - 規格來源：Spec 0252 與 [ADR 0252](file:///d:/APP/股票紀錄/docs/adr/0252-settings-control-plane-reorg-and-obsidian-cockpit.md)，關聯 GitHub Issue `#619`。
+  - 核心領域術語與架構革新：
+    1. **Backup Storage Registry (全站備份白名單註冊表)**：集中宣告並納管全部 13 個 IndexedDB 儲存區與 24 個高價值使用者 `localStorage` 設定鍵（含脫敏分級與離線加密金鑰），升級至向下相容之 `schemaVersion: '2.1.0'`，配合 `dbReplaceStoreAtomic` 與 `localStorage` 鏡像同步清空／寫回，徹底消除 `shares === 0` 交易靜默丟失、空集合還原殭屍復活與 `priceMetadata` 錯置。_Avoid_: Ad-Hoc Key Backup List, Silent Zero-Share Drop, Zombie LocalStorage Resurrection
+    2. **Obsidian Dark Cockpit Control Plane (暗艙四域控制平面)**：以零外部依賴語意樣式表（`settings.css`、90-8-2 色票紀律、48px 健康摘要條與 220px 左軌固定導覽 / $\le 900\text{px}$ 橫向膠囊）收斂設定中心為 `brokers` / `credentials` / `lakehouse` / `vault` 四大職責分頁，廢除 3 顆重複 Header 彈窗與 492 行 `ApiKeyPoolManager` 死碼，100% 移除設定區裸原生 `alert()`/`confirm()` 改採 `ModalShell` (`ConfirmActionModal`) 與 0 功能性 Emoji。_Avoid_: Vertical Waterfall Settings Page, Duplicate Header Modals, Raw Alert/Confirm Dialogs
+    3. **Single-Brain Vault Authority & Honest Health Probe (單腦金鑰庫主權與誠實測活探針)**：NAS 模式下所有金鑰寫入、啟用／停用切換（`PATCH /api/vault/keys/:id`）、刪除與測活皆以 `vault.db` 為唯一真相，失敗絕不靜默落盤本地池，已遮罩字串（`•` 前綴）不再二次遮罩；前後端測活強制檢驗 HTTP 4xx/5xx 與 HTTP 200 業務錯誤 JSON（FMP 升級 `/stable/`），介面收斂為 5 個真實活躍供應商並剔除 4 幽靈供應商與孤兒代理。_Avoid_: Split-Brain Vault Sync, Double-Masked Key String, False-Green Health Probe
+    4. **User Custom Stock Dictionary Isolation (使用者自訂股名物理隔離)**：將官方台股同步快取（`stock_official_sync_cache_v1`）與使用者自訂股名（`USER_CUSTOM`，`stock_custom_dictionary_v1`）物理分離，掛載時非同步等待 `loadFullStockDictionary()` 消除冷啟動 0 檔假象，官方同步與重設快取均永不覆寫或刪除自訂股名，並獨立計數興櫃 (`esbCount`)。_Avoid_: Single-Bucket Dictionary Overwrite, Cold-Start Zero-Count Illusion
+
+
 
 
 

@@ -11,6 +11,8 @@ import {
   RefreshCw,
   Trash2,
   Power,
+  ExternalLink,
+  ShieldCheck,
 } from 'lucide-react';
 
 export interface ProviderMetaInfo {
@@ -36,18 +38,23 @@ export interface ApiKeyProviderCardProps {
   onToggleEnabled: (item: ApiKeyItem) => void;
   onDeleteKey: (id: string) => void;
   onProbeKey: (item: ApiKeyItem) => void;
+  onProbeSec?: () => void;
   isProbing: Record<string, boolean>;
   probeResults: Record<string, { status: KeyHealthStatus; message: string }>;
   cooldownSecs: Record<string, number>;
   isNasMode?: boolean;
 }
 
-function resolveHealthColor(health: KeyHealthStatus, enabled: boolean): string {
-  if (!enabled) return '#64748b';
-  if (health === 'HEALTHY') return '#10b981';
-  if (health === 'COOLING_DOWN' || health === 'RATE_LIMITED') return '#f59e0b';
-  if (health === 'QUOTA_EXHAUSTED') return '#f97316';
-  return '#ef4444';
+function resolveHealthDotTone(
+  health: KeyHealthStatus,
+  enabled: boolean
+): 'ok' | 'warn' | 'danger' | 'idle' {
+  if (!enabled) return 'idle';
+  if (health === 'HEALTHY') return 'ok';
+  if (health === 'COOLING_DOWN' || health === 'RATE_LIMITED' || health === 'QUOTA_EXHAUSTED') {
+    return 'warn';
+  }
+  return 'danger';
 }
 
 export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
@@ -64,170 +71,146 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
   onToggleEnabled,
   onDeleteKey,
   onProbeKey,
+  onProbeSec,
   isProbing,
   probeResults,
   cooldownSecs,
   isNasMode = false,
 }) => {
+  const secProbing = Boolean(isProbing['sec']);
+  const secProbe = probeResults['sec'];
+  const secCooldown = cooldownSecs['sec'] || 0;
+
   return (
     <div
       data-testid={`card-provider-${selectedProvider}`}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '16px',
-        background: 'rgba(15, 23, 42, 0.75)',
-        border: '1px solid rgba(59, 130, 246, 0.25)',
-        borderRadius: '12px',
-        padding: '16px',
-      }}
+      className="cockpit-card cockpit-card--elevated"
     >
       {/* 供應商功能描述與申請指引 */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+      <div className="cockpit-card__header">
         <div>
-          <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#f8fafc' }}>
-            {providerMeta.tag}
-          </div>
-          <p style={{ fontSize: '0.73rem', color: '#94a3b8', margin: '2px 0 0 0' }}>
-            {providerMeta.desc}
-          </p>
+          <h4 className="cockpit-card__title">{providerMeta.tag}</h4>
+          <p className="cockpit-card__subtitle">{providerMeta.desc}</p>
         </div>
         {providerMeta.docUrl && (
           <a
             href={providerMeta.docUrl}
             target="_blank"
             rel="noreferrer"
-            style={{
-              fontSize: '0.72rem',
-              color: '#38bdf8',
-              textDecoration: 'none',
-              padding: '4px 8px',
-              borderRadius: '6px',
-              background: 'rgba(56, 189, 248, 0.1)',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
-              fontWeight: 600,
-            }}
+            className="cockpit-btn cockpit-btn--ghost"
           >
-            官方申請指南 ↗
+            <span>官方申請指南</span>
+            <ExternalLink size={12} aria-hidden="true" />
           </a>
         )}
       </div>
 
       {selectedProvider === 'sec' ? (
-        <div
-          style={{
-            padding: '16px',
-            borderRadius: '8px',
-            background: 'rgba(16, 185, 129, 0.08)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            color: '#34d399',
-            fontSize: '0.8rem',
-            lineHeight: 1.6,
-          }}
-        >
-          💡 <b>SEC EDGAR 官方全透明開放端點</b>：系統已內建符合美國證管會規範之合規識別標頭（<code>StockTracker/1.0 User-Agent</code>），無需註冊或設定任何 API Key，即可永久免費查閱所有美股上市公司之 10-K / 10-Q 原始財報與營收數據。
+        <div className="cockpit-list">
+          <div className="cockpit-banner cockpit-banner--ok">
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', lineHeight: 1.6 }}>
+              <ShieldCheck size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }} />
+              <div>
+                <strong>SEC EDGAR 官方全透明開放端點</strong>：系統已內建符合美國證管會規範之合規識別標頭（
+                <code className="mono">StockTracker/1.0 User-Agent</code>
+                ），永久免費無需 Key，即可查閱所有美股上市公司之 10-K / 10-Q 原始財報與營收數據。
+              </div>
+            </div>
+            <button
+              type="button"
+              data-testid="btn-probe-sec"
+              className="cockpit-btn"
+              onClick={() => onProbeSec?.()}
+              disabled={secProbing || secCooldown > 0}
+              style={{ flexShrink: 0 }}
+            >
+              <RefreshCw
+                size={12}
+                className={secProbing ? 'spin-animation' : ''}
+                aria-hidden="true"
+              />
+              <span>
+                {secProbing
+                  ? '驗證中...'
+                  : secCooldown > 0
+                  ? `冷卻 (${secCooldown}s)`
+                  : '驗證 SEC 連線'}
+              </span>
+            </button>
+          </div>
+          {secProbe && (
+            <div
+              data-testid="sec-probe-result"
+              className={`cockpit-banner ${
+                secProbe.status === 'HEALTHY'
+                  ? 'cockpit-banner--ok'
+                  : secProbe.status === 'COOLING_DOWN'
+                  ? 'cockpit-banner--warn'
+                  : 'cockpit-banner--danger'
+              }`}
+            >
+              <span>{secProbe.message}</span>
+            </div>
+          )}
         </div>
       ) : (
         <>
-          {/* 4.1 統一新增金鑰至金鑰池表單 */}
-          <form
-            onSubmit={onAddKeyToPool}
-            style={{
-              background: 'rgba(15, 23, 42, 0.65)',
-              border: '1px dashed rgba(59, 130, 246, 0.3)',
-              borderRadius: '10px',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-            }}
-          >
-            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#cbd5e1' }}>
-              ➕ 新增金鑰至金鑰池（{isNasMode ? '加密存入 NAS 獨立金鑰庫' : '支援多帳號輪替調度'}）
+          {/* 統一新增金鑰至金鑰池表單 */}
+          <form onSubmit={onAddKeyToPool} className="cockpit-card">
+            <div className="cockpit-card__subtitle" style={{ margin: 0, fontWeight: 700 }}>
+              新增金鑰至金鑰池（{isNasMode ? '加密存入 NAS 獨立金鑰庫' : '支援多帳號輪替調度'}）
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr)) 120px 100px', gap: '8px', alignItems: 'center' }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                gap: '8px',
+                alignItems: 'center',
+              }}
+            >
               <input
                 type="password"
                 data-testid="input-new-pool-key"
+                className="cockpit-input mono"
                 value={newKeyInput}
                 onChange={(e) => setNewKeyInput(e.target.value)}
                 placeholder={`輸入 ${providerMeta.label} API Key / Token...`}
                 required
-                style={{
-                  background: 'rgba(15, 23, 42, 0.9)',
-                  border: '1px solid rgba(59, 130, 246, 0.25)',
-                  borderRadius: '6px',
-                  padding: '6px 10px',
-                  fontSize: '0.78rem',
-                  color: '#f8fafc',
-                  fontFamily: 'monospace',
-                  outline: 'none',
-                }}
               />
               <input
                 type="text"
                 data-testid="input-new-pool-alias"
+                className="cockpit-input"
                 value={newAliasInput}
                 onChange={(e) => setNewAliasInput(e.target.value)}
                 placeholder="別名 (例: 主帳號 / 備用 2)"
-                style={{
-                  background: 'rgba(15, 23, 42, 0.9)',
-                  border: '1px solid rgba(59, 130, 246, 0.25)',
-                  borderRadius: '6px',
-                  padding: '6px 10px',
-                  fontSize: '0.78rem',
-                  color: '#f8fafc',
-                  outline: 'none',
-                }}
               />
               <input
                 type="number"
                 data-testid="input-new-pool-quota"
+                className="cockpit-input mono"
                 value={customQuotaInput}
                 onChange={(e) => setCustomQuotaInput(e.target.value)}
                 placeholder={`配額 (${providerMeta.defaultQuota})`}
-                style={{
-                  background: 'rgba(15, 23, 42, 0.9)',
-                  border: '1px solid rgba(59, 130, 246, 0.25)',
-                  borderRadius: '6px',
-                  padding: '6px 10px',
-                  fontSize: '0.78rem',
-                  color: '#f8fafc',
-                  outline: 'none',
-                }}
               />
               <button
                 type="submit"
                 data-testid="btn-add-pool-key"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                  padding: '6px 12px',
-                  borderRadius: '6px',
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                  border: 'none',
-                  color: '#ffffff',
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
+                className="cockpit-btn cockpit-btn--primary"
               >
-                <Plus size={14} />
-                加入金鑰池
+                <Plus size={14} aria-hidden="true" />
+                <span>加入金鑰池</span>
               </button>
             </div>
           </form>
 
-          {/* 4.2 金鑰池清單與測活狀態 */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#94a3b8' }}>
+          {/* 金鑰池清單與測活狀態 */}
+          <div className="cockpit-list">
+            <div className="cockpit-card__header">
+              <span className="cockpit-card__subtitle" style={{ margin: 0, fontWeight: 700 }}>
                 目前已註冊金鑰清單 ({filteredKeys.length} 組)
               </span>
-              <span style={{ fontSize: '0.68rem', color: '#64748b' }}>
+              <span className="cockpit-card__subtitle" style={{ margin: 0 }}>
                 系統遭遇 429 限流時將自動切換下一組已啟用之有效金鑰
               </span>
             </div>
@@ -235,15 +218,8 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
             {filteredKeys.length === 0 ? (
               <div
                 data-testid="empty-keys-notice"
-                style={{
-                  padding: '24px',
-                  textAlign: 'center',
-                  borderRadius: '8px',
-                  background: 'rgba(15, 23, 42, 0.4)',
-                  border: '1px dashed rgba(255, 255, 255, 0.1)',
-                  color: '#64748b',
-                  fontSize: '0.78rem',
-                }}
+                className="cockpit-banner"
+                style={{ justifyContent: 'center', padding: '20px' }}
               >
                 尚未登記 {providerMeta.label} 金鑰。請於上方表單輸入以新增至金鑰池。
               </div>
@@ -254,77 +230,41 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                 const currentHealth = probe?.status || computeKeyHealthStatus(item);
                 const probing = Boolean(isProbing[item.id]);
                 const cooldown = cooldownSecs[item.id] || 0;
-                const dotColor = resolveHealthColor(currentHealth, enabled);
+                const dotTone = resolveHealthDotTone(currentHealth, enabled);
 
                 return (
                   <div
                     key={item.id}
                     data-testid={`key-item-${item.id}`}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: '12px',
-                      padding: '10px 14px',
-                      borderRadius: '8px',
-                      background: enabled ? 'rgba(30, 41, 59, 0.65)' : 'rgba(15, 23, 42, 0.4)',
-                      border: enabled
-                        ? '1px solid rgba(59, 130, 246, 0.3)'
-                        : '1px solid rgba(100, 116, 139, 0.25)',
-                      opacity: enabled ? 1 : 0.7,
-                    }}
+                    className="cockpit-row"
+                    style={{ opacity: enabled ? 1 : 0.72 }}
                   >
-                    {/* 左側：狀態燈號、遮罩 Token 與別名 */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <div
-                        style={{
-                          width: '8px',
-                          height: '8px',
-                          borderRadius: '50%',
-                          background: dotColor,
-                          boxShadow: enabled && currentHealth === 'HEALTHY' ? '0 0 6px #10b981' : 'none',
-                        }}
+                    {/* 左側：狀態圓點、遮罩 Token 與別名 */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <span
+                        className={`cockpit-dot cockpit-dot--${dotTone}`}
+                        aria-hidden="true"
                       />
-
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', fontWeight: 700, color: '#f8fafc' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span className="mono" style={{ fontSize: '0.84rem', fontWeight: 700 }}>
                             {maskApiKey(item.key)}
                           </span>
                           {item.alias && (
-                            <span
-                              style={{
-                                fontSize: '0.65rem',
-                                padding: '1px 6px',
-                                borderRadius: '4px',
-                                background: 'rgba(255, 255, 255, 0.08)',
-                                color: '#cbd5e1',
-                              }}
-                            >
-                              {item.alias}
-                            </span>
+                            <span className="settings-rail__badge">{item.alias}</span>
                           )}
                           {!enabled && (
-                            <span
-                              style={{
-                                fontSize: '0.65rem',
-                                padding: '1px 6px',
-                                borderRadius: '4px',
-                                background: 'rgba(100, 116, 139, 0.25)',
-                                border: '1px solid rgba(148, 163, 184, 0.35)',
-                                color: '#94a3b8',
-                                fontWeight: 700,
-                              }}
-                            >
-                              停用中
-                            </span>
+                            <span className="settings-status-pill">停用中</span>
                           )}
                         </div>
-
-                        <div style={{ display: 'flex', gap: '12px', fontSize: '0.68rem', color: '#94a3b8', marginTop: '2px' }}>
-                          {!isNasMode && <span>今日調用: {item.totalRequestsToday} 次</span>}
-                          <span>上限: {item.dailyQuotaLimit === -1 ? '無限制' : `${item.dailyQuotaLimit} 次`}</span>
+                        <div
+                          className="cockpit-card__subtitle"
+                          style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '3px' }}
+                        >
+                          {!isNasMode && <span className="mono">今日調用: {item.totalRequestsToday} 次</span>}
+                          <span className="mono">
+                            上限: {item.dailyQuotaLimit === -1 ? '無限制' : `${item.dailyQuotaLimit} 次`}
+                          </span>
                           {probe && (
                             <span
                               style={{
@@ -332,7 +272,7 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                                   currentHealth === 'HEALTHY'
                                     ? '#34d399'
                                     : currentHealth === 'COOLING_DOWN' || currentHealth === 'RATE_LIMITED'
-                                    ? '#f59e0b'
+                                    ? '#fbbf24'
                                     : '#f87171',
                               }}
                             >
@@ -349,22 +289,10 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                         type="button"
                         data-testid={`btn-toggle-enabled-${item.id}`}
                         onClick={() => onToggleEnabled(item)}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '5px 8px',
-                          borderRadius: '6px',
-                          background: enabled ? 'rgba(16, 185, 129, 0.15)' : 'rgba(100, 116, 139, 0.2)',
-                          border: enabled ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(148, 163, 184, 0.3)',
-                          color: enabled ? '#34d399' : '#cbd5e1',
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
+                        className={`cockpit-btn ${enabled ? 'settings-status-pill--ok' : ''}`}
                         title={enabled ? '點擊停用此金鑰' : '點擊啟用此金鑰'}
                       >
-                        <Power size={12} />
+                        <Power size={12} aria-hidden="true" />
                         <span>{enabled ? '已啟用' : '啟用'}</span>
                       </button>
 
@@ -373,22 +301,14 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                         data-testid={`btn-probe-${item.id}`}
                         onClick={() => onProbeKey(item)}
                         disabled={probing || cooldown > 0}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '5px 10px',
-                          borderRadius: '6px',
-                          background: cooldown > 0 ? 'rgba(30, 41, 59, 0.5)' : 'rgba(59, 130, 246, 0.15)',
-                          border: cooldown > 0 ? '1px solid rgba(100, 116, 139, 0.3)' : '1px solid rgba(59, 130, 246, 0.3)',
-                          color: cooldown > 0 ? '#64748b' : '#60a5fa',
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          cursor: cooldown > 0 || probing ? 'not-allowed' : 'pointer',
-                        }}
+                        className="cockpit-btn"
                         title={cooldown > 0 ? `冷卻保護中，剩餘 ${cooldown} 秒` : '測試連線 (消耗 1 次外部請求)'}
                       >
-                        <RefreshCw size={12} className={probing ? 'animate-spin' : ''} />
+                        <RefreshCw
+                          size={12}
+                          className={probing ? 'spin-animation' : ''}
+                          aria-hidden="true"
+                        />
                         <span>{probing ? '檢測中...' : cooldown > 0 ? `冷卻 (${cooldown}s)` : '測活'}</span>
                       </button>
 
@@ -396,18 +316,11 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                         type="button"
                         data-testid={`btn-delete-${item.id}`}
                         onClick={() => onDeleteKey(item.id)}
-                        style={{
-                          padding: '5px 8px',
-                          borderRadius: '6px',
-                          background: 'rgba(239, 68, 68, 0.12)',
-                          border: '1px solid rgba(239, 68, 68, 0.25)',
-                          color: '#f87171',
-                          fontSize: '0.72rem',
-                          cursor: 'pointer',
-                        }}
+                        className="cockpit-btn cockpit-btn--danger"
                         title="安全移除金鑰"
+                        aria-label={`移除金鑰 ${item.alias || maskApiKey(item.key)}`}
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={13} aria-hidden="true" />
                       </button>
                     </div>
                   </div>

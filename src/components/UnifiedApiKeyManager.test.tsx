@@ -5,6 +5,7 @@ import {
   PROVIDER_CONFIGS,
   DISPLAYED_PROVIDERS,
   computeProviderKeyCount,
+  computeProviderStatusTone,
   computeKeyCooldownSecondsMap,
   executeAddKeyFlow,
   executeToggleKeyEnabledFlow,
@@ -372,6 +373,123 @@ describe('UnifiedApiKeyManager - 統一金融 API 金鑰控制台 (Spec 0252 T05
         expect.anything()
       );
       expect(tiingoRes.status).toBe('HEALTHY');
+    });
+  });
+
+  describe('5. Spec 0252 PR-2 Ticket 10：暗艙語意化樣式、即時狀態圓點、零 Emoji、重複防呆與刪除確認', () => {
+    it('應以 .cockpit-segmented 呈現 5 個活躍供應商與狀態圓點，且零功能性 Emoji', () => {
+      const mockVaultKeys: VaultKeySummary[] = [
+        {
+          id: 'vk_fm_ok',
+          provider: 'finmind',
+          label: '主帳號',
+          maskedPreview: '••••1234',
+          enabled: true,
+          status: 'ACTIVE',
+          cooldownUntil: null,
+          updatedAt: '2026-11-30T00:00:00Z',
+        },
+        {
+          id: 'vk_fmp_bad',
+          provider: 'fmp',
+          label: '失效帳號',
+          maskedPreview: '••••9999',
+          enabled: true,
+          status: 'INVALID',
+          cooldownUntil: null,
+          updatedAt: '2026-11-30T00:00:00Z',
+        },
+      ];
+
+      const html = renderToStaticMarkup(
+        <UnifiedApiKeyManager initialNasVaultKeys={mockVaultKeys} />
+      );
+
+      expect(html).toContain('cockpit-segmented');
+      expect(html).toContain('cockpit-segmented__btn');
+      expect(html).toContain('cockpit-dot cockpit-dot--ok');
+      expect(html).toContain('cockpit-dot cockpit-dot--danger');
+      expect(html).toContain('cockpit-dot cockpit-dot--idle');
+
+      // 嚴禁功能性 Emoji
+      expect(html).not.toMatch(/[🇹🇼🇺🇸🏛️📑💡➕🪙🌐🔑]/u);
+      expect(html).not.toContain('animate-spin');
+    });
+
+    it('computeProviderStatusTone 應依供應商金鑰健康狀態回傳 ok / warn / danger / idle', () => {
+      const now = 1_700_000_000_000;
+      const keys: VaultKeySummary[] = [
+        {
+          id: 'k1',
+          provider: 'finmind',
+          label: 'OK',
+          maskedPreview: '••••1111',
+          enabled: true,
+          status: 'ACTIVE',
+          cooldownUntil: null,
+          updatedAt: '2026-11-30T00:00:00Z',
+        },
+        {
+          id: 'k2',
+          provider: 'tiingo',
+          label: 'Cooling',
+          maskedPreview: '••••2222',
+          enabled: true,
+          status: 'COOLDOWN',
+          cooldownUntil: now + 30_000,
+          updatedAt: '2026-11-30T00:00:00Z',
+        },
+        {
+          id: 'k3',
+          provider: 'fmp',
+          label: 'Invalid',
+          maskedPreview: '••••3333',
+          enabled: true,
+          status: 'INVALID',
+          cooldownUntil: null,
+          updatedAt: '2026-11-30T00:00:00Z',
+        },
+      ];
+
+      expect(computeProviderStatusTone('finmind', true, keys, [], {}, now)).toBe('ok');
+      expect(computeProviderStatusTone('tiingo', true, keys, [], {}, now)).toBe('warn');
+      expect(computeProviderStatusTone('fmp', true, keys, [], {}, now)).toBe('danger');
+      expect(computeProviderStatusTone('fred', true, keys, [], {}, now)).toBe('idle');
+      expect(computeProviderStatusTone('sec', true, keys, [], {}, now)).toBe('ok');
+    });
+
+    it('executeAddKeyFlow 應阻擋重複金鑰與誤貼遮罩摘要', async () => {
+      const saveLocalSpy = vi.fn();
+      const existing = createDefaultApiKeyItem('finmind', 'fm_dup_secret_1234', {
+        alias: '主帳',
+      });
+
+      const dupRes = await executeAddKeyFlow({
+        isNasMode: false,
+        provider: 'finmind',
+        secret: 'fm_dup_secret_1234',
+        alias: '重複帳',
+        quota: 300,
+        localKeys: [existing],
+        deps: { saveEncryptedKeyPool: saveLocalSpy },
+      });
+      expect(dupRes.ok).toBe(false);
+      expect(dupRes.error).toContain('重複');
+      expect(saveLocalSpy).not.toHaveBeenCalled();
+
+      const upsertSpy = vi.fn();
+      const maskedPasteRes = await executeAddKeyFlow({
+        isNasMode: true,
+        provider: 'finmind',
+        secret: '••••1234',
+        alias: '誤貼遮罩',
+        quota: 300,
+        localKeys: [],
+        deps: { upsertVaultKey: upsertSpy },
+      });
+      expect(maskedPasteRes.ok).toBe(false);
+      expect(maskedPasteRes.error).toContain('遮罩');
+      expect(upsertSpy).not.toHaveBeenCalled();
     });
   });
 });

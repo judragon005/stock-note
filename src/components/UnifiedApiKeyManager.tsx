@@ -5,10 +5,12 @@ import {
   ProviderType,
   KeyHealthStatus,
   createDefaultApiKeyItem,
+  computeKeyHealthStatus,
 } from '../engine/apiKeyPoolTypes';
 import {
   loadEncryptedKeyPool,
   saveEncryptedKeyPool,
+  maskApiKey,
 } from '../engine/apiKeyStorage';
 import {
   probeApiKey,
@@ -24,6 +26,7 @@ import {
   VaultKeySummary,
 } from '../engine/financialProxyClient';
 import { PassphraseModal } from './common/PassphraseModal';
+import { ConfirmActionModal } from './settings/ConfirmActionModal';
 import { ApiKeysConfig } from '../types/stock';
 import {
   KeyRound,
@@ -49,7 +52,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   finmind: {
     id: 'finmind',
     label: 'FinMind',
-    tag: '🇹🇼 台股籌碼 / 財報 / 除權息',
+    tag: '台股籌碼 / 財報 / 除權息',
     desc: '台股 10 年歷史除權息與三大法人籌碼，免費帳號 300 次/小時，可註冊多組輪替。',
     defaultQuota: 300,
     docUrl: 'https://finmind.github.io/',
@@ -58,7 +61,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   finnhub: {
     id: 'finnhub',
     label: 'Finnhub',
-    tag: '🇺🇸 美股即時行情 / 事件',
+    tag: '美股即時行情 / 事件',
     desc: '美股即時報價與市場新聞事件。',
     defaultQuota: 1000,
     docUrl: 'https://finnhub.io/',
@@ -67,7 +70,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   fmp: {
     id: 'fmp',
     label: 'FMP (Financial Modeling Prep)',
-    tag: '🇺🇸 美股官方財報 / 股利 / 分割',
+    tag: '美股官方財報 / 股利 / 分割',
     desc: '全市場美股歷史股利、分割與季度三表財報數據（已升級 /stable/ 端點）。',
     defaultQuota: 250,
     docUrl: 'https://site.financialmodelingprep.com/',
@@ -76,7 +79,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   fred: {
     id: 'fred',
     label: 'FRED (聯準會總經)',
-    tag: '🏛️ 聯準會官方利率 / 總經',
+    tag: '聯準會官方利率 / 總經',
     desc: '聖路易斯聯邦儲備銀行官方經濟數據、10年期美債利率與通膨指標。',
     defaultQuota: 2000,
     docUrl: 'https://fred.stlouisfed.org/docs/api/api_key.html',
@@ -85,7 +88,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   coingecko: {
     id: 'coingecko',
     label: 'CoinGecko',
-    tag: '🪙 加密貨幣 / 穩定幣',
+    tag: '加密貨幣 / 穩定幣',
     desc: '全球主流加密資產即時價格與市場行情。',
     defaultQuota: 500,
     docUrl: 'https://www.coingecko.com/en/api',
@@ -94,7 +97,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   sec: {
     id: 'sec',
     label: 'SEC EDGAR',
-    tag: '📑 美股官方 10-K/10-Q 財報',
+    tag: '美股官方 10-K/10-Q 財報',
     desc: '美國證券交易委員會官方開放端點，系統自帶合規 User-Agent，永久免費無需 Key。',
     defaultQuota: -1,
     keyName: null,
@@ -102,7 +105,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   polygon: {
     id: 'polygon',
     label: 'Polygon.io',
-    tag: '🇺🇸 美股盤後備援',
+    tag: '美股盤後備援',
     desc: '美股歷史日 K 與即時報價備援端點。',
     defaultQuota: 200,
     docUrl: 'https://polygon.io/',
@@ -111,7 +114,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   alphavantage: {
     id: 'alphavantage',
     label: 'Alpha Vantage',
-    tag: '🌐 外匯 / 貨幣對備援',
+    tag: '外匯 / 貨幣對備援',
     desc: '全球外匯即時牌告匯率與總經技術指標備援端點。',
     defaultQuota: 25,
     docUrl: 'https://www.alphavantage.co/support/#api-key',
@@ -120,7 +123,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   tiingo: {
     id: 'tiingo',
     label: 'Tiingo',
-    tag: '🇺🇸 美股高品質報價 / 拆股除息',
+    tag: '美股高品質報價 / 拆股除息',
     desc: '提供高精準度美股還原價、拆股除息因子與歷史日 K 數據，每日 500 次免費額度。',
     defaultQuota: 500,
     docUrl: 'https://www.tiingo.com/account/api/token',
@@ -132,6 +135,8 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
  * 設定中心活躍供應商清單（嚴格收斂為 5 個真實活躍供應商，剔除 4 個幽靈供應商 — Spec 0252 T06）
  */
 export const DISPLAYED_PROVIDERS: ProviderType[] = [...ACTIVE_PROVIDERS];
+
+export type ProviderStatusTone = 'ok' | 'warn' | 'danger' | 'idle';
 
 /**
  * 計算指定供應商的金鑰數量（NAS 模式讀 Vault 摘要，離線模式讀本地 WebCrypto 池）
@@ -149,6 +154,72 @@ export function computeProviderKeyCount(
 }
 
 /**
+ * 計算供應商頁籤即時狀態圓點色調 (.cockpit-dot--ok / --warn / --danger / --idle)
+ */
+export function computeProviderStatusTone(
+  provider: ProviderType,
+  isNasMode: boolean,
+  nasVaultKeys: VaultKeySummary[] | null,
+  localKeys: ApiKeyItem[],
+  probeResults: Record<string, { status: KeyHealthStatus; message: string }> = {},
+  now: number = Date.now()
+): ProviderStatusTone {
+  if (provider === 'sec') {
+    const secProbe = probeResults['sec'];
+    if (!secProbe || secProbe.status === 'HEALTHY') return 'ok';
+    if (secProbe.status === 'COOLING_DOWN') return 'warn';
+    return 'danger';
+  }
+
+  if (isNasMode && nasVaultKeys !== null) {
+    const enabledKeys = nasVaultKeys.filter((vk) => vk.provider === provider && vk.enabled !== false);
+    if (enabledKeys.length === 0) return 'idle';
+    let hasHealthy = false;
+    let hasWarn = false;
+    let hasDanger = false;
+    for (const vk of enabledKeys) {
+      const probeStatus = probeResults[vk.id]?.status;
+      const isCooling = typeof vk.cooldownUntil === 'number' && vk.cooldownUntil > now;
+      if (probeStatus === 'INVALID' || vk.status === 'INVALID') {
+        hasDanger = true;
+      } else if (
+        probeStatus === 'COOLING_DOWN' ||
+        probeStatus === 'RATE_LIMITED' ||
+        probeStatus === 'QUOTA_EXHAUSTED' ||
+        vk.status === 'COOLDOWN' ||
+        isCooling
+      ) {
+        hasWarn = true;
+      } else {
+        hasHealthy = true;
+      }
+    }
+    if (hasDanger && !hasHealthy && !hasWarn) return 'danger';
+    if (hasDanger || hasWarn) return 'warn';
+    return 'ok';
+  }
+
+  const enabledLocal = localKeys.filter((k) => k.provider === provider && k.enabled !== false);
+  if (enabledLocal.length === 0) return 'idle';
+  let hasHealthy = false;
+  let hasWarn = false;
+  let hasDanger = false;
+  for (const item of enabledLocal) {
+    const st = probeResults[item.id]?.status || computeKeyHealthStatus(item, now);
+    if (st === 'INVALID') {
+      hasDanger = true;
+    } else if (st === 'COOLING_DOWN' || st === 'RATE_LIMITED' || st === 'QUOTA_EXHAUSTED') {
+      hasWarn = true;
+    } else {
+      hasHealthy = true;
+    }
+  }
+  if (hasDanger && !hasHealthy && !hasWarn) return 'danger';
+  if (hasDanger || hasWarn) return 'warn';
+  return 'ok';
+}
+
+/**
  * 計算各金鑰剩餘冷卻秒數（NAS 模式讀 Vault 摘要 cooldownUntil，離線模式讀本地池）
  */
 export function computeKeyCooldownSecondsMap(
@@ -158,6 +229,11 @@ export function computeKeyCooldownSecondsMap(
   now: number = Date.now()
 ): Record<string, number> {
   const updatedCooldowns: Record<string, number> = {};
+
+  const secRem = getProbeCooldownRemaining('sec', 'public', now);
+  if (secRem > 0) {
+    updatedCooldowns['sec'] = secRem;
+  }
 
   if (isNasMode && nasVaultKeys !== null) {
     for (const vk of nasVaultKeys) {
@@ -192,6 +268,7 @@ export interface AddKeyFlowParams {
   alias?: string;
   quota: number;
   localKeys: ApiKeyItem[];
+  nasVaultKeys?: VaultKeySummary[] | null;
   deps?: {
     upsertVaultKey?: typeof upsertVaultKey;
     fetchVaultKeySummaries?: typeof fetchVaultKeySummaries;
@@ -208,13 +285,16 @@ export interface KeyFlowResult {
 }
 
 /**
- * 單腦新增金鑰流程：NAS 模式 100% 走 /api/vault/keys，失敗直接中止並報錯，絕不靜默落盤本地 WebCrypto 池
+ * 單腦新增金鑰流程：內建重複防呆與遮罩誤貼阻擋；NAS 模式 100% 走 /api/vault/keys，失敗絕不靜默落盤本地池
  */
 export async function executeAddKeyFlow(params: AddKeyFlowParams): Promise<KeyFlowResult> {
-  const { isNasMode, provider, secret, alias, quota, localKeys, deps } = params;
+  const { isNasMode, provider, secret, alias, quota, localKeys, nasVaultKeys, deps } = params;
   const trimmed = secret.trim();
   if (!trimmed) {
     return { ok: false, error: '金鑰內容不得為空' };
+  }
+  if (trimmed.includes('•')) {
+    return { ok: false, error: '請輸入完整明文金鑰，切勿貼上遮罩摘要' };
   }
 
   const upsertFn = deps?.upsertVaultKey ?? upsertVaultKey;
@@ -222,10 +302,24 @@ export async function executeAddKeyFlow(params: AddKeyFlowParams): Promise<KeyFl
   const saveLocalFn = deps?.saveEncryptedKeyPool ?? saveEncryptedKeyPool;
 
   if (isNasMode) {
+    const trimmedAlias = alias?.trim();
+    if (nasVaultKeys && trimmedAlias) {
+      const last4 = trimmed.slice(-4);
+      const isDuplicateNas = nasVaultKeys.some(
+        (vk) =>
+          vk.provider === provider &&
+          vk.label === trimmedAlias &&
+          vk.maskedPreview.endsWith(last4)
+      );
+      if (isDuplicateNas) {
+        return { ok: false, error: 'NAS 金鑰庫已存在相同別名與尾碼之重複金鑰' };
+      }
+    }
+
     try {
       const saved = await upsertFn({
         provider,
-        label: alias?.trim() || 'NAS Vault',
+        label: trimmedAlias || 'NAS Vault',
         secret: trimmed,
       });
       if (!saved) {
@@ -246,6 +340,10 @@ export async function executeAddKeyFlow(params: AddKeyFlowParams): Promise<KeyFl
         error: `寫入 NAS 隔離金鑰庫發生異常：${err?.message || '請確認連線狀態與存取權杖'}`,
       };
     }
+  }
+
+  if (localKeys.some((k) => k.provider === provider && k.key.trim() === trimmed)) {
+    return { ok: false, error: '此金鑰已存在於本機金鑰池中，請勿重複新增' };
   }
 
   const newItem = createDefaultApiKeyItem(provider, trimmed, {
@@ -393,28 +491,27 @@ export async function executeProbeKeyFlow(
 export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
   initialNasVaultKeys = null,
 }) => {
-  // 1. 金鑰池與選擇供應商狀態
   const [keys, setKeys] = useState<ApiKeyItem[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<ProviderType>('finmind');
 
-  // 2. 新增金鑰表單狀態
   const [newKeyInput, setNewKeyInput] = useState('');
   const [newAliasInput, setNewAliasInput] = useState('');
   const [customQuotaInput, setCustomQuotaInput] = useState('');
 
-  // 3. 探針測活、冷卻與提示狀態
   const [isProbing, setIsProbing] = useState<Record<string, boolean>>({});
   const [probeResults, setProbeResults] = useState<Record<string, { status: KeyHealthStatus; message: string }>>({});
   const [cooldownSecs, setCooldownSecs] = useState<Record<string, number>>({});
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // 4. NAS 隔離金鑰庫與雙層認證狀態 (Spec 0251/0252)
   const [nasVaultKeys, setNasVaultKeys] = useState<VaultKeySummary[] | null>(initialNasVaultKeys);
   const [nasAuthRequired, setNasAuthRequired] = useState<boolean>(false);
   const [isNasAuthLocked, setIsNasAuthLocked] = useState<boolean>(false);
   const [isNasAuthModalOpen, setIsNasAuthModalOpen] = useState<boolean>(false);
   const [nasAuthError, setNasAuthError] = useState<string | null>(null);
+
+  const [pendingDeleteItem, setPendingDeleteItem] = useState<ApiKeyItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   const isNasMode = nasVaultKeys !== null;
 
@@ -446,7 +543,6 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     setNasVaultKeys(null);
   };
 
-  // 初始化載入本地加密金鑰池與探測 NAS Vault
   useEffect(() => {
     loadEncryptedKeyPool().then((loaded) => {
       setKeys(loaded);
@@ -456,7 +552,6 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     }
   }, []);
 
-  // 每秒更新各金鑰冷卻倒數（NAS 模式讀 Vault cooldownUntil，離線模式讀本地池）
   useEffect(() => {
     const updateCooldowns = () => {
       setCooldownSecs(computeKeyCooldownSecondsMap(isNasMode, nasVaultKeys, keys, Date.now()));
@@ -477,7 +572,6 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     setErrorMsg(msg);
   };
 
-  // 當前選中供應商之金鑰清單（NAS 模式映射 Vault 摘要，離線退回 Web Crypto 本地池）
   const filteredKeys = useMemo(() => {
     if (isNasMode && nasVaultKeys !== null) {
       return nasVaultKeys
@@ -498,7 +592,6 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
 
   const currentProviderMeta = PROVIDER_CONFIGS[selectedProvider];
 
-  // 新增金鑰至金鑰池
   const handleAddKeyToPool = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newKeyInput.trim()) return;
@@ -514,6 +607,7 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
       alias: newAliasInput,
       quota,
       localKeys: keys,
+      nasVaultKeys,
     });
 
     if (!flowRes.ok) {
@@ -529,7 +623,6 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     if (flowRes.toast) showToast(flowRes.toast);
   };
 
-  // 啟用／停用切換
   const handleToggleEnabled = async (item: ApiKeyItem) => {
     const flowRes = await executeToggleKeyEnabledFlow({
       isNasMode,
@@ -547,25 +640,35 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     if (flowRes.toast) showToast(flowRes.toast);
   };
 
-  // 刪除金鑰
-  const handleDeleteKey = async (id: string) => {
-    const flowRes = await executeDeleteKeyFlow({
-      isNasMode,
-      id,
-      localKeys: keys,
-    });
-
-    if (!flowRes.ok) {
-      showError(flowRes.error || '移除金鑰失敗');
-      return;
-    }
-
-    if (flowRes.nextNasVaultKeys) setNasVaultKeys(flowRes.nextNasVaultKeys);
-    if (flowRes.nextLocalKeys) setKeys(flowRes.nextLocalKeys);
-    if (flowRes.toast) showToast(flowRes.toast);
+  const handleRequestDeleteKey = (id: string) => {
+    const target = filteredKeys.find((item) => item.id === id) || null;
+    setPendingDeleteItem(target);
   };
 
-  // 單鍵測活（NAS 模式走 POST /api/vault/probe 並於完成後刷新 Vault 摘要）
+  const handleConfirmDeleteKey = async () => {
+    if (!pendingDeleteItem) return;
+    setIsDeleting(true);
+    try {
+      const flowRes = await executeDeleteKeyFlow({
+        isNasMode,
+        id: pendingDeleteItem.id,
+        localKeys: keys,
+      });
+
+      if (!flowRes.ok) {
+        showError(flowRes.error || '移除金鑰失敗');
+        return;
+      }
+
+      if (flowRes.nextNasVaultKeys) setNasVaultKeys(flowRes.nextNasVaultKeys);
+      if (flowRes.nextLocalKeys) setKeys(flowRes.nextLocalKeys);
+      if (flowRes.toast) showToast(flowRes.toast);
+    } finally {
+      setIsDeleting(false);
+      setPendingDeleteItem(null);
+    }
+  };
+
   const handleProbeKey = async (item: ApiKeyItem) => {
     setIsProbing((prev) => ({ ...prev, [item.id]: true }));
     try {
@@ -585,216 +688,97 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     }
   };
 
+  const handleProbeSec = async () => {
+    setIsProbing((prev) => ({ ...prev, sec: true }));
+    try {
+      const result = await probeApiKey('sec', 'public', fetch, { enforceCooldown: true });
+      setProbeResults((prev) => ({
+        ...prev,
+        sec: { status: result.status, message: result.message },
+      }));
+    } finally {
+      setIsProbing((prev) => ({ ...prev, sec: false }));
+    }
+  };
+
   return (
     <div
       id="unified-api-key-manager-section"
       data-testid="unified-api-key-manager"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '16px',
-        width: '100%',
-        padding: '24px',
-        borderRadius: '16px',
-        border: '1px solid rgba(59, 130, 246, 0.25)',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(20, 30, 55, 0.9) 100%)',
-        backdropFilter: 'blur(12px)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-        boxSizing: 'border-box',
-        color: '#f8fafc',
-      }}
+      className="cockpit-card"
     >
       {/* 1. 頂部資訊列：標題、動態運行模式加密徽章與操作回饋 */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          paddingBottom: '16px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              padding: '8px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%)',
-              border: '1px solid rgba(59, 130, 246, 0.35)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <KeyRound size={22} color="#60a5fa" />
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#ffffff', letterSpacing: '0.02em' }}>
-                外部金融 API 整合控制台
-              </h3>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: '0.68rem',
-                  padding: '2px 8px',
-                  borderRadius: '6px',
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  border: '1px solid rgba(16, 185, 129, 0.35)',
-                  color: '#34d399',
-                  fontWeight: 700,
+      <div className="cockpit-card__header">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <h3 className="cockpit-card__title">
+              <KeyRound size={18} color="#38bdf8" aria-hidden="true" />
+              <span>外部金融 API 整合控制台</span>
+            </h3>
+            <span className="settings-status-pill settings-status-pill--ok">
+              <ShieldCheck size={12} aria-hidden="true" />
+              {isNasMode
+                ? `NAS 隔離金鑰庫 (${nasAuthRequired ? '權杖保護' : '區網開放'})`
+                : 'Web Crypto 256-bit 保護中'}
+            </span>
+            {isNasAuthLocked && (
+              <button
+                type="button"
+                className="cockpit-btn"
+                onClick={() => {
+                  setNasAuthError(null);
+                  setIsNasAuthModalOpen(true);
                 }}
               >
-                <ShieldCheck size={12} />
-                {isNasMode
-                  ? `NAS 隔離金鑰庫 (${nasAuthRequired ? '權杖保護' : '區網開放'})`
-                  : 'Web Crypto 256-bit 保護中'}
-              </span>
-              {isNasAuthLocked && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNasAuthError(null);
-                    setIsNasAuthModalOpen(true);
-                  }}
-                  style={{
-                    fontSize: '0.7rem',
-                    padding: '2px 8px',
-                    borderRadius: '6px',
-                    background: 'rgba(245, 158, 11, 0.2)',
-                    border: '1px solid rgba(245, 158, 11, 0.4)',
-                    color: '#fbbf24',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  解鎖 NAS 存取權杖
-                </button>
-              )}
-            </div>
-            <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '4px 0 0 0', lineHeight: 1.5 }}>
-              {isNasMode
-                ? '統一管理多帳號金鑰輪替池與後端代測健康探針。所有金鑰皆由獨立隔離金鑰庫 vault.db 加密保護，瀏覽器僅接收遮罩摘要。'
-                : '統一管理多帳號金鑰輪替池 (Round-Robin) 與單鍵健康探針。所有金鑰皆以 Web Crypto 加密儲存於本機瀏覽器，絕不外洩。'}
-            </p>
+                解鎖 NAS 存取權杖
+              </button>
+            )}
           </div>
+          <p className="cockpit-card__subtitle">
+            {isNasMode
+              ? '統一管理多帳號金鑰輪替池與後端代測健康探針。所有金鑰皆由獨立隔離金鑰庫 vault.db 加密保護，瀏覽器僅接收遮罩摘要。'
+              : '統一管理多帳號金鑰輪替池 (Round-Robin) 與單鍵健康探針。所有金鑰皆以 Web Crypto 加密儲存於本機瀏覽器，絕不外洩。'}
+          </p>
         </div>
 
         {toastMsg && (
-          <div
-            data-testid="api-key-toast"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 14px',
-              borderRadius: '8px',
-              background: 'rgba(16, 185, 129, 0.2)',
-              border: '1px solid rgba(16, 185, 129, 0.4)',
-              color: '#34d399',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-            }}
-          >
-            <CheckCircle2 size={14} />
+          <div data-testid="api-key-toast" className="cockpit-banner cockpit-banner--ok">
+            <CheckCircle2 size={14} aria-hidden="true" />
             <span>{toastMsg}</span>
           </div>
         )}
 
         {errorMsg && (
-          <div
-            data-testid="api-key-error"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 14px',
-              borderRadius: '8px',
-              background: 'rgba(239, 68, 68, 0.2)',
-              border: '1px solid rgba(239, 68, 68, 0.45)',
-              color: '#fca5a5',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-            }}
-          >
-            <AlertTriangle size={14} />
+          <div data-testid="api-key-error" className="cockpit-banner cockpit-banner--danger">
+            <AlertTriangle size={14} aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
         )}
       </div>
 
-      {/* 2. 供應商選擇頁籤（嚴格收斂 5 個活躍供應商） */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
-          gap: '8px',
-        }}
-      >
+      {/* 2. 供應商選擇頁籤（.cockpit-segmented 5 個活躍供應商 + 即時狀態圓點） */}
+      <div className="cockpit-segmented" role="tablist" aria-label="外部資料供應商">
         {DISPLAYED_PROVIDERS.map((p) => {
           const config = PROVIDER_CONFIGS[p];
           const count = computeProviderKeyCount(p, isNasMode, nasVaultKeys, keys);
+          const tone = computeProviderStatusTone(p, isNasMode, nasVaultKeys, keys, probeResults);
           const isSelected = selectedProvider === p;
 
           return (
             <button
               key={p}
               type="button"
+              role="tab"
+              aria-selected={isSelected}
               data-testid={`tab-provider-${p}`}
+              className="cockpit-segmented__btn"
               onClick={() => setSelectedProvider(p)}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: isSelected
-                  ? '1px solid rgba(59, 130, 246, 0.6)'
-                  : '1px solid rgba(255, 255, 255, 0.08)',
-                background: isSelected
-                  ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.25) 0%, rgba(30, 58, 138, 0.3) 100%)'
-                  : 'rgba(15, 23, 42, 0.5)',
-                cursor: 'pointer',
-                textAlign: 'left',
-                transition: 'all 0.15s ease',
-              }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 800, color: isSelected ? '#60a5fa' : '#e2e8f0' }}>
-                  {config.label}
-                </span>
-                {p !== 'sec' && (
-                  <span
-                    style={{
-                      fontSize: '0.62rem',
-                      padding: '1px 5px',
-                      borderRadius: '4px',
-                      background: count > 0 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(100, 116, 139, 0.2)',
-                      color: count > 0 ? '#34d399' : '#94a3b8',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {count} 組
-                  </span>
-                )}
-              </div>
-              <span
-                style={{
-                  fontSize: '0.66rem',
-                  color: isSelected ? '#93c5fd' : '#64748b',
-                  marginTop: '2px',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  maxWidth: '100%',
-                }}
-              >
-                {config.tag}
-              </span>
+              <span className={`cockpit-dot cockpit-dot--${tone}`} aria-hidden="true" />
+              <span>{config.label}</span>
+              {p !== 'sec' && (
+                <span className="settings-rail__badge mono">{count} 組</span>
+              )}
             </button>
           );
         })}
@@ -813,8 +797,9 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
         setCustomQuotaInput={setCustomQuotaInput}
         onAddKeyToPool={handleAddKeyToPool}
         onToggleEnabled={handleToggleEnabled}
-        onDeleteKey={handleDeleteKey}
+        onDeleteKey={handleRequestDeleteKey}
         onProbeKey={handleProbeKey}
+        onProbeSec={handleProbeSec}
         isProbing={isProbing}
         probeResults={probeResults}
         cooldownSecs={cooldownSecs}
@@ -822,15 +807,36 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
       />
 
       {/* 4. 底部動態隱私保護聲明 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.7rem', color: '#94a3b8' }}>
-        <ShieldAlert size={14} color="#94a3b8" />
-        <span>
-          {isNasMode
-            ? '隱私保護保證：所有外部 API 金鑰均受 NAS 獨立隔離金鑰庫 (vault.db) 加密保護，前端僅顯示遮罩摘要，不寫入瀏覽器本地儲存區。'
-            : '隱私保護保證：所有外部 API 金鑰均以 Web Crypto AES-256-GCM 加密儲存於您本機瀏覽器儲存區中，絕不傳送至任何中央伺服器。'}
-        </span>
+      <div className="cockpit-banner">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.76rem' }}>
+          <ShieldAlert size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <span>
+            {isNasMode
+              ? '隱私保護保證：所有外部 API 金鑰均受 NAS 獨立隔離金鑰庫 (vault.db) 加密保護，前端僅顯示遮罩摘要，不寫入瀏覽器本地儲存區。'
+              : '隱私保護保證：所有外部 API 金鑰均以 Web Crypto AES-256-GCM 加密儲存於您本機瀏覽器儲存區中，絕不傳送至任何中央伺服器。'}
+          </span>
+        </div>
       </div>
 
+      {/* 5. 刪除金鑰確認視窗（零原生 confirm/alert） */}
+      <ConfirmActionModal
+        isOpen={pendingDeleteItem !== null}
+        title="確認移除 API 金鑰"
+        description={
+          pendingDeleteItem
+            ? `確定要移除 ${PROVIDER_CONFIGS[pendingDeleteItem.provider].label} 金鑰（${
+                pendingDeleteItem.alias || maskApiKey(pendingDeleteItem.key)
+              }）？此操作無法復原。`
+            : ''
+        }
+        confirmLabel="確認移除"
+        danger={true}
+        busy={isDeleting}
+        onConfirm={handleConfirmDeleteKey}
+        onCancel={() => setPendingDeleteItem(null)}
+      />
+
+      {/* 6. NAS 雙層存取權杖解鎖視窗 */}
       <PassphraseModal
         isOpen={isNasAuthModalOpen}
         mode="unlock"

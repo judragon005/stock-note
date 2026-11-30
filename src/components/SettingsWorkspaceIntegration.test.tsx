@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SettingsWorkspace } from './SettingsWorkspace';
-import { ApiKeysConfig, BrokerAccount, FrictionSummary } from '../types/stock';
+import { SettingsWorkspace, SETTINGS_DOMAIN_NAV } from './SettingsWorkspace';
+import type { ApiKeysConfig, BrokerAccount, FrictionSummary } from '../types/stock';
 
 const mockAccounts: BrokerAccount[] = [
   {
@@ -10,9 +10,10 @@ const mockAccounts: BrokerAccount[] = [
     market: 'TW',
     feeRate: 0.001425,
     discountRate: 0.28,
-    minFee: 20,
+    minFee: 1,
     taxRate: 0.003,
     color: '#10b981',
+    isDefault: true,
   },
 ];
 
@@ -34,15 +35,21 @@ const mockFriction: FrictionSummary = {
 const mockApiKeys: ApiKeysConfig = {
   finmindToken: 'fm_token_123',
   fmpApiKey: 'fmp_key_456',
-  customProxyUrl: 'https://proxy.test.com',
 };
 
-describe('SettingsWorkspace Integration - 金鑰控制台整併驗證 (Spec 0168 / Ticket 06)', () => {
+describe('Spec 0252 Seam 4: SettingsWorkspace Obsidian Dark Cockpit 四域控制平面整合測試', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('1. SettingsWorkspace 應掛載 UnifiedApiKeyManager，並徹底移除舊版重複之單一金鑰區塊與獨立金鑰池標籤', () => {
+  it('應渲染 48px 健康摘要條與 4 域左軌導覽（brokers / credentials / lakehouse / vault）', () => {
+    expect(SETTINGS_DOMAIN_NAV.map((n) => n.id)).toEqual([
+      'brokers',
+      'credentials',
+      'lakehouse',
+      'vault',
+    ]);
+
     const html = renderToStaticMarkup(
       <SettingsWorkspace
         trades={[]}
@@ -51,24 +58,68 @@ describe('SettingsWorkspace Integration - 金鑰控制台整併驗證 (Spec 0168
         loanRecords={[]}
         frictionSummary={mockFriction}
         apiKeys={mockApiKeys}
-        onUpdateAccounts={vi.fn()}
-        onUpdateFrictionSummary={vi.fn()}
-        onUpdateApiKeys={vi.fn()}
+        onSaveAccounts={vi.fn()}
+        onSaveApiKeys={vi.fn()}
       />
     );
 
-    // 1. 必須掛載全新的統一金鑰管理控制台
+    expect(html).toContain('data-testid="settings-cockpit"');
+    expect(html).toContain('data-testid="status-runtime-mode"');
+    expect(html).toContain('data-testid="status-idb-health"');
+    expect(html).toContain('data-testid="settings-rail-brokers"');
+    expect(html).toContain('data-testid="settings-rail-credentials"');
+    expect(html).toContain('data-testid="settings-rail-lakehouse"');
+    expect(html).toContain('data-testid="settings-rail-vault"');
+    // 預設進入 brokers 分頁
+    expect(html).toContain('id="settings-panel-brokers"');
+    expect(html).toContain('國泰證券');
+  });
+
+  it('initialTab="credentials" 應直達憑證網格並掛載 UnifiedApiKeyManager（零舊死碼）', () => {
+    const html = renderToStaticMarkup(
+      <SettingsWorkspace
+        trades={[]}
+        accounts={mockAccounts}
+        apiKeys={mockApiKeys}
+        onSaveAccounts={vi.fn()}
+        onSaveApiKeys={vi.fn()}
+        initialTab="credentials"
+      />
+    );
+
+    expect(html).toContain('id="settings-panel-credentials"');
     expect(html).toContain('data-testid="unified-api-key-manager"');
-    expect(html).toContain('外部金融 API 整合控制台');
-    expect(html).toContain('Web Crypto 256-bit 保護中');
-
-    // 2. 徹底移除舊版重複之單一金鑰標題與舊版金鑰池獨立區塊
-    expect(html).not.toContain('🔑 外部金融資料 API 金鑰管理 (API Keys Configuration)');
     expect(html).not.toContain('id="api-key-pool-section"');
+  });
 
-    // 3. 確保設定頁面其餘區塊（手續費、資料庫、字典、盤後排程）依然健在
-    expect(html).toContain('券商帳戶與費率管理');
-    expect(html).toContain('交易摩擦成本深度分析');
-    expect(html).toContain('全市場每日盤後自動化');
+  it('initialTab="lakehouse" 應直達湖倉排程與遙測分頁', () => {
+    const html = renderToStaticMarkup(
+      <SettingsWorkspace
+        trades={[]}
+        accounts={mockAccounts}
+        apiKeys={mockApiKeys}
+        onSaveAccounts={vi.fn()}
+        onSaveApiKeys={vi.fn()}
+        initialTab="lakehouse"
+      />
+    );
+
+    expect(html).toContain('id="settings-panel-lakehouse"');
+  });
+
+  it('initialTab="vault" 應直達備份、時光機與快取字典分頁', () => {
+    const html = renderToStaticMarkup(
+      <SettingsWorkspace
+        trades={[]}
+        accounts={mockAccounts}
+        apiKeys={mockApiKeys}
+        onSaveAccounts={vi.fn()}
+        onSaveApiKeys={vi.fn()}
+        initialTab="vault"
+      />
+    );
+
+    expect(html).toContain('id="settings-panel-vault"');
+    expect(html).toContain('Danger Zone');
   });
 });

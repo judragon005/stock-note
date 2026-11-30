@@ -29,6 +29,36 @@ describe('ApiKeyProviderCard - 通用金鑰供應商配置呈現元件 (Spec 025
 
     expect(html).toContain('SEC EDGAR 官方全透明開放端點');
     expect(html).toContain('永久免費無需 Key');
+    expect(html).toContain('data-testid="btn-probe-sec"');
+    expect(html).not.toContain('💡');
+  });
+
+  it('1b. SEC EDGAR 連線驗證中應使用 .spin-animation 且顯示探測結果', () => {
+    const html = renderToStaticMarkup(
+      <ApiKeyProviderCard
+        providerMeta={PROVIDER_CONFIGS.sec}
+        selectedProvider="sec"
+        filteredKeys={[]}
+        newKeyInput=""
+        setNewKeyInput={vi.fn()}
+        newAliasInput=""
+        setNewAliasInput={vi.fn()}
+        customQuotaInput=""
+        setCustomQuotaInput={vi.fn()}
+        onAddKeyToPool={vi.fn()}
+        onToggleEnabled={vi.fn()}
+        onDeleteKey={vi.fn()}
+        onProbeKey={vi.fn()}
+        onProbeSec={vi.fn()}
+        isProbing={{ sec: true }}
+        probeResults={{ sec: { status: 'HEALTHY', message: 'SEC EDGAR 端點連線正常 (88ms)' } }}
+        cooldownSecs={{}}
+      />
+    );
+
+    expect(html).toContain('spin-animation');
+    expect(html).not.toContain('animate-spin');
+    expect(html).toContain('SEC EDGAR 端點連線正常 (88ms)');
   });
 
   it('2. 應統一由金鑰池操作：移除重複的主要金鑰 onBlur 輸入框與設為主要按鈕，提供啟用/停用切換與零二次遮罩', () => {
@@ -88,5 +118,11 @@ describe('ApiKeyProviderCard - 通用金鑰供應商配置呈現元件 (Spec 025
     expect(html).toContain('停用中');
     expect(html).toContain('冷卻 (18s)');
     expect(html).toContain(`data-testid="btn-delete-${vaultMaskedItem.id}"`);
+
+    // Spec 0252 PR-2: 暗艙語意 class、零 Emoji、無 animate-spin
+    expect(html).toContain('cockpit-card');
+    expect(html).toContain('cockpit-row');
+    expect(html).not.toContain('animate-spin');
+    expect(html).not.toContain('➕');
   });
 });
