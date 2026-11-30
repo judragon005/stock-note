@@ -497,7 +497,7 @@ describe('IndexedDB Core Engine & Snapshots (db.ts)', () => {
       const sanitizedJson = await exportFullDatabaseJSON(true);
       const sanitizedParsed = JSON.parse(sanitizedJson);
 
-      expect(sanitizedParsed.schemaVersion).toBe('2.0.0');
+      expect(sanitizedParsed.schemaVersion).toBe('2.1.0');
       expect(sanitizedParsed.isRedacted).toBe(true);
       expect(sanitizedParsed.payload.trades.length).toBe(1);
       expect(sanitizedParsed.payload.brokerAccounts.length).toBe(1);

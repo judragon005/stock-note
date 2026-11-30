@@ -1,5 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { executeFinancialProviderRequest } from './financialProxyClient';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import {
+  executeFinancialProviderRequest,
+  fetchVaultKeySummaries,
+  toggleVaultKeyEnabled,
+} from './financialProxyClient';
 import { resetGlobalKeyRotatorForTest, globalKeyRotator } from './smartKeyRotator';
 import { clearKeyPoolStorage } from './apiKeyStorage';
 
@@ -61,5 +65,59 @@ describe('Spec 0251 T04: Financial Proxy Client (Online Proxy Mesh + Offline Sma
     expect(result).toEqual({ ok: true, used: 'backup' });
     expect(calledUrls.some((u) => u.includes('key_rate_limited_1'))).toBe(true);
     expect(calledUrls.some((u) => u.includes('key_healthy_2'))).toBe(true);
+  });
+
+  it('3. toggleVaultKeyEnabled 應呼叫 PATCH /api/vault/keys/:id 並傳遞 enabled 狀態 (Spec 0252 T05)', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, id: 'vk_1', enabled: false }), { status: 200 })
+    );
+
+    const res = await toggleVaultKeyEnabled('vk_1', false, mockFetch as unknown as typeof fetch);
+    expect(res).toEqual({ ok: true, id: 'vk_1', enabled: false });
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/vault/keys/vk_1',
+      expect.objectContaining({
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: false }),
+      })
+    );
+  });
+
+  it('4. toggleVaultKeyEnabled 當後端拒絕 (401/500) 時應回傳 ok: false 並附帶錯誤訊息', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+    );
+
+    const res = await toggleVaultKeyEnabled('vk_1', true, mockFetch as unknown as typeof fetch);
+    expect(res.ok).toBe(false);
+  });
+
+  it('5. fetchVaultKeySummaries 應保留後端回傳的 cooldownUntil 欄位', async () => {
+    const futureTs = Date.now() + 25000;
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          keys: [
+            {
+              id: 'vk_cd',
+              provider: 'finmind',
+              label: '主帳號',
+              maskedPreview: '••••1234',
+              enabled: true,
+              status: 'COOLDOWN',
+              cooldownUntil: futureTs,
+              updatedAt: '2026-11-30T00:00:00Z',
+            },
+          ],
+        }),
+        { status: 200 }
+      )
+    );
+
+    const keys = await fetchVaultKeySummaries(mockFetch as unknown as typeof fetch);
+    expect(keys).toHaveLength(1);
+    expect(keys?.[0].cooldownUntil).toBe(futureTs);
   });
 });

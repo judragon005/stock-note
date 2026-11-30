@@ -9,7 +9,13 @@ import {
   CashTransaction,
   LoanRecord,
 } from '../types/stock';
-import { DEFAULT_BROKER_PRESETS } from '../utils/storage';
+import {
+  DEFAULT_BROKER_PRESETS,
+  loadAccountingViewFromStorage,
+  loadHistoricalPricesFromStorage,
+  loadHistoricalFxFromStorage,
+  loadPriceMetadataFromStorage,
+} from '../utils/storage';
 import {
   getSystemSnapshots,
   createSystemSnapshot,
@@ -19,18 +25,29 @@ import {
   exportFullDatabaseJSON,
   importFullDatabaseJSON,
   getLocalStorageInspectionStats,
+  getCorporateActionsFromDB,
   clearHistoricalPricesCache,
   clearHistoricalFxCache,
   clearPriceMetadataCache,
   clearCorporateActionsCache,
   clearInstitutionalChipsCache,
+  clearOhlcvAndIndicatorsCache,
+  clearFinancialRecordsCache,
   SystemSnapshot,
   DB_VERSION,
   DB_NAME,
 } from '../utils/db';
 import { syncOfficialTaiwanStockList } from '../engine/stockDictionarySync';
-import { getStockDictionaryStats, clearCustomStockNames } from '../engine/stockNameResolver';
-import { exportE2EEEncryptedBackup, decryptE2EEBackup } from '../engine/e2eeBackupEngine';
+import {
+  getStockDictionaryStats,
+  clearOfficialSyncStockCache,
+  loadFullStockDictionary,
+} from '../engine/stockNameResolver';
+import {
+  exportE2EEEncryptedBackup,
+  decryptE2EEBackup,
+  isE2EEBackupPayload,
+} from '../engine/e2eeBackupEngine';
 import { StockDictionaryStats } from '../types/stockDictionary';
 import { LocalStorageInspectionStats } from '../types/stock';
 import { MarketScheduleHubSection } from './MarketScheduleHubSection';
@@ -793,6 +810,7 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
   const loadAllData = async () => {
     try {
       setIsLoadingStats(true);
+      await loadFullStockDictionary();
       const [snapList, stats] = await Promise.all([
         getSystemSnapshots(),
         getLocalStorageInspectionStats(),
@@ -817,7 +835,7 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
 
   // 快取清除操作
   const handleClearCache = async (
-    type: 'PRICES' | 'FX' | 'PRICE_META' | 'CORP_ACTIONS' | 'CHIPS',
+    type: 'PRICES' | 'FX' | 'PRICE_META' | 'CORP_ACTIONS' | 'CHIPS' | 'OHLCV_IND' | 'FINANCIALS',
     title: string,
     clearFn: () => Promise<void>
   ) => {
@@ -837,13 +855,14 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
     }
   };
 
-  // 建立自訂快照
+  // 建立自訂快照（保留真實歷史行情、匯率、報價、公司行動與實際會計視角 — Spec 0252 Ticket 02）
   const handleCreateSnapshot = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customSnapshotName.trim()) return;
 
     try {
       setIsCreatingSnapshot(true);
+      const [corporateActions] = await Promise.all([getCorporateActionsFromDB()]);
       await createSystemSnapshot(
         customSnapshotName.trim(),
         'MANUAL',
@@ -852,11 +871,12 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
           brokerAccounts: accounts,
           cashTransactions,
           loanRecords,
-          historicalPrices: {},
-          historicalFx: {},
-          priceMetadata: { quotes: {}, lockedSymbols: [] },
+          historicalPrices: loadHistoricalPricesFromStorage(),
+          historicalFx: loadHistoricalFxFromStorage(),
+          priceMetadata: loadPriceMetadataFromStorage(),
+          corporateActions,
           apiKeys,
-          accountingView: 'BROKER',
+          accountingView: loadAccountingViewFromStorage(),
         },
         false
       );
@@ -991,10 +1011,10 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
       return;
     }
 
+    // Spec 0252 Ticket 02: 拆分「解密失敗（密碼錯誤）」與「匯入驗證失敗（格式錯誤）」兩個獨立錯誤歸因
+    let finalJson: string;
     try {
-      const finalJson = await decryptE2EEBackup(dialog.encryptedContent, passphrase);
-      setE2eePassphraseDialog(null);
-      await finalizeDatabaseImport(finalJson, '🎉 E2EE 加密備份資料已成功安全匯入！');
+      finalJson = await decryptE2EEBackup(dialog.encryptedContent, passphrase);
     } catch (err) {
       const msg = `解密失敗，請確認主密碼是否正確 (${err instanceof Error ? err.message : String(err)})`;
       setE2eePassphraseDialog({
@@ -1002,22 +1022,39 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
         encryptedContent: dialog.encryptedContent,
         error: msg,
       });
+      return;
+    }
+
+    setE2eePassphraseDialog(null);
+    try {
+      await finalizeDatabaseImport(finalJson, '🎉 E2EE 加密備份資料已成功安全匯入！');
+    } catch (err) {
+      showToast(
+        `備份解密成功，但匯入驗證失敗（資料格式錯誤）: ${err instanceof Error ? err.message : String(err)}`,
+        true
+      );
     }
   };
 
-  // 匯入全庫 JSON (支援標準備份與 E2EE 密文備份)
+  // 匯入全庫 JSON (支援標準備份與 E2EE 密文備份，採嚴格 JSON 結構偵測 — Spec 0252 Ticket 02)
   const handleImportFullDB = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const isE2EE = file.name.endsWith('.e2ee.json');
+    const isE2EEExt = file.name.endsWith('.e2ee.json');
 
     const reader = new FileReader();
     reader.onload = async (ev) => {
       try {
         const content = ev.target?.result as string;
+        let parsedTopLevel: unknown = null;
+        try {
+          parsedTopLevel = JSON.parse(content);
+        } catch {
+          throw new Error('檔案非合法 JSON 格式');
+        }
 
-        if (isE2EE || content.includes('STOCK_TRACKER_E2EE_BACKUP')) {
+        if (isE2EEBackupPayload(parsedTopLevel) || isE2EEExt) {
           setE2eePassphraseDialog({ mode: 'unlock', encryptedContent: content, error: null });
           return;
         }
@@ -1128,8 +1165,11 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
               padding: '4px 10px',
               borderRadius: '8px',
               background: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
-              color: '#34d399',
+              border:
+                stats && !stats.isIndexedDbHealthy
+                  ? '1px solid rgba(239, 68, 68, 0.4)'
+                  : '1px solid rgba(16, 185, 129, 0.3)',
+              color: stats && !stats.isIndexedDbHealthy ? '#f87171' : '#34d399',
             }}
           >
             <span
@@ -1137,11 +1177,16 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
                 width: '6px',
                 height: '6px',
                 borderRadius: '50%',
-                background: '#10b981',
-                boxShadow: '0 0 8px #10b981',
+                background: stats && !stats.isIndexedDbHealthy ? '#ef4444' : '#10b981',
+                boxShadow:
+                  stats && !stats.isIndexedDbHealthy ? '0 0 8px #ef4444' : '0 0 8px #10b981',
               }}
             />
-            IndexedDB 引擎正常 ({DB_NAME} v{DB_VERSION})
+            {stats === null
+              ? `檢測 IndexedDB 狀態中 (${DB_NAME} v${DB_VERSION})`
+              : stats.isIndexedDbHealthy
+                ? `IndexedDB 引擎正常 (${DB_NAME} v${DB_VERSION} · ${stats.stores.length} 儲存區)`
+                : `IndexedDB 讀取異常 (${DB_NAME} v${DB_VERSION})`}
           </span>
           <button
             type="button"
@@ -1512,6 +1557,24 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-secondary)' }}>
+                <span>歷史日 K 線 (historicalOhlcv)</span>
+                <span style={{ color: 'var(--text-primary)' }}>
+                  {stats?.marketCache.historicalOhlcvSymbols ?? 0} 檔
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-secondary)' }}>
+                <span>技術指標快取 (technicalIndicators)</span>
+                <span style={{ color: 'var(--text-primary)' }}>
+                  {stats?.marketCache.technicalIndicatorsSymbols ?? 0} 檔
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-secondary)' }}>
+                <span>季度財務報表 (financialStatements)</span>
+                <span style={{ color: 'var(--text-primary)' }}>
+                  {stats?.marketCache.financialStatementsCount ?? 0} 筆
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-secondary)' }}>
                 <span>台美股官方字典 (stockDictionary)</span>
                 <span style={{ color: 'var(--text-primary)' }}>
                   {(stats?.marketCache.stockDictionaryTotalCount ?? stats?.marketCache.stockDictionaryOfficialCount ?? 0).toLocaleString()} 檔
@@ -1635,6 +1698,48 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
               <Trash2 size={11} />
               清空籌碼快取
             </button>
+            <button
+              type="button"
+              onClick={() => handleClearCache('OHLCV_IND', '歷史日 K 線與技術指標快取', clearOhlcvAndIndicatorsCache)}
+              disabled={activePurging === 'OHLCV_IND'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                padding: '5px 8px',
+                borderRadius: '6px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-secondary)',
+                fontSize: '0.72rem',
+                cursor: 'pointer',
+              }}
+            >
+              <Trash2 size={11} />
+              清空 K 線/指標
+            </button>
+            <button
+              type="button"
+              onClick={() => handleClearCache('FINANCIALS', '季度財務報表快取', () => clearFinancialRecordsCache())}
+              disabled={activePurging === 'FINANCIALS'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                padding: '5px 8px',
+                borderRadius: '6px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-secondary)',
+                fontSize: '0.72rem',
+                cursor: 'pointer',
+              }}
+            >
+              <Trash2 size={11} />
+              清空財報快取
+            </button>
           </div>
         </div>
 
@@ -1708,8 +1813,21 @@ const DatabaseAndSnapshotsSection: React.FC<DatabaseAndSnapshotsSectionProps> = 
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
-                <span>臺灣證券交易所 OpenAPI</span>
-                <span style={{ color: '#34d399' }}>✓ 官方免 Key 直連</span>
+                <span>憑證來源狀態</span>
+                <span
+                  style={{
+                    color:
+                      stats?.systemConfig.credentialSource && stats.systemConfig.credentialSource !== 'NONE'
+                        ? '#34d399'
+                        : 'var(--text-muted)',
+                  }}
+                >
+                  {stats?.systemConfig.credentialSource === 'NAS_VAULT'
+                    ? 'NAS Vault 隔離庫'
+                    : stats?.systemConfig.credentialSource === 'LOCAL_WEBCRYPTO'
+                      ? '本機 WebCrypto 加密池'
+                      : '尚未配置金鑰'}
+                </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
                 <span>券商手續費預設折數</span>
@@ -2013,18 +2131,25 @@ export const StockDictionaryManagementSection: React.FC = () => {
   };
 
   useEffect(() => {
-    refreshStats();
+    let mounted = true;
+    loadFullStockDictionary().then(() => {
+      if (mounted) refreshStats();
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const handleSyncOfficialList = async () => {
     setIsSyncing(true);
     setSyncFeedback(null);
     try {
+      await loadFullStockDictionary();
       const result = await syncOfficialTaiwanStockList();
       if (result.success) {
         refreshStats();
         setSyncFeedback({
-          text: `🎉 官方清單同步成功！共更新 ${result.totalSynced.toLocaleString()} 檔標的 (TWSE 上市: ${result.twseCount} 檔, TPEx 上櫃: ${result.tpexCount} 檔)。`,
+          text: `🎉 官方清單同步成功！共更新 ${result.totalSynced.toLocaleString()} 檔標的 (TWSE 上市: ${result.twseCount} 檔, TPEx 上櫃: ${result.tpexCount} 檔, 興櫃: ${result.esbCount} 檔)。`,
         });
       } else {
         setSyncFeedback({
@@ -2042,13 +2167,13 @@ export const StockDictionaryManagementSection: React.FC = () => {
     }
   };
 
-  const handleClearCustom = () => {
-    if (!window.confirm('確定要清除所有自訂股票名稱並恢復至預設官方字典嗎？')) {
+  const handleClearOfficialCache = () => {
+    if (!window.confirm('確定要重設官方同步快取嗎？（您的自訂股票名稱將會 100% 保留）')) {
       return;
     }
-    clearCustomStockNames();
+    clearOfficialSyncStockCache();
     refreshStats();
-    setSyncFeedback({ text: '🧹 已重設自訂股票名稱快取為預設官方字典。' });
+    setSyncFeedback({ text: '🧹 已重設官方同步快取，並完整保留您的自訂股票名稱。' });
   };
 
   return (
@@ -2116,7 +2241,7 @@ export const StockDictionaryManagementSection: React.FC = () => {
         <div style={{ display: 'flex', gap: '8px' }}>
           <button
             type="button"
-            onClick={handleClearCustom}
+            onClick={handleClearOfficialCache}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -2131,7 +2256,7 @@ export const StockDictionaryManagementSection: React.FC = () => {
             }}
           >
             <Trash2 size={13} />
-            重設自訂快取
+            重設官方快取
           </button>
           <button
             type="button"

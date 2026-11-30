@@ -193,6 +193,7 @@ function createVaultStore({ vaultDir, dbPath, masterKey } = {}) {
   const stmtDelete = db.prepare(`DELETE FROM api_keys WHERE id = ?`);
 
   function toSummary(row) {
+    const rawCooldown = Number(row.cooldown_until || 0);
     return {
       id: row.id,
       provider: row.provider,
@@ -200,6 +201,7 @@ function createVaultStore({ vaultDir, dbPath, masterKey } = {}) {
       maskedPreview: row.masked_preview,
       enabled: Boolean(row.enabled),
       status: row.status,
+      cooldownUntil: rawCooldown > 0 ? rawCooldown : null,
       updatedAt: row.updated_at,
     };
   }
@@ -239,6 +241,7 @@ function createVaultStore({ vaultDir, dbPath, masterKey } = {}) {
       maskedPreview: preview,
       enabled: Boolean(enabled),
       status: 'ACTIVE',
+      cooldownUntil: null,
       updatedAt: now,
     };
   }

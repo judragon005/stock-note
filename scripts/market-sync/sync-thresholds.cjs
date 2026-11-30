@@ -8,11 +8,16 @@ const MARKET_HEALTH_THRESHOLDS = Object.freeze({
   STOCK_COUNT_MIN: 1800,
   CHIPS_COUNT_MIN: 2000,
   FRESHNESS_CHIPS_COUNT_MIN: 1800,
+  CHIPS_SIDE_MIN: 500, // 單邊交易所（上市 TWSE / 上櫃 TPEx）三大法人籌碼完整性底線
+  CHIPS_SNAPSHOT_MIN_SYMBOLS: 1500, // /api/market/chips-snapshot 預設單日完整籌碼門檻
   MARGIN_COUNT_MIN: 1500,
   SBL_COUNT_MIN: 500,
   DAY_TRADE_COUNT_MIN: 500,
   VALUATION_COUNT_MIN: 1500,
   ETF_NAV_COUNT_MIN: 100,
+  REVENUE_COUNT_MIN: 500, // 台股月營收完整期最低家數門檻
+  US_UNIVERSE_HEALTHY_MIN: 1500, // 美股全市場註冊標的數健康門檻
+  TW_SEEDS_MIN: 500, // 台股標的種子清單最低家數
   US_DAILY_MIN_SUCCESS_RATIO: 0.8, // Spec 0248 T08：美股每日同步最低有效完成率 (成功+略過 / 總目標)
 });
 

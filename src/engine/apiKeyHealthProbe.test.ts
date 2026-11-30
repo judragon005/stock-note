@@ -62,15 +62,20 @@ describe('Ticket 06: API Key Health Probe Engine', () => {
     );
   });
 
-  it('6. FMP 探針應指向免費相容之 profile 端點以避開付費 403 限制', async () => {
+  it('6. FMP 探針應升級至 /stable/profile 端點並棄用 /api/v3/ (Spec 0252 T06)', async () => {
     const mockFetcher = vi.fn().mockResolvedValue({
       status: 200,
-      text: async () => '[]',
+      text: async () => '[{"symbol":"AAPL"}]',
     });
-    await probeApiKey('fmp', 'test_key', mockFetcher as any, { skipRelay: true });
+    const res = await probeApiKey('fmp', 'test_key', mockFetcher as any, { skipRelay: true });
 
+    expect(res.status).toBe('HEALTHY');
     expect(mockFetcher).toHaveBeenCalledWith(
-      expect.stringContaining('financialmodelingprep.com/api/v3/profile/AAPL?apikey=test_key'),
+      expect.stringContaining('financialmodelingprep.com/stable/profile?symbol=AAPL&apikey=test_key'),
+      expect.anything()
+    );
+    expect(mockFetcher).not.toHaveBeenCalledWith(
+      expect.stringContaining('/api/v3/'),
       expect.anything()
     );
   });
@@ -167,6 +172,95 @@ describe('Ticket 06: API Key Health Probe Engine', () => {
         expect.stringContaining('https://api.tiingo.com/tiingo/daily/aapl/prices?token=test_tiingo_token'),
         expect.anything()
       );
+    });
+  });
+
+  describe('Spec 0252 Ticket 06: 誠實測活（非 2xx 禁止回退 HEALTHY + HTTP 200 業務錯誤 JSON 解析）', () => {
+    it('12. HTTP 404/500/502/503 與非 2xx 狀態碼一律判定非健康，絕不回退 HEALTHY', async () => {
+      const cases: Array<[number, string]> = [
+        [404, 'INVALID'],
+        [500, 'NETWORK_ERROR'],
+        [502, 'NETWORK_ERROR'],
+        [503, 'NETWORK_ERROR'],
+      ];
+
+      for (const [httpStatus, expectedStatus] of cases) {
+        const mockFetcher = vi.fn().mockResolvedValue({
+          status: httpStatus,
+          statusText: `Err ${httpStatus}`,
+          text: async () => JSON.stringify({ error: `Upstream ${httpStatus}` }),
+        });
+
+        const res = await probeApiKey('tiingo', `key_${httpStatus}`, mockFetcher as any, { skipRelay: true });
+        expect(res.status).toBe(expectedStatus);
+        expect(res.status).not.toBe('HEALTHY');
+        expect(res.httpStatus).toBe(httpStatus);
+      }
+    });
+
+    it('13. FinMind HTTP 200 回應若含 status !== 200 或錯誤 msg，應判定非健康', async () => {
+      const invalidFetcher = vi.fn().mockResolvedValue({
+        status: 200,
+        text: async () => JSON.stringify({ status: 402, msg: 'Your token is invalid or expired' }),
+      });
+      const resInvalid = await probeApiKey('finmind', 'fm_bad_200', invalidFetcher as any, { skipRelay: true });
+      expect(resInvalid.status).toBe('INVALID');
+      expect(resInvalid.message).toContain('Your token is invalid or expired');
+
+      const rateFetcher = vi.fn().mockResolvedValue({
+        status: 200,
+        text: async () => JSON.stringify({ status: 429, msg: 'Request upper limit reached' }),
+      });
+      const resRate = await probeApiKey('finmind', 'fm_limit_200', rateFetcher as any, { skipRelay: true });
+      expect(resRate.status).toBe('RATE_LIMITED');
+
+      const msgErrFetcher = vi.fn().mockResolvedValue({
+        status: 200,
+        text: async () => JSON.stringify({ msg: 'token is invalid' }),
+      });
+      const resMsgErr = await probeApiKey('finmind', 'fm_msg_err', msgErrFetcher as any, { skipRelay: true });
+      expect(resMsgErr.status).toBe('INVALID');
+
+      const okFetcher = vi.fn().mockResolvedValue({
+        status: 200,
+        text: async () => JSON.stringify({ status: 200, msg: 'success', data: [{ stock_id: '2330' }] }),
+      });
+      const resOk = await probeApiKey('finmind', 'fm_ok_200', okFetcher as any, { skipRelay: true });
+      expect(resOk.status).toBe('HEALTHY');
+    });
+
+    it('14. FMP HTTP 200 回應若含 Error Message，應判定非健康（區分無效金鑰與限流）', async () => {
+      const badKeyFetcher = vi.fn().mockResolvedValue({
+        status: 200,
+        text: async () => JSON.stringify({ 'Error Message': 'Invalid API KEY. Please retry.' }),
+      });
+      const resBad = await probeApiKey('fmp', 'fmp_bad_200', badKeyFetcher as any, { skipRelay: true });
+      expect(resBad.status).toBe('INVALID');
+      expect(resBad.message).toContain('Invalid API KEY');
+
+      const limitFetcher = vi.fn().mockResolvedValue({
+        status: 200,
+        text: async () => JSON.stringify({ 'Error Message': 'Limit Reach. Please upgrade your plan.' }),
+      });
+      const resLimit = await probeApiKey('fmp', 'fmp_limit_200', limitFetcher as any, { skipRelay: true });
+      expect(resLimit.status).toBe('RATE_LIMITED');
+    });
+
+    it('15. NAS Vault 探針 (vaultKeyId) 當 /api/vault/probe 回傳錯誤時，絕不攜帶遮罩字串降級直連外部 API', async () => {
+      const mockFetcher = vi.fn().mockResolvedValue({
+        status: 502,
+        statusText: 'Bad Gateway',
+        text: async () => JSON.stringify({ error: 'Vault upstream unreachable' }),
+      });
+
+      const res = await probeApiKey('finmind', '••••1234', mockFetcher as any, {
+        vaultKeyId: 'vk_finmind_1',
+      });
+
+      expect(mockFetcher).toHaveBeenCalledTimes(1);
+      expect(mockFetcher).toHaveBeenCalledWith('/api/vault/probe', expect.objectContaining({ method: 'POST' }));
+      expect(res.status).toBe('NETWORK_ERROR');
+      expect(res.httpStatus).toBe(502);
     });
   });
 });

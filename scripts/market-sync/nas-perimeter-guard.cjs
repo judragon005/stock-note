@@ -99,7 +99,7 @@ function buildStrictCorsHeaders(originVerdict) {
   }
   return {
     'Access-Control-Allow-Origin': originVerdict.corsOrigin,
-    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Credentials': 'true',
     Vary: 'Origin',

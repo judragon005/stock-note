@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getSqliteDbConnection, initSqliteLakehouseDb } = require('./sqlite-db-core.cjs');
+const { MARKET_HEALTH_THRESHOLDS } = require('./sync-thresholds.cjs');
 
 // Tier 1 核心美股標的種子
 const DEFAULT_US_SEED = [
@@ -278,7 +279,7 @@ function seedDefaultSymbolsUniverse(customDbPath) {
 
   // 嘗試從 src/data/stockDictionary.ts 擷取台股清單 (若台股種子少於 500 檔)
   const twSeedsCount = seeds.filter((s) => s.market === 'TW').length;
-  if (twSeedsCount < 500) {
+  if (twSeedsCount < MARKET_HEALTH_THRESHOLDS.TW_SEEDS_MIN) {
     const dictPath = path.resolve(__dirname, '../../src/data/stockDictionary.ts');
     if (fs.existsSync(dictPath)) {
       try {

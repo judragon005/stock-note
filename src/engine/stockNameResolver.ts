@@ -75,27 +75,54 @@ export function getLoadedSectorMap(): Record<string, string> {
 }
 
 export const CUSTOM_STOCK_NAMES_STORAGE_KEY = 'stock_custom_dictionary_v1';
+export const OFFICIAL_SYNC_CACHE_STORAGE_KEY = 'stock_official_sync_cache_v1';
 
-// 記憶體快取自訂字典項目
-const customStockMap: Map<string, StockDictionaryItem> = new Map();
+// Spec 0252 Ticket 04: 物理分離「使用者自訂股名 (USER_CUSTOM)」與「官方同步快取 (OPENAPI_SYNC)」
+const userCustomStockMap: Map<string, StockDictionaryItem> = new Map();
+const officialSyncStockMap: Map<string, StockDictionaryItem> = new Map();
 
-// 初始化時從 localStorage 嘗試載入使用者自訂快取
+// 初始化時從 localStorage 嘗試載入使用者自訂與官方同步快取
 loadCustomStockNamesFromStorage();
 
 /**
- * 從 Storage 載入自訂股票名稱
+ * 從 Storage 載入使用者自訂股票名稱與官方同步快取（向下相容舊混合資料自動分流）
  */
 export function loadCustomStockNamesFromStorage(): void {
   try {
     if (typeof localStorage === 'undefined') return;
-    const raw = localStorage.getItem(CUSTOM_STOCK_NAMES_STORAGE_KEY);
-    if (raw) {
-      const items: StockDictionaryItem[] = JSON.parse(raw);
+
+    userCustomStockMap.clear();
+    officialSyncStockMap.clear();
+
+    const rawOfficial = localStorage.getItem(OFFICIAL_SYNC_CACHE_STORAGE_KEY);
+    if (rawOfficial) {
+      const items: StockDictionaryItem[] = JSON.parse(rawOfficial);
       if (Array.isArray(items)) {
-        customStockMap.clear();
         for (const item of items) {
           if (item && item.symbol && item.name) {
-            customStockMap.set(item.symbol.trim().toUpperCase(), item);
+            officialSyncStockMap.set(item.symbol.trim().toUpperCase(), {
+              ...item,
+              source: item.source || 'OPENAPI_SYNC',
+            });
+          }
+        }
+      }
+    }
+
+    const rawCustom = localStorage.getItem(CUSTOM_STOCK_NAMES_STORAGE_KEY);
+    if (rawCustom) {
+      const items: StockDictionaryItem[] = JSON.parse(rawCustom);
+      if (Array.isArray(items)) {
+        for (const item of items) {
+          if (item && item.symbol && item.name) {
+            const sym = item.symbol.trim().toUpperCase();
+            if (item.source === 'OPENAPI_SYNC') {
+              if (!officialSyncStockMap.has(sym)) {
+                officialSyncStockMap.set(sym, item);
+              }
+            } else {
+              userCustomStockMap.set(sym, { ...item, source: 'USER_CUSTOM' });
+            }
           }
         }
       }
@@ -106,12 +133,12 @@ export function loadCustomStockNamesFromStorage(): void {
 }
 
 /**
- * 儲存自訂股票名稱至 Storage
+ * 儲存使用者自訂股票名稱至 Storage
  */
 export function saveCustomStockNamesToStorage(): void {
   try {
     if (typeof localStorage === 'undefined') return;
-    const items = Array.from(customStockMap.values());
+    const items = Array.from(userCustomStockMap.values());
     localStorage.setItem(CUSTOM_STOCK_NAMES_STORAGE_KEY, JSON.stringify(items));
   } catch (err) {
     logger.error('Failed to save custom stock names to storage:', err);
@@ -119,7 +146,20 @@ export function saveCustomStockNamesToStorage(): void {
 }
 
 /**
- * 註冊或覆蓋自訂股票中文名稱
+ * 儲存官方同步台股快取至獨立 Storage 鍵
+ */
+function saveOfficialSyncCacheToStorage(): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const items = Array.from(officialSyncStockMap.values());
+    localStorage.setItem(OFFICIAL_SYNC_CACHE_STORAGE_KEY, JSON.stringify(items));
+  } catch (err) {
+    logger.error('Failed to save official sync stock cache to storage:', err);
+  }
+}
+
+/**
+ * 註冊或覆蓋自訂股票中文名稱（依來源物理分流，USER_CUSTOM 具最高優先權）
  */
 export function registerCustomStockName(
   symbol: string,
@@ -139,15 +179,20 @@ export function registerCustomStockName(
     updatedAt: new Date().toISOString(),
   };
 
-  customStockMap.set(cleanSymbol, item);
-  saveCustomStockNamesToStorage();
+  if (source === 'OPENAPI_SYNC') {
+    officialSyncStockMap.set(cleanSymbol, item);
+    saveOfficialSyncCacheToStorage();
+  } else {
+    userCustomStockMap.set(cleanSymbol, item);
+    saveCustomStockNamesToStorage();
+  }
 }
 
 /**
  * 清除所有使用者自訂名稱
  */
 export function clearCustomStockNames(): void {
-  customStockMap.clear();
+  userCustomStockMap.clear();
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(CUSTOM_STOCK_NAMES_STORAGE_KEY);
@@ -158,43 +203,78 @@ export function clearCustomStockNames(): void {
 }
 
 /**
- * 批次匯入股票字典項目 (例如從 OpenAPI 同步或快照還原)
+ * 僅清除官方 OpenAPI 同步快取，100% 保留使用者自訂股名 (USER_CUSTOM) (Spec 0252 Ticket 04)
+ */
+export function clearOfficialSyncStockCache(): void {
+  officialSyncStockMap.clear();
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(OFFICIAL_SYNC_CACHE_STORAGE_KEY);
+    }
+  } catch (err) {
+    logger.error('Failed to clear official sync stock cache from storage:', err);
+  }
+}
+
+/**
+ * 批次匯入股票字典項目（物理分流：OPENAPI_SYNC 寫入官方快取，永不覆寫 USER_CUSTOM）
  */
 export function batchImportStockDictionary(items: StockDictionaryItem[]): void {
   if (!Array.isArray(items)) return;
+  let officialTouched = false;
+  let customTouched = false;
+
   for (const item of items) {
     if (item && item.symbol && item.name) {
-      customStockMap.set(item.symbol.trim().toUpperCase(), item);
+      const sym = item.symbol.trim().toUpperCase();
+      if (item.source === 'OPENAPI_SYNC') {
+        officialSyncStockMap.set(sym, { ...item, symbol: sym });
+        officialTouched = true;
+      } else {
+        userCustomStockMap.set(sym, { ...item, symbol: sym, source: 'USER_CUSTOM' });
+        customTouched = true;
+      }
     }
   }
-  saveCustomStockNamesToStorage();
+
+  if (officialTouched) {
+    saveOfficialSyncCacheToStorage();
+  }
+  if (customTouched) {
+    saveCustomStockNamesToStorage();
+  }
 }
 
 /**
  * 全域核心函式：解析官方標的中文名稱
- * 查詢優先序：自訂/同步字典 ➔ 靜態官方字典 ➔ fallbackName ➔ 原始代碼
+ * 查詢優先序：USER_CUSTOM (最高) ➔ 官方同步快取 (OPENAPI_SYNC) ➔ 靜態官方字典 ➔ fallbackName ➔ 原始代碼
  */
 export function resolveOfficialSecurityName(symbol: string, fallbackName?: string): string {
   if (!symbol) return fallbackName || '';
   const cleanSymbol = symbol.trim().toUpperCase();
 
-  // 1. 優先查核自訂/同步快取
-  if (customStockMap.has(cleanSymbol)) {
-    return customStockMap.get(cleanSymbol)!.name;
+  // 1. 最高優先權：使用者自訂股名 (USER_CUSTOM)
+  if (userCustomStockMap.has(cleanSymbol)) {
+    return userCustomStockMap.get(cleanSymbol)!.name;
   }
 
-  // 2. 查核同步熱表 / 已水合靜態官方字典
+  // 2. 次高優先權：官方 OpenAPI 同步快取
+  if (officialSyncStockMap.has(cleanSymbol)) {
+    return officialSyncStockMap.get(cleanSymbol)!.name;
+  }
+
+  // 3. 查核同步熱表 / 已水合靜態官方字典
   if (loadedStaticSecurityNames[cleanSymbol]) {
     return loadedStaticSecurityNames[cleanSymbol];
   }
 
-  // 2.1 容錯：去除市場後綴 (如 6204.TWO -> 6204, AAPL.US -> AAPL)
+  // 3.1 容錯：去除市場後綴 (如 6204.TWO -> 6204, AAPL.US -> AAPL)
   const baseSymbol = cleanSymbol.replace(/\.(TW|TWO|US)$/i, '');
   if (loadedStaticSecurityNames[baseSymbol]) {
     return loadedStaticSecurityNames[baseSymbol];
   }
 
-  // 2.2 容錯：上櫃歷史代碼結尾 O (如 6203 查 6203O, 或 6203O 查 6203)
+  // 3.2 容錯：上櫃歷史代碼結尾 O (如 6203 查 6203O, 或 6203O 查 6203)
   if (loadedStaticSecurityNames[`${baseSymbol}O`]) {
     return loadedStaticSecurityNames[`${baseSymbol}O`];
   }
@@ -202,9 +282,8 @@ export function resolveOfficialSecurityName(symbol: string, fallbackName?: strin
     return loadedStaticSecurityNames[baseSymbol.slice(0, -1)];
   }
 
-  // 3. 回退至傳入之 fallbackName 或原始代碼
+  // 4. 回退至傳入之 fallbackName 或原始代碼
   return fallbackName ? fallbackName.trim() : cleanSymbol;
-
 }
 
 /**
@@ -281,18 +360,23 @@ export function searchStockSuggestions(
 }
 
 /**
- * 取得合併後的全量股票字典清單 (去重)
+ * 取得合併後的全量股票字典清單 (去重，優先序：靜態 ➔ 官方同步 ➔ 使用者自訂)
  */
 export function getAllStockDictionaryItems(): StockDictionaryItem[] {
   const mergedMap = new Map<string, StockDictionaryItem>();
 
-  // 先放靜態字典
+  // 1. 先放靜態字典
   for (const item of loadedStaticDictionary) {
     mergedMap.set(item.symbol.toUpperCase(), item);
   }
 
-  // 再用自訂/同步字典覆蓋
-  for (const [sym, item] of customStockMap.entries()) {
+  // 2. 再用官方同步快取覆蓋
+  for (const [sym, item] of officialSyncStockMap.entries()) {
+    mergedMap.set(sym, item);
+  }
+
+  // 3. 最後以使用者自訂股名覆蓋（最高優先權）
+  for (const [sym, item] of userCustomStockMap.entries()) {
     mergedMap.set(sym, item);
   }
 
@@ -316,6 +400,7 @@ export function getStockDictionaryStats(): StockDictionaryStats {
     totalCount: allItems.length,
     twCount,
     usCount,
-    customCount: customStockMap.size,
+    customCount: userCustomStockMap.size,
+    officialSyncCount: officialSyncStockMap.size,
   };
 }

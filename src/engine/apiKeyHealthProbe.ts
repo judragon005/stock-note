@@ -108,7 +108,7 @@ export async function probeApiKey(
         testUrl = `https://api.stlouisfed.org/fred/series?series_id=DGS10&api_key=${encodeURIComponent(key)}&file_type=json`;
         break;
       case 'fmp':
-        testUrl = `https://financialmodelingprep.com/api/v3/profile/AAPL?apikey=${encodeURIComponent(key)}`;
+        testUrl = `https://financialmodelingprep.com/stable/profile?symbol=AAPL&apikey=${encodeURIComponent(key)}`;
         break;
       case 'alphavantage':
         testUrl = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=${encodeURIComponent(key)}`;
@@ -136,28 +136,32 @@ export async function probeApiKey(
     let latencyMs = 0;
     let usedRelay = false;
 
-    // 0. NAS Vault 優先路由：當指定 vaultKeyId 時透過 POST /api/vault/probe 由後端解密代測，瀏覽器 URL 零明文金鑰 (Spec 0251 T04)
+    // 0. NAS Vault 優先路由：當指定 vaultKeyId 時強制走 POST /api/vault/probe，絕不以遮罩字串降級明文直連 (Spec 0252 T05/T06)
     if (options?.vaultKeyId && !options?.proxyUrl && !options?.skipRelay) {
+      const vaultProbeRes = await fetcher('/api/vault/probe', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keyId: options.vaultKeyId }),
+      });
+      const vaultRawText = typeof vaultProbeRes?.text === 'function' ? await vaultProbeRes.text() : '';
+      let parsedVault: any = null;
       try {
-        const vaultProbeRes = await fetcher('/api/vault/probe', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ keyId: options.vaultKeyId }),
-        });
-        if (vaultProbeRes && vaultProbeRes.status === 200) {
-          const parsedVault = JSON.parse(await vaultProbeRes.text());
-          if (parsedVault && typeof parsedVault.httpStatus === 'number') {
-            httpStatus = parsedVault.httpStatus;
-            statusText = parsedVault.statusText || '';
-            rawBody = parsedVault.body || parsedVault.error || '';
-            latencyMs = parsedVault.latencyMs ?? (Date.now() - start);
-            usedRelay = true;
-          }
-        }
-      } catch {
-        // 無 Vault 端點時平滑降級至 Vite 中介層或直連
+        parsedVault = vaultRawText ? JSON.parse(vaultRawText) : null;
+      } catch {}
+
+      if (vaultProbeRes && vaultProbeRes.status === 200 && parsedVault && typeof parsedVault.httpStatus === 'number') {
+        httpStatus = parsedVault.httpStatus;
+        statusText = parsedVault.statusText || '';
+        rawBody = parsedVault.body || parsedVault.error || '';
+        latencyMs = parsedVault.latencyMs ?? (Date.now() - start);
+      } else {
+        httpStatus = vaultProbeRes?.status ?? 502;
+        statusText = vaultProbeRes?.statusText || '';
+        rawBody = vaultRawText;
+        latencyMs = Date.now() - start;
       }
+      usedRelay = true;
     }
 
     // 1. 次選路由：透過本地 Vite 中介層 /api/market/probe-key 代測，消滅瀏覽器 CORS 阻斷
@@ -224,13 +228,64 @@ export async function probeApiKey(
     lastProbeTimestampMap.set(cacheKey, Date.now());
     const extractedErr = extractErrorMessage(rawBody);
 
-    if (httpStatus === 200) {
+    if (httpStatus >= 200 && httpStatus < 300) {
+      // 解析 HTTP 200 回應中之供應商業務錯誤 JSON (Spec 0252 T06)
+      let parsedBody: any = null;
+      if (rawBody) {
+        try {
+          parsedBody = JSON.parse(rawBody);
+        } catch {}
+      }
+
+      // FinMind HTTP 200 業務錯誤驗證 (status !== 200 或非 success 之 msg)
+      if (provider === 'finmind' && parsedBody && typeof parsedBody === 'object') {
+        const fmStatus = typeof parsedBody.status === 'number' ? parsedBody.status : null;
+        const fmMsg = typeof parsedBody.msg === 'string' ? parsedBody.msg.trim() : '';
+        const hasStatusErr = fmStatus !== null && fmStatus !== 200;
+        const hasMsgErr = fmMsg.length > 0 && fmMsg.toLowerCase() !== 'success';
+        if (hasStatusErr || hasMsgErr) {
+          const lowerMsg = fmMsg.toLowerCase();
+          const isRateLimited =
+            fmStatus === 429 ||
+            lowerMsg.includes('limit') ||
+            lowerMsg.includes('rate') ||
+            lowerMsg.includes('quota');
+          return {
+            provider,
+            status: isRateLimited ? 'RATE_LIMITED' : 'INVALID',
+            httpStatus,
+            message: fmMsg ? `FinMind 業務錯誤 (${fmStatus ?? httpStatus}): ${fmMsg}` : `FinMind 回傳非正常狀態 (${fmStatus})`,
+            latencyMs,
+          };
+        }
+      }
+
+      // FMP HTTP 200 業務錯誤驗證 (Error Message / error)
+      if (provider === 'fmp' && parsedBody && typeof parsedBody === 'object' && !Array.isArray(parsedBody)) {
+        const fmpErr =
+          (typeof parsedBody['Error Message'] === 'string' && parsedBody['Error Message'].trim()) ||
+          (typeof parsedBody.error === 'string' && parsedBody.error.trim()) ||
+          '';
+        if (fmpErr) {
+          const lowerErr = fmpErr.toLowerCase();
+          const isRateLimited =
+            lowerErr.includes('limit') || lowerErr.includes('rate') || lowerErr.includes('quota');
+          return {
+            provider,
+            status: isRateLimited ? 'RATE_LIMITED' : 'INVALID',
+            httpStatus,
+            message: `FMP 業務錯誤: ${fmpErr}`,
+            latencyMs,
+          };
+        }
+      }
+
       // 攔截 Alpha Vantage 每日配額警示 (25 requests per day)
       if (provider === 'alphavantage' && (rawBody.includes('25 requests per day') || rawBody.includes('rate limit'))) {
         return {
           provider,
           status: 'COOLING_DOWN',
-          httpStatus: 200,
+          httpStatus,
           message: extractedErr || '每日請求次數已達上限 (25 requests per day)，金鑰冷卻中',
           latencyMs,
         };
@@ -239,7 +294,7 @@ export async function probeApiKey(
       return {
         provider,
         status: 'HEALTHY',
-        httpStatus: 200,
+        httpStatus,
         message: '連線成功，金鑰健康正常',
         latencyMs,
       };
@@ -279,11 +334,26 @@ export async function probeApiKey(
       };
     }
 
+    if (httpStatus === 404 || (httpStatus >= 400 && httpStatus < 500)) {
+      return {
+        provider,
+        status: 'INVALID',
+        httpStatus,
+        message: extractedErr
+          ? `端點或請求無效 (${httpStatus}): ${extractedErr}`
+          : `端點或請求無效 (HTTP ${httpStatus} ${statusText})`.trim(),
+        latencyMs,
+      };
+    }
+
+    // 所有 5xx (500/502/503/504) 與其他非 2xx 狀態碼一律判定為 NETWORK_ERROR，絕不回退 HEALTHY (Spec 0252 T06)
     return {
       provider,
-      status: 'HEALTHY',
+      status: 'NETWORK_ERROR',
       httpStatus,
-      message: extractedErr ? `HTTP ${httpStatus}: ${extractedErr}` : `HTTP 狀態: ${httpStatus} ${statusText}`.trim(),
+      message: extractedErr
+        ? `上游服務異常 (${httpStatus}): ${extractedErr}`
+        : `上游服務異常 (HTTP ${httpStatus} ${statusText})`.trim(),
       latencyMs,
     };
   } catch (err: any) {

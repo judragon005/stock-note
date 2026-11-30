@@ -25,9 +25,9 @@ const PROVIDER_CONFIGS = {
   },
   fmp: {
     baseUrl: 'https://financialmodelingprep.com',
-    defaultPath: '/api/v3/profile/AAPL',
-    probePath: '/api/v3/profile/AAPL',
-    probeQuery: {},
+    defaultPath: '/stable/profile',
+    probePath: '/stable/profile',
+    probeQuery: { symbol: 'AAPL' },
     authMode: 'query',
     authKeyName: 'apikey',
   },
@@ -139,6 +139,112 @@ function applyUpstreamKeyVerdict(vaultStore, keyId, status) {
   }
 }
 
+/**
+ * 嚴格評估上游測活回應健康度 (Spec 0252 Ticket 06)：
+ * 1. HTTP 4xx / 5xx（含 404/500/502/503）一律判定非健康，絕不回退 HEALTHY
+ * 2. HTTP 2xx 強制解析供應商業務錯誤 JSON（FinMind status != 200、FMP Error Message 等）
+ */
+function evaluateUpstreamProbeHealth(provider, httpStatus, bodyText) {
+  const status = Number(httpStatus) || 0;
+  if (status === 429) {
+    return { healthy: false, verdictStatus: 'COOLDOWN', reason: 'HTTP_429_RATE_LIMITED' };
+  }
+  if (status === 401 || status === 403) {
+    return { healthy: false, verdictStatus: 'INVALID', reason: `HTTP_${status}_AUTH_FAILED` };
+  }
+  if (status < 200 || status >= 300) {
+    return { healthy: false, verdictStatus: 'ERROR', reason: `HTTP_${status}_UPSTREAM_ERROR` };
+  }
+
+  const trimmed = String(bodyText || '').trim();
+  if (!trimmed || (!trimmed.startsWith('{') && !trimmed.startsWith('['))) {
+    return { healthy: true, verdictStatus: 'ACTIVE', reason: null };
+  }
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    return { healthy: true, verdictStatus: 'ACTIVE', reason: null };
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { healthy: true, verdictStatus: 'ACTIVE', reason: null };
+  }
+
+  const cleanProvider = String(provider || '').trim().toLowerCase();
+
+  // FinMind: { status: 402/400/429, msg: "..." }
+  if (cleanProvider === 'finmind') {
+    if (typeof parsed.status === 'number' && parsed.status !== 200) {
+      const msg = String(parsed.msg || '').toLowerCase();
+      if (parsed.status === 429 || /rate|limit|quota|too many/.test(msg)) {
+        return { healthy: false, verdictStatus: 'COOLDOWN', reason: `FINMIND_${parsed.status}_RATE_LIMITED` };
+      }
+      if (parsed.status === 401 || parsed.status === 402 || parsed.status === 403 || /token|auth|invalid|expired|key/.test(msg)) {
+        return { healthy: false, verdictStatus: 'INVALID', reason: `FINMIND_${parsed.status}_INVALID_KEY` };
+      }
+      return { healthy: false, verdictStatus: 'ERROR', reason: `FINMIND_${parsed.status}_ERROR` };
+    }
+    if (typeof parsed.msg === 'string' && parsed.msg.trim() && parsed.msg.trim().toLowerCase() !== 'success') {
+      const msg = parsed.msg.toLowerCase();
+      if (/rate|limit|quota|too many/.test(msg)) {
+        return { healthy: false, verdictStatus: 'COOLDOWN', reason: 'FINMIND_RATE_LIMITED' };
+      }
+      if (/invalid|expired|token|error|fail|unauthorized|forbidden/.test(msg)) {
+        return { healthy: false, verdictStatus: 'INVALID', reason: 'FINMIND_BUSINESS_ERROR' };
+      }
+    }
+  }
+
+  // FMP: { "Error Message": "..." } 或 { error: "..." }
+  if (cleanProvider === 'fmp') {
+    const fmpErr = parsed['Error Message'] || parsed.error || parsed.message;
+    if (typeof fmpErr === 'string' && fmpErr.trim()) {
+      const lower = fmpErr.toLowerCase();
+      if (/limit|quota|rate|too many/.test(lower)) {
+        return { healthy: false, verdictStatus: 'COOLDOWN', reason: 'FMP_RATE_LIMITED' };
+      }
+      if (/invalid|api\s*key|apikey|unauthorized|forbidden|expired/.test(lower)) {
+        return { healthy: false, verdictStatus: 'INVALID', reason: 'FMP_INVALID_KEY' };
+      }
+      return { healthy: false, verdictStatus: 'ERROR', reason: 'FMP_BUSINESS_ERROR' };
+    }
+  }
+
+  // 通用 JSON 業務錯誤欄位（FRED / AlphaVantage / Finnhub / Polygon / Tiingo 等）
+  const genericErr =
+    (typeof parsed['Error Message'] === 'string' && parsed['Error Message'].trim()) ||
+    (typeof parsed.error_message === 'string' && parsed.error_message.trim()) ||
+    (typeof parsed.error === 'string' && parsed.error.trim()) ||
+    (typeof parsed.Note === 'string' && parsed.Note.trim()) ||
+    (typeof parsed.Information === 'string' && parsed.Information.trim()) ||
+    '';
+  if (genericErr) {
+    const lower = genericErr.toLowerCase();
+    if (/rate|limit|quota|frequency|too many/.test(lower)) {
+      return { healthy: false, verdictStatus: 'COOLDOWN', reason: 'UPSTREAM_RATE_LIMITED' };
+    }
+    if (/invalid|api\s*key|apikey|token|unauthorized|forbidden|expired/.test(lower)) {
+      return { healthy: false, verdictStatus: 'INVALID', reason: 'UPSTREAM_INVALID_KEY' };
+    }
+    return { healthy: false, verdictStatus: 'ERROR', reason: 'UPSTREAM_BUSINESS_ERROR' };
+  }
+
+  return { healthy: true, verdictStatus: 'ACTIVE', reason: null };
+}
+
+function applyProbeVerdictToVault(vaultStore, keyId, verdict) {
+  if (!keyId || !verdict) return;
+  if (verdict.verdictStatus === 'COOLDOWN') {
+    vaultStore.updateKeyStatus(String(keyId), 'COOLDOWN', Date.now() + DEFAULT_COOLDOWN_MS);
+  } else if (verdict.verdictStatus === 'INVALID') {
+    vaultStore.updateKeyStatus(String(keyId), 'INVALID', 0);
+  } else if (verdict.healthy && verdict.verdictStatus === 'ACTIVE') {
+    vaultStore.updateKeyStatus(String(keyId), 'ACTIVE', 0);
+  }
+}
+
 async function readJsonPayload(req, readRequestBodyFn, maxBytes = 64 * 1024) {
   const buf = await readRequestBodyFn(req, maxBytes);
   const raw = buf.toString('utf8').trim();
@@ -182,14 +288,29 @@ async function handleVaultApiRequest(
     return safeSendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }, { ...corsHeaders, Allow: 'GET, POST' });
   }
 
-  // 2. DELETE /api/vault/keys/:id
+  // 2. PATCH / DELETE /api/vault/keys/:id
   if (reqPathname.startsWith('/api/vault/keys/')) {
     const keyId = decodeURIComponent(reqPathname.slice('/api/vault/keys/'.length));
+    if (reqMethod === 'PATCH') {
+      try {
+        const body = await readJsonPayload(req, readRequestBody);
+        if (typeof body.enabled !== 'boolean') {
+          return safeSendJson(res, 400, { error: 'INVALID_ENABLED_FLAG', message: 'enabled 必須為布林值' }, corsHeaders);
+        }
+        const updated = vaultStore.setKeyEnabled(keyId, body.enabled);
+        if (!updated) {
+          return safeSendJson(res, 404, { ok: false, error: 'VAULT_KEY_NOT_FOUND', id: keyId }, corsHeaders);
+        }
+        return safeSendJson(res, 200, { ok: true, id: keyId, enabled: body.enabled }, corsHeaders);
+      } catch (err) {
+        return safeSendJson(res, 400, { error: 'INVALID_VAULT_PAYLOAD', message: err?.message || 'Bad request' }, corsHeaders);
+      }
+    }
     if (reqMethod === 'DELETE') {
       const deleted = vaultStore.deleteKey(keyId);
       return safeSendJson(res, deleted ? 200 : 404, { ok: deleted, id: keyId }, corsHeaders);
     }
-    return safeSendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }, { ...corsHeaders, Allow: 'DELETE' });
+    return safeSendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }, { ...corsHeaders, Allow: 'PATCH, DELETE' });
   }
 
   // 3. POST /api/vault/probe
@@ -239,16 +360,18 @@ async function handleVaultApiRequest(
 
       const text = await upstream.text();
       const latencyMs = Date.now() - start;
-      applyUpstreamKeyVerdict(vaultStore, body.keyId, upstream.status);
+      const verdict = evaluateUpstreamProbeHealth(provider, upstream.status, text);
+      applyProbeVerdictToVault(vaultStore, body.keyId, verdict);
 
       return safeSendJson(
         res,
         200,
         {
-          ok: upstream.status >= 200 && upstream.status < 300,
+          ok: verdict.healthy,
           provider,
           httpStatus: upstream.status,
           statusText: upstream.statusText || '',
+          ...(verdict.reason ? { error: verdict.reason } : {}),
           latencyMs,
           body: text.slice(0, 4096),
         },
@@ -343,5 +466,6 @@ module.exports = {
   PROVIDER_CONFIGS,
   SEC_COMPLIANT_UA,
   buildProviderTargetUrl,
+  evaluateUpstreamProbeHealth,
   handleVaultApiRequest,
 };

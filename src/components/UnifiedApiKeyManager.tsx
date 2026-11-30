@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
+  ACTIVE_PROVIDERS,
   ApiKeyItem,
   ProviderType,
   KeyHealthStatus,
@@ -8,13 +9,16 @@ import {
 import {
   loadEncryptedKeyPool,
   saveEncryptedKeyPool,
-  maskApiKey,
 } from '../engine/apiKeyStorage';
-import { probeApiKey, getProbeCooldownRemaining } from '../engine/apiKeyHealthProbe';
-import { loadApiKeysConfigFromStorage, saveApiKeysConfigToStorage } from '../utils/storage';
+import {
+  probeApiKey,
+  getProbeCooldownRemaining,
+  KeyProbeResult,
+} from '../engine/apiKeyHealthProbe';
 import {
   fetchVaultKeySummaries,
   upsertVaultKey,
+  toggleVaultKeyEnabled,
   deleteVaultKey,
   unlockNasSession,
   VaultKeySummary,
@@ -26,13 +30,15 @@ import {
   ShieldCheck,
   ShieldAlert,
   CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
-import { GlobalProxyConfigCard } from './GlobalProxyConfigCard';
 import { ApiKeyProviderCard, ProviderMetaInfo } from './ApiKeyProviderCard';
 
 export interface UnifiedApiKeyManagerProps {
   initialApiKeys?: ApiKeysConfig;
   onApiKeysChange?: (keys: ApiKeysConfig) => void;
+  /** 僅供測試或 SSR 注入初始 NAS Vault 摘要使用 */
+  initialNasVaultKeys?: VaultKeySummary[] | null;
 }
 
 export interface ProviderMeta extends ProviderMetaInfo {
@@ -53,7 +59,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
     id: 'finnhub',
     label: 'Finnhub',
     tag: '🇺🇸 美股即時行情 / 事件',
-    desc: '美股即時報價與市場新聞事件，免費層 60 次/分鐘，免信用卡快速申請。',
+    desc: '美股即時報價與市場新聞事件。',
     defaultQuota: 1000,
     docUrl: 'https://finnhub.io/',
     keyName: null,
@@ -62,7 +68,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
     id: 'fmp',
     label: 'FMP (Financial Modeling Prep)',
     tag: '🇺🇸 美股官方財報 / 股利 / 分割',
-    desc: '全市場美股歷史股利、分割與季度三表財報數據。',
+    desc: '全市場美股歷史股利、分割與季度三表財報數據（已升級 /stable/ 端點）。',
     defaultQuota: 250,
     docUrl: 'https://site.financialmodelingprep.com/',
     keyName: 'fmpApiKey',
@@ -80,7 +86,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
     id: 'coingecko',
     label: 'CoinGecko',
     tag: '🪙 加密貨幣 / 穩定幣',
-    desc: '全球主流加密資產即時價格與市場行情，免費 30 次/分鐘。',
+    desc: '全球主流加密資產即時價格與市場行情。',
     defaultQuota: 500,
     docUrl: 'https://www.coingecko.com/en/api',
     keyName: null,
@@ -97,7 +103,7 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
     id: 'polygon',
     label: 'Polygon.io',
     tag: '🇺🇸 美股盤後備援',
-    desc: '美股歷史日 K 與即時報價備援端點，免費 5 次/分鐘。',
+    desc: '美股歷史日 K 與即時報價備援端點。',
     defaultQuota: 200,
     docUrl: 'https://polygon.io/',
     keyName: null,
@@ -122,53 +128,295 @@ export const PROVIDER_CONFIGS: Record<ProviderType, ProviderMeta> = {
   },
 };
 
-export const DISPLAYED_PROVIDERS: ProviderType[] = [
-  'finmind',
-  'finnhub',
-  'fmp',
-  'fred',
-  'tiingo',
-  'coingecko',
-  'sec',
-  'alphavantage',
-];
+/**
+ * 設定中心活躍供應商清單（嚴格收斂為 5 個真實活躍供應商，剔除 4 個幽靈供應商 — Spec 0252 T06）
+ */
+export const DISPLAYED_PROVIDERS: ProviderType[] = [...ACTIVE_PROVIDERS];
+
+/**
+ * 計算指定供應商的金鑰數量（NAS 模式讀 Vault 摘要，離線模式讀本地 WebCrypto 池）
+ */
+export function computeProviderKeyCount(
+  provider: ProviderType,
+  isNasMode: boolean,
+  nasVaultKeys: VaultKeySummary[] | null,
+  localKeys: ApiKeyItem[]
+): number {
+  if (isNasMode && nasVaultKeys !== null) {
+    return nasVaultKeys.filter((vk) => vk.provider === provider).length;
+  }
+  return localKeys.filter((k) => k.provider === provider).length;
+}
+
+/**
+ * 計算各金鑰剩餘冷卻秒數（NAS 模式讀 Vault 摘要 cooldownUntil，離線模式讀本地池）
+ */
+export function computeKeyCooldownSecondsMap(
+  isNasMode: boolean,
+  nasVaultKeys: VaultKeySummary[] | null,
+  localKeys: ApiKeyItem[],
+  now: number = Date.now()
+): Record<string, number> {
+  const updatedCooldowns: Record<string, number> = {};
+
+  if (isNasMode && nasVaultKeys !== null) {
+    for (const vk of nasVaultKeys) {
+      const vaultRem =
+        typeof vk.cooldownUntil === 'number' && vk.cooldownUntil > now
+          ? Math.ceil((vk.cooldownUntil - now) / 1000)
+          : 0;
+      const probeRem = getProbeCooldownRemaining(vk.provider as ProviderType, vk.maskedPreview, now);
+      const maxRem = Math.max(vaultRem, probeRem);
+      if (maxRem > 0) {
+        updatedCooldowns[vk.id] = maxRem;
+      }
+    }
+    return updatedCooldowns;
+  }
+
+  for (const k of localKeys) {
+    const itemRem = k.cooldownUntil > now ? Math.ceil((k.cooldownUntil - now) / 1000) : 0;
+    const probeRem = getProbeCooldownRemaining(k.provider, k.key, now);
+    const maxRem = Math.max(itemRem, probeRem);
+    if (maxRem > 0) {
+      updatedCooldowns[k.id] = maxRem;
+    }
+  }
+  return updatedCooldowns;
+}
+
+export interface AddKeyFlowParams {
+  isNasMode: boolean;
+  provider: ProviderType;
+  secret: string;
+  alias?: string;
+  quota: number;
+  localKeys: ApiKeyItem[];
+  deps?: {
+    upsertVaultKey?: typeof upsertVaultKey;
+    fetchVaultKeySummaries?: typeof fetchVaultKeySummaries;
+    saveEncryptedKeyPool?: typeof saveEncryptedKeyPool;
+  };
+}
+
+export interface KeyFlowResult {
+  ok: boolean;
+  error?: string;
+  toast?: string;
+  nextNasVaultKeys?: VaultKeySummary[];
+  nextLocalKeys?: ApiKeyItem[];
+}
+
+/**
+ * 單腦新增金鑰流程：NAS 模式 100% 走 /api/vault/keys，失敗直接中止並報錯，絕不靜默落盤本地 WebCrypto 池
+ */
+export async function executeAddKeyFlow(params: AddKeyFlowParams): Promise<KeyFlowResult> {
+  const { isNasMode, provider, secret, alias, quota, localKeys, deps } = params;
+  const trimmed = secret.trim();
+  if (!trimmed) {
+    return { ok: false, error: '金鑰內容不得為空' };
+  }
+
+  const upsertFn = deps?.upsertVaultKey ?? upsertVaultKey;
+  const fetchSummariesFn = deps?.fetchVaultKeySummaries ?? fetchVaultKeySummaries;
+  const saveLocalFn = deps?.saveEncryptedKeyPool ?? saveEncryptedKeyPool;
+
+  if (isNasMode) {
+    try {
+      const saved = await upsertFn({
+        provider,
+        label: alias?.trim() || 'NAS Vault',
+        secret: trimmed,
+      });
+      if (!saved) {
+        return {
+          ok: false,
+          error: '寫入 NAS 隔離金鑰庫失敗，操作已中止（未寫入瀏覽器本地儲存）',
+        };
+      }
+      const refreshed = await fetchSummariesFn();
+      return {
+        ok: true,
+        toast: `已加密存入 NAS 隔離金鑰庫 (${saved.maskedPreview})`,
+        nextNasVaultKeys: refreshed ?? undefined,
+      };
+    } catch (err: any) {
+      return {
+        ok: false,
+        error: `寫入 NAS 隔離金鑰庫發生異常：${err?.message || '請確認連線狀態與存取權杖'}`,
+      };
+    }
+  }
+
+  const newItem = createDefaultApiKeyItem(provider, trimmed, {
+    alias: alias?.trim() || undefined,
+    dailyQuotaLimit: quota,
+    enabled: true,
+  });
+  const updated = [...localKeys, newItem];
+  await saveLocalFn(updated);
+  return {
+    ok: true,
+    toast: `已新增 ${PROVIDER_CONFIGS[provider].label} 金鑰至本機加密輪替池`,
+    nextLocalKeys: updated,
+  };
+}
+
+export interface ToggleKeyEnabledFlowParams {
+  isNasMode: boolean;
+  item: ApiKeyItem;
+  localKeys: ApiKeyItem[];
+  deps?: {
+    toggleVaultKeyEnabled?: typeof toggleVaultKeyEnabled;
+    fetchVaultKeySummaries?: typeof fetchVaultKeySummaries;
+    saveEncryptedKeyPool?: typeof saveEncryptedKeyPool;
+  };
+}
+
+/**
+ * 單腦啟用／停用切換流程：NAS 模式呼叫 PATCH /api/vault/keys/:id，失敗不落盤本地池
+ */
+export async function executeToggleKeyEnabledFlow(params: ToggleKeyEnabledFlowParams): Promise<KeyFlowResult> {
+  const { isNasMode, item, localKeys, deps } = params;
+  const nextEnabled = item.enabled === false;
+  const toggleFn = deps?.toggleVaultKeyEnabled ?? toggleVaultKeyEnabled;
+  const fetchSummariesFn = deps?.fetchVaultKeySummaries ?? fetchVaultKeySummaries;
+  const saveLocalFn = deps?.saveEncryptedKeyPool ?? saveEncryptedKeyPool;
+
+  if (isNasMode) {
+    const res = await toggleFn(item.id, nextEnabled);
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: `切換金鑰狀態失敗：${res.error || '請確認 NAS 存取權杖與伺服器狀態'}`,
+      };
+    }
+    const refreshed = await fetchSummariesFn();
+    return {
+      ok: true,
+      toast: nextEnabled ? '已啟用 NAS 金鑰' : '已停用 NAS 金鑰',
+      nextNasVaultKeys: refreshed ?? undefined,
+    };
+  }
+
+  const updated = localKeys.map((k) => (k.id === item.id ? { ...k, enabled: nextEnabled } : k));
+  await saveLocalFn(updated);
+  return {
+    ok: true,
+    toast: nextEnabled ? '已啟用本機金鑰' : '已停用本機金鑰',
+    nextLocalKeys: updated,
+  };
+}
+
+export interface DeleteKeyFlowParams {
+  isNasMode: boolean;
+  id: string;
+  localKeys: ApiKeyItem[];
+  deps?: {
+    deleteVaultKey?: typeof deleteVaultKey;
+    fetchVaultKeySummaries?: typeof fetchVaultKeySummaries;
+    saveEncryptedKeyPool?: typeof saveEncryptedKeyPool;
+  };
+}
+
+/**
+ * 單腦刪除金鑰流程：NAS 模式呼叫 DELETE /api/vault/keys/:id，失敗不覆寫本地池
+ */
+export async function executeDeleteKeyFlow(params: DeleteKeyFlowParams): Promise<KeyFlowResult> {
+  const { isNasMode, id, localKeys, deps } = params;
+  const deleteFn = deps?.deleteVaultKey ?? deleteVaultKey;
+  const fetchSummariesFn = deps?.fetchVaultKeySummaries ?? fetchVaultKeySummaries;
+  const saveLocalFn = deps?.saveEncryptedKeyPool ?? saveEncryptedKeyPool;
+
+  if (isNasMode) {
+    const ok = await deleteFn(id);
+    if (!ok) {
+      return {
+        ok: false,
+        error: '移除 NAS 金鑰失敗，操作已中止（未變更本機儲存）',
+      };
+    }
+    const refreshed = await fetchSummariesFn();
+    return {
+      ok: true,
+      toast: '已自 NAS 隔離金鑰庫移除金鑰',
+      nextNasVaultKeys: refreshed ?? undefined,
+    };
+  }
+
+  const updated = localKeys.filter((k) => k.id !== id);
+  await saveLocalFn(updated);
+  return {
+    ok: true,
+    toast: '已安全移除本機金鑰',
+    nextLocalKeys: updated,
+  };
+}
+
+export interface ProbeKeyFlowParams {
+  isNasMode: boolean;
+  item: ApiKeyItem;
+  deps?: {
+    probeApiKey?: typeof probeApiKey;
+    fetchVaultKeySummaries?: typeof fetchVaultKeySummaries;
+    fetcher?: typeof fetch;
+  };
+}
+
+/**
+ * 單腦測活流程：NAS 模式強制走 vaultKeyId (/api/vault/probe)，測活完成後自動刷新 Vault 摘要
+ */
+export async function executeProbeKeyFlow(
+  params: ProbeKeyFlowParams
+): Promise<{ result: KeyProbeResult; nextNasVaultKeys?: VaultKeySummary[] }> {
+  const { isNasMode, item, deps } = params;
+  const probeFn = deps?.probeApiKey ?? probeApiKey;
+  const fetchSummariesFn = deps?.fetchVaultKeySummaries ?? fetchVaultKeySummaries;
+  const fetcherFn = deps?.fetcher ?? fetch;
+
+  const result = await probeFn(item.provider, item.key, fetcherFn, {
+    enforceCooldown: true,
+    vaultKeyId: isNasMode ? item.id : undefined,
+  });
+
+  if (isNasMode) {
+    const refreshed = await fetchSummariesFn();
+    return {
+      result,
+      nextNasVaultKeys: refreshed ?? undefined,
+    };
+  }
+
+  return { result };
+}
 
 export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
-  initialApiKeys,
-  onApiKeysChange,
+  initialNasVaultKeys = null,
 }) => {
-  // 1. 金鑰池與設定狀態
+  // 1. 金鑰池與選擇供應商狀態
   const [keys, setKeys] = useState<ApiKeyItem[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<ProviderType>('finmind');
-  const [apiKeysConfig, setApiKeysConfig] = useState<ApiKeysConfig>(() => {
-    return initialApiKeys || loadApiKeysConfigFromStorage();
-  });
 
-  // 2. 顯示/隱藏密碼狀態 (以 field key 管理)
-  const [showKeys, setShowKeys] = useState<Record<string, boolean>>({});
-
-  // 3. 全域 Proxy 狀態
-  const [customProxyUrl, setCustomProxyUrl] = useState<string>(() => {
-    return apiKeysConfig.customProxyUrl || '';
-  });
-
-  // 4. 新增金鑰表單狀態
+  // 2. 新增金鑰表單狀態
   const [newKeyInput, setNewKeyInput] = useState('');
   const [newAliasInput, setNewAliasInput] = useState('');
   const [customQuotaInput, setCustomQuotaInput] = useState('');
 
-  // 5. 探針測活與冷卻狀態
+  // 3. 探針測活、冷卻與提示狀態
   const [isProbing, setIsProbing] = useState<Record<string, boolean>>({});
   const [probeResults, setProbeResults] = useState<Record<string, { status: KeyHealthStatus; message: string }>>({});
   const [cooldownSecs, setCooldownSecs] = useState<Record<string, number>>({});
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // 6. NAS 隔離金鑰庫與雙層認證狀態 (Spec 0251 T04/T06)
-  const [nasVaultKeys, setNasVaultKeys] = useState<VaultKeySummary[] | null>(null);
+  // 4. NAS 隔離金鑰庫與雙層認證狀態 (Spec 0251/0252)
+  const [nasVaultKeys, setNasVaultKeys] = useState<VaultKeySummary[] | null>(initialNasVaultKeys);
   const [nasAuthRequired, setNasAuthRequired] = useState<boolean>(false);
   const [isNasAuthLocked, setIsNasAuthLocked] = useState<boolean>(false);
   const [isNasAuthModalOpen, setIsNasAuthModalOpen] = useState<boolean>(false);
   const [nasAuthError, setNasAuthError] = useState<string | null>(null);
+
+  const isNasMode = nasVaultKeys !== null;
 
   const refreshNasVaultStatus = async () => {
     try {
@@ -198,260 +446,140 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     setNasVaultKeys(null);
   };
 
-  // 初始化載入加密金鑰池與探測 NAS Vault
+  // 初始化載入本地加密金鑰池與探測 NAS Vault
   useEffect(() => {
     loadEncryptedKeyPool().then((loaded) => {
       setKeys(loaded);
     });
-    refreshNasVaultStatus();
+    if (initialNasVaultKeys === null) {
+      refreshNasVaultStatus();
+    }
   }, []);
 
-  // 外部 props 變更時同步
+  // 每秒更新各金鑰冷卻倒數（NAS 模式讀 Vault cooldownUntil，離線模式讀本地池）
   useEffect(() => {
-    if (initialApiKeys) {
-      setApiKeysConfig(initialApiKeys);
-      if (initialApiKeys.customProxyUrl !== undefined) {
-        setCustomProxyUrl(initialApiKeys.customProxyUrl);
-      }
-    }
-  }, [initialApiKeys]);
-
-  // 每秒更新各金鑰探針冷卻倒數
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const now = Date.now();
-      const updatedCooldowns: Record<string, number> = {};
-      let hasActiveCooldown = false;
-
-      for (const k of keys) {
-        const remaining = getProbeCooldownRemaining(k.provider, k.key, now);
-        if (remaining > 0) {
-          updatedCooldowns[k.id] = remaining;
-          hasActiveCooldown = true;
-        }
-      }
-
-      setCooldownSecs(hasActiveCooldown ? updatedCooldowns : {});
-    }, 1000);
-
+    const updateCooldowns = () => {
+      setCooldownSecs(computeKeyCooldownSecondsMap(isNasMode, nasVaultKeys, keys, Date.now()));
+    };
+    updateCooldowns();
+    const timer = setInterval(updateCooldowns, 1000);
     return () => clearInterval(timer);
-  }, [keys]);
+  }, [isNasMode, nasVaultKeys, keys]);
 
   const showToast = (msg: string) => {
+    setErrorMsg(null);
     setToastMsg(msg);
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const toggleShowKey = (id: string) => {
-    setShowKeys((prev) => ({ ...prev, [id]: !prev[id] }));
+  const showError = (msg: string) => {
+    setToastMsg(null);
+    setErrorMsg(msg);
   };
 
-  // 當前選中供應商之金鑰清單（NAS 模式優先映射隔離金鑰庫遮罩摘要，離線退回 Web Crypto 本地池）
+  // 當前選中供應商之金鑰清單（NAS 模式映射 Vault 摘要，離線退回 Web Crypto 本地池）
   const filteredKeys = useMemo(() => {
-    if (nasVaultKeys !== null) {
+    if (isNasMode && nasVaultKeys !== null) {
       return nasVaultKeys
         .filter((vk) => vk.provider === selectedProvider)
         .map<ApiKeyItem>((vk) => ({
           ...createDefaultApiKeyItem(vk.provider as ProviderType, vk.maskedPreview, {
             alias: vk.label || 'NAS Vault',
             dailyQuotaLimit: PROVIDER_CONFIGS[selectedProvider]?.defaultQuota ?? 300,
+            enabled: vk.enabled,
+            cooldownUntil: typeof vk.cooldownUntil === 'number' ? vk.cooldownUntil : 0,
           }),
           id: vk.id,
           isBlacklisted: vk.status === 'INVALID',
         }));
     }
     return keys.filter((k) => k.provider === selectedProvider);
-  }, [keys, nasVaultKeys, selectedProvider]);
+  }, [isNasMode, keys, nasVaultKeys, selectedProvider]);
 
-  // 當前選中供應商之主要作用金鑰 (取池首或舊版配置)
   const currentProviderMeta = PROVIDER_CONFIGS[selectedProvider];
-  const primaryKeyFromPool = filteredKeys[0]?.key;
-  const legacyKey = currentProviderMeta.keyName ? (apiKeysConfig[currentProviderMeta.keyName] as string | undefined) : undefined;
-  const effectivePrimaryKeyValue = primaryKeyFromPool || legacyKey || '';
 
-  // 儲存全域 Proxy 設定 (僅持久化非機敏代理端點，絕不寫入明文金鑰)
-  const handleSaveProxy = () => {
-    const updated: ApiKeysConfig = {
-      ...apiKeysConfig,
-      customProxyUrl: customProxyUrl.trim() || undefined,
-    };
-    setApiKeysConfig(updated);
-    saveApiKeysConfigToStorage({ customProxyUrl: updated.customProxyUrl });
-    onApiKeysChange?.(updated);
-    showToast('自訂代理伺服器端點已更新儲存');
-  };
-
-  // 快速更新主要作用金鑰 (雙向同步：寫入 apiKeysConfig 同時提為金鑰池首位)
-  const handleUpdatePrimaryKey = async (newVal: string) => {
-    const trimmed = newVal.trim();
-    const updatedConfig: ApiKeysConfig = { ...apiKeysConfig };
-    if (currentProviderMeta.keyName) {
-      if (trimmed) {
-        (updatedConfig as any)[currentProviderMeta.keyName] = trimmed;
-      } else {
-        delete (updatedConfig as any)[currentProviderMeta.keyName];
-      }
-      setApiKeysConfig(updatedConfig);
-      saveApiKeysConfigToStorage(updatedConfig);
-      onApiKeysChange?.(updatedConfig);
-    }
-
-    if (!trimmed) {
-      // 若清空主要金鑰且池中有金鑰，移除首位
-      if (filteredKeys.length > 0) {
-        const targetId = filteredKeys[0].id;
-        const newPool = keys.filter((k) => k.id !== targetId);
-        setKeys(newPool);
-        await saveEncryptedKeyPool(newPool);
-      }
-      showToast(`已清空 ${currentProviderMeta.label} 主要金鑰`);
-      return;
-    }
-
-    // 若池中已存在該金鑰，提至首位；若不存在，新建並插至首位
-    const existingIndex = keys.findIndex((k) => k.provider === selectedProvider && k.key === trimmed);
-    let newPool: ApiKeyItem[];
-
-    if (existingIndex >= 0) {
-      const existing = keys[existingIndex];
-      const rest = keys.filter((_, idx) => idx !== existingIndex);
-      const otherProviders = rest.filter((k) => k.provider !== selectedProvider);
-      const sameProviders = rest.filter((k) => k.provider === selectedProvider);
-      newPool = [...otherProviders, existing, ...sameProviders];
-    } else {
-      const newItem = createDefaultApiKeyItem(selectedProvider, trimmed, {
-        alias: '主要金鑰',
-        dailyQuotaLimit: currentProviderMeta.defaultQuota,
-      });
-      const otherProviders = keys.filter((k) => k.provider !== selectedProvider);
-      const sameProviders = keys.filter((k) => k.provider === selectedProvider);
-      newPool = [...otherProviders, newItem, ...sameProviders];
-    }
-
-    setKeys(newPool);
-    await saveEncryptedKeyPool(newPool);
-    showToast(`已儲存 ${currentProviderMeta.label} 主要金鑰並同步至金鑰池`);
-  };
-
-  // 新增備援金鑰至池中
+  // 新增金鑰至金鑰池
   const handleAddKeyToPool = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newKeyInput.trim()) return;
 
-    const trimmed = newKeyInput.trim();
-    const quota = customQuotaInput.trim() ? parseInt(customQuotaInput, 10) || currentProviderMeta.defaultQuota : currentProviderMeta.defaultQuota;
+    const quota = customQuotaInput.trim()
+      ? parseInt(customQuotaInput, 10) || currentProviderMeta.defaultQuota
+      : currentProviderMeta.defaultQuota;
 
-    // NAS 在線 Vault 模式：加密寫入隔離 vault.db，瀏覽器僅保存遮罩摘要
-    if (nasVaultKeys !== null) {
-      const saved = await upsertVaultKey({
-        provider: selectedProvider,
-        label: newAliasInput.trim() || 'NAS Vault',
-        secret: trimmed,
-      });
-      if (saved) {
-        const refreshed = await fetchVaultKeySummaries();
-        if (refreshed) setNasVaultKeys(refreshed);
-        setNewKeyInput('');
-        setNewAliasInput('');
-        setCustomQuotaInput('');
-        showToast(`已加密存入 NAS 隔離金鑰庫 (${saved.maskedPreview})`);
-        return;
-      }
-    }
-
-    const newItem = createDefaultApiKeyItem(selectedProvider, trimmed, {
-      alias: newAliasInput.trim() || undefined,
-      dailyQuotaLimit: quota,
+    const flowRes = await executeAddKeyFlow({
+      isNasMode,
+      provider: selectedProvider,
+      secret: newKeyInput,
+      alias: newAliasInput,
+      quota,
+      localKeys: keys,
     });
 
-    const updated = [...keys, newItem];
-    setKeys(updated);
-    await saveEncryptedKeyPool(updated);
-
-    // 若目前無主要金鑰，首組新增的金鑰自動同步為主要金鑰
-    if (currentProviderMeta.keyName && !apiKeysConfig[currentProviderMeta.keyName]) {
-      const updatedConfig: ApiKeysConfig = {
-        ...apiKeysConfig,
-        [currentProviderMeta.keyName]: trimmed,
-      };
-      setApiKeysConfig(updatedConfig);
-      saveApiKeysConfigToStorage(updatedConfig);
-      onApiKeysChange?.(updatedConfig);
+    if (!flowRes.ok) {
+      showError(flowRes.error || '新增金鑰失敗');
+      return;
     }
 
+    if (flowRes.nextNasVaultKeys) setNasVaultKeys(flowRes.nextNasVaultKeys);
+    if (flowRes.nextLocalKeys) setKeys(flowRes.nextLocalKeys);
     setNewKeyInput('');
     setNewAliasInput('');
     setCustomQuotaInput('');
-    showToast(`已新增 ${currentProviderMeta.label} 備援金鑰至輪替池`);
+    if (flowRes.toast) showToast(flowRes.toast);
   };
 
-  // 設為主要金鑰 (置頂於該 provider)
-  const handlePromoteToPrimary = async (item: ApiKeyItem) => {
-    const otherProviders = keys.filter((k) => k.provider !== item.provider);
-    const sameProviders = keys.filter((k) => k.provider === item.provider && k.id !== item.id);
-    const newPool = [...otherProviders, item, ...sameProviders];
+  // 啟用／停用切換
+  const handleToggleEnabled = async (item: ApiKeyItem) => {
+    const flowRes = await executeToggleKeyEnabledFlow({
+      isNasMode,
+      item,
+      localKeys: keys,
+    });
 
-    setKeys(newPool);
-    await saveEncryptedKeyPool(newPool);
-
-    if (currentProviderMeta.keyName) {
-      const updatedConfig: ApiKeysConfig = {
-        ...apiKeysConfig,
-        [currentProviderMeta.keyName]: item.key,
-      };
-      setApiKeysConfig(updatedConfig);
-      saveApiKeysConfigToStorage(updatedConfig);
-      onApiKeysChange?.(updatedConfig);
+    if (!flowRes.ok) {
+      showError(flowRes.error || '切換金鑰狀態失敗');
+      return;
     }
 
-    showToast(`已將 [${item.alias || maskApiKey(item.key)}] 設為 ${currentProviderMeta.label} 主要金鑰`);
+    if (flowRes.nextNasVaultKeys) setNasVaultKeys(flowRes.nextNasVaultKeys);
+    if (flowRes.nextLocalKeys) setKeys(flowRes.nextLocalKeys);
+    if (flowRes.toast) showToast(flowRes.toast);
   };
 
   // 刪除金鑰
   const handleDeleteKey = async (id: string) => {
-    if (nasVaultKeys !== null && nasVaultKeys.some((vk) => vk.id === id)) {
-      const ok = await deleteVaultKey(id);
-      if (ok) {
-        const refreshed = await fetchVaultKeySummaries();
-        if (refreshed) setNasVaultKeys(refreshed);
-        showToast('已自 NAS 隔離金鑰庫移除金鑰');
-        return;
-      }
-    }
-    const deletingItem = keys.find((k) => k.id === id);
-    const updated = keys.filter((k) => k.id !== id);
-    setKeys(updated);
-    await saveEncryptedKeyPool(updated);
+    const flowRes = await executeDeleteKeyFlow({
+      isNasMode,
+      id,
+      localKeys: keys,
+    });
 
-    // 若刪除的是主要金鑰，將池中下一個金鑰遞補為主要，或清空
-    if (deletingItem && currentProviderMeta.keyName && apiKeysConfig[currentProviderMeta.keyName] === deletingItem.key) {
-      const nextKey = updated.find((k) => k.provider === deletingItem.provider)?.key || undefined;
-      const updatedConfig: ApiKeysConfig = {
-        ...apiKeysConfig,
-        [currentProviderMeta.keyName]: nextKey,
-      };
-      setApiKeysConfig(updatedConfig);
-      saveApiKeysConfigToStorage(updatedConfig);
-      onApiKeysChange?.(updatedConfig);
+    if (!flowRes.ok) {
+      showError(flowRes.error || '移除金鑰失敗');
+      return;
     }
 
-    showToast('已安全移除金鑰');
+    if (flowRes.nextNasVaultKeys) setNasVaultKeys(flowRes.nextNasVaultKeys);
+    if (flowRes.nextLocalKeys) setKeys(flowRes.nextLocalKeys);
+    if (flowRes.toast) showToast(flowRes.toast);
   };
 
-  // 單鍵測活（NAS Vault 模式強制傳遞 vaultKeyId 經由 POST /api/vault/probe 後端解密代測）
+  // 單鍵測活（NAS 模式走 POST /api/vault/probe 並於完成後刷新 Vault 摘要）
   const handleProbeKey = async (item: ApiKeyItem) => {
     setIsProbing((prev) => ({ ...prev, [item.id]: true }));
     try {
-      const isVaultItem = nasVaultKeys !== null && nasVaultKeys.some((vk) => vk.id === item.id);
-      const res = await probeApiKey(item.provider, item.key, fetch, {
-        enforceCooldown: true,
-        proxyUrl: customProxyUrl.trim() || undefined,
-        vaultKeyId: isVaultItem ? item.id : undefined,
+      const { result, nextNasVaultKeys } = await executeProbeKeyFlow({
+        isNasMode,
+        item,
       });
       setProbeResults((prev) => ({
         ...prev,
-        [item.id]: { status: res.status, message: res.message },
+        [item.id]: { status: result.status, message: result.message },
       }));
+      if (nextNasVaultKeys) {
+        setNasVaultKeys(nextNasVaultKeys);
+      }
     } finally {
       setIsProbing((prev) => ({ ...prev, [item.id]: false }));
     }
@@ -476,7 +604,7 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
         color: '#f8fafc',
       }}
     >
-      {/* 1. 頂部資訊列：標題、256-bit 加密徽章與全域說明 */}
+      {/* 1. 頂部資訊列：標題、動態運行模式加密徽章與操作回饋 */}
       <div
         style={{
           display: 'flex',
@@ -522,7 +650,7 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
                 }}
               >
                 <ShieldCheck size={12} />
-                {nasVaultKeys !== null
+                {isNasMode
                   ? `NAS 隔離金鑰庫 (${nasAuthRequired ? '權杖保護' : '區網開放'})`
                   : 'Web Crypto 256-bit 保護中'}
               </span>
@@ -549,7 +677,9 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
               )}
             </div>
             <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '4px 0 0 0', lineHeight: 1.5 }}>
-              整合主要作用金鑰、多帳號輪替池 (Round-Robin) 與單鍵健康探針，徹底消滅重複輸入。所有金鑰均儲存於本機瀏覽器，絕不外洩。
+              {isNasMode
+                ? '統一管理多帳號金鑰輪替池與後端代測健康探針。所有金鑰皆由獨立隔離金鑰庫 vault.db 加密保護，瀏覽器僅接收遮罩摘要。'
+                : '統一管理多帳號金鑰輪替池 (Round-Robin) 與單鍵健康探針。所有金鑰皆以 Web Crypto 加密儲存於本機瀏覽器，絕不外洩。'}
             </p>
           </div>
         </div>
@@ -574,16 +704,30 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
             <span>{toastMsg}</span>
           </div>
         )}
+
+        {errorMsg && (
+          <div
+            data-testid="api-key-error"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 14px',
+              borderRadius: '8px',
+              background: 'rgba(239, 68, 68, 0.2)',
+              border: '1px solid rgba(239, 68, 68, 0.45)',
+              color: '#fca5a5',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+            }}
+          >
+            <AlertTriangle size={14} />
+            <span>{errorMsg}</span>
+          </div>
+        )}
       </div>
 
-      {/* 2. 全域反向代理伺服器 (Proxy URL) 配置列 */}
-      <GlobalProxyConfigCard
-        customProxyUrl={customProxyUrl}
-        onCustomProxyUrlChange={setCustomProxyUrl}
-        onSaveProxy={handleSaveProxy}
-      />
-
-      {/* 3. 供應商選擇頁籤 (Tab 標籤列) */}
+      {/* 2. 供應商選擇頁籤（嚴格收斂 5 個活躍供應商） */}
       <div
         style={{
           display: 'grid',
@@ -593,7 +737,7 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
       >
         {DISPLAYED_PROVIDERS.map((p) => {
           const config = PROVIDER_CONFIGS[p];
-          const count = keys.filter((k) => k.provider === p).length;
+          const count = computeProviderKeyCount(p, isNasMode, nasVaultKeys, keys);
           const isSelected = selectedProvider === p;
 
           return (
@@ -656,15 +800,11 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
         })}
       </div>
 
-      {/* 4. 供應商專屬卡片 (合一管理面版) */}
+      {/* 3. 供應商專屬卡片（單腦金鑰池面板） */}
       <ApiKeyProviderCard
         providerMeta={currentProviderMeta}
         selectedProvider={selectedProvider}
-        effectivePrimaryKeyValue={effectivePrimaryKeyValue}
         filteredKeys={filteredKeys}
-        showKeys={showKeys}
-        toggleShowKey={toggleShowKey}
-        onUpdatePrimaryKey={handleUpdatePrimaryKey}
         newKeyInput={newKeyInput}
         setNewKeyInput={setNewKeyInput}
         newAliasInput={newAliasInput}
@@ -672,21 +812,25 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
         customQuotaInput={customQuotaInput}
         setCustomQuotaInput={setCustomQuotaInput}
         onAddKeyToPool={handleAddKeyToPool}
-        onPromoteToPrimary={handlePromoteToPrimary}
+        onToggleEnabled={handleToggleEnabled}
         onDeleteKey={handleDeleteKey}
         onProbeKey={handleProbeKey}
         isProbing={isProbing}
         probeResults={probeResults}
         cooldownSecs={cooldownSecs}
+        isNasMode={isNasMode}
       />
 
-      {/* 5. 底部隱私保護聲明 */}
+      {/* 4. 底部動態隱私保護聲明 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.7rem', color: '#94a3b8' }}>
         <ShieldAlert size={14} color="#94a3b8" />
         <span>
-          隱私保護保證：所有外部 API 金鑰均儲存在您瀏覽器的本機 LocalStorage 與 IndexedDB 加密儲存區中，絕不傳送至任何中央伺服器。
+          {isNasMode
+            ? '隱私保護保證：所有外部 API 金鑰均受 NAS 獨立隔離金鑰庫 (vault.db) 加密保護，前端僅顯示遮罩摘要，不寫入瀏覽器本地儲存區。'
+            : '隱私保護保證：所有外部 API 金鑰均以 Web Crypto AES-256-GCM 加密儲存於您本機瀏覽器儲存區中，絕不傳送至任何中央伺服器。'}
         </span>
       </div>
+
       <PassphraseModal
         isOpen={isNasAuthModalOpen}
         mode="unlock"

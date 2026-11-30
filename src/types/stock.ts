@@ -529,6 +529,9 @@ export interface LocalStorageInspectionStats {
     stockDictionaryCustomCount: number;
     institutionalChipsDays?: number;
     institutionalChipsTotalRecords?: number;
+    historicalOhlcvSymbols?: number;
+    technicalIndicatorsSymbols?: number;
+    financialStatementsCount?: number;
   };
   
   systemConfig: {
@@ -537,6 +540,7 @@ export interface LocalStorageInspectionStats {
     hasFinMindKey: boolean;
     hasFmpKey: boolean;
     hasTwseConfig: boolean;
+    credentialSource?: 'NAS_VAULT' | 'LOCAL_WEBCRYPTO' | 'NONE';
     accountingView: string;
     brokerFeeDiscount: number;
   };
@@ -661,7 +665,7 @@ export interface SmartMoneyFlowAnalysisResult {
 }
 
 export interface StockTrackerUnifiedArchiveV2 {
-  schemaVersion: '2.0.0';
+  schemaVersion: '2.0.0' | '2.1.0';
   generator: 'StockTracker-Core';
   version: number;
   exportedAt: string;
@@ -674,6 +678,8 @@ export interface StockTrackerUnifiedArchiveV2 {
     corporateActions: StoredCorporateAction[];
     settings: Record<string, any>;
     snapshots?: any[];
+    /** Spec 0252 Ticket 01: 全站高價值使用者 localStorage 鍵白名單快照 */
+    userLocalStorage?: Record<string, string>;
     marketSnapshot?: {
       usdToTwdRate?: number;
       customPrices?: Record<string, number>;

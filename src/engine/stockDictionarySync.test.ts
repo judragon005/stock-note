@@ -1,10 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { syncOfficialTaiwanStockList, isValidTaiwanSecurity } from './stockDictionarySync';
-import { getStockDictionaryStats, clearCustomStockNames } from './stockNameResolver';
+import {
+  getStockDictionaryStats,
+  clearCustomStockNames,
+  clearOfficialSyncStockCache,
+  registerCustomStockName,
+  resolveOfficialSecurityName,
+} from './stockNameResolver';
 
 describe('StockDictionarySync Engine (TDD Seam)', () => {
   beforeEach(() => {
     clearCustomStockNames();
+    clearOfficialSyncStockCache();
     vi.restoreAllMocks();
   });
 
@@ -49,26 +56,49 @@ describe('StockDictionarySync Engine (TDD Seam)', () => {
         { SecId: '081234', CompanyName: '高端國泰41售02' }, // 應被過濾
         { SecId: '8888', CompanyName: '全新上櫃股' },
       ];
+      const mockEsbData = [
+        { SecId: '7700', CompanyName: '興櫃生技測試' },
+      ];
 
       const mockFetch = vi.fn().mockImplementation(async (url: string) => {
         if (url.includes('twse')) {
           return mockTwseData;
         }
-        if (url.includes('tpex')) {
+        if (url.includes('tpex_mainboard')) {
           return mockTpexData;
+        }
+        if (url.includes('tpex_esb')) {
+          return mockEsbData;
         }
         return [];
       });
+
+      // 預先註冊使用者自訂股名，驗證官方同步絕不覆蓋 USER_CUSTOM
+      registerCustomStockName('2330', '我的護國神山', 'TW', 'USER_CUSTOM');
 
       const result = await syncOfficialTaiwanStockList(mockFetch);
 
       expect(result.success).toBe(true);
       expect(result.twseCount).toBe(3); // 2330, 2454, 9999
-      expect(result.tpexCount).toBe(2); // 6547, 8888
-      expect(result.totalSynced).toBe(5);
+      expect(result.tpexCount).toBe(2); // 6547, 8888（不含興櫃）
+      expect(result.esbCount).toBe(1);  // 7700（興櫃獨立計數）
+      expect(result.totalSynced).toBe(6);
+
+      // USER_CUSTOM 維持最高優先權，未被官方同步覆蓋
+      expect(resolveOfficialSecurityName('2330')).toBe('我的護國神山');
+      expect(resolveOfficialSecurityName('9999')).toBe('全新上市股');
+      expect(resolveOfficialSecurityName('7700')).toBe('興櫃生技測試');
 
       const stats = getStockDictionaryStats();
-      expect(stats.customCount).toBe(5);
+      expect(stats.customCount).toBe(1);
+      expect(stats.officialSyncCount).toBe(6);
+
+      // 重設官方快取應僅清除官方同步項目，100% 保留使用者自訂股名
+      clearOfficialSyncStockCache();
+      expect(resolveOfficialSecurityName('2330')).toBe('我的護國神山');
+      expect(resolveOfficialSecurityName('9999')).toBe('9999');
+      expect(getStockDictionaryStats().customCount).toBe(1);
+      expect(getStockDictionaryStats().officialSyncCount).toBe(0);
     });
 
     it('當外部 API 拋出異常時，應安全捕獲錯誤並回傳失敗原因，不導致主系統崩潰', async () => {

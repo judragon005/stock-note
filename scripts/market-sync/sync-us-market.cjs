@@ -205,6 +205,7 @@ async function runUsMarketSync(config = {}) {
       reason: `美股目標日為休市日 [${reason}]`,
       successCount: 0,
       skippedCount: 0,
+      totalCandlesWritten: 0,
       total: 0,
       durationMs: Date.now() - startTime,
     };
@@ -262,6 +263,7 @@ async function runUsMarketSync(config = {}) {
       successCount: 0,
       skippedCount: totalTargets,
       failCount: 0,
+      totalCandlesWritten: 0,
       coverageRatio,
       total: totalTargets,
       stocks: stocksMap,
@@ -270,6 +272,7 @@ async function runUsMarketSync(config = {}) {
 
   let successCount = 0;
   let failCount = 0;
+  let totalCandlesWritten = 0;
   const failedSymbols = [];
   let consecutive429 = 0;
   let circuitBroken = false;
@@ -315,6 +318,7 @@ async function runUsMarketSync(config = {}) {
       if (Array.isArray(candles) && candles.length > 0) {
         // A. 事務持久化至 SQLite daily_candles
         saveUsCandlesToSqlite(sym, candles, customDbPath);
+        totalCandlesWritten += candles.length;
 
         // B. 計算技術指標並更新內存 stocksMap
         const latestQuote = candles[candles.length - 1];
@@ -333,6 +337,18 @@ async function runUsMarketSync(config = {}) {
         recordSyncCheckpoint('US', sym, 'SUCCESS', dateStr, null, customDbPath);
         successCount++;
         consecutive429 = 0; // 重置連續 429 計數
+
+        if (typeof config.onProgress === 'function') {
+          config.onProgress({
+            index: i + 1,
+            total: pendingSymbols.length,
+            symbol: sym,
+            successCount,
+            failCount,
+            candlesWritten: candles.length,
+            totalCandlesWritten,
+          });
+        }
 
         // 階段性即時寫入快取 (僅於未退役靜態快取模式下執行)
         if (writeStaticCache && (successCount % 20 === 0 || successCount === US_TIER_1_CORE.length)) {
@@ -413,6 +429,7 @@ async function runUsMarketSync(config = {}) {
     successCount,
     skippedCount,
     failCount,
+    totalCandlesWritten,
     coverageRatio: Number(coverageRatio.toFixed(4)),
     failedSymbols,
     durationMs: Date.now() - startTime,

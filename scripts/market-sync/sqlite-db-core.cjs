@@ -14,6 +14,7 @@ try {
 
 const fs = require('fs');
 const path = require('path');
+const { MARKET_HEALTH_THRESHOLDS } = require('./sync-thresholds.cjs');
 
 // 預設資料庫路徑：.scratch/market-cache/market_history.db
 const DEFAULT_DB_PATH = path.resolve(__dirname, '../../.scratch/market-cache/market_history.db');
@@ -551,12 +552,12 @@ function getTwMarketBreadthAndSpotSummary(dbOrPath, options = {}) {
       LEFT JOIN daily_candles c
         ON c.symbol = i.symbol AND c.date = i.date
       WHERE i.date = COALESCE(
-        (SELECT date FROM tw_institutional_chips GROUP BY date HAVING COUNT(*) >= 1800 ORDER BY date DESC LIMIT 1),
+        (SELECT date FROM tw_institutional_chips GROUP BY date HAVING COUNT(*) >= ? ORDER BY date DESC LIMIT 1),
         (SELECT MAX(date) FROM tw_institutional_chips)
       )
       GROUP BY i.date
     `)
-    .get();
+    .get(MARKET_HEALTH_THRESHOLDS.FRESHNESS_CHIPS_COUNT_MIN);
 
   const foreignNetTwdBillions = Number((chipSummaryRow?.foreign_net_twd_billions || 0).toFixed(2));
   const trustNetTwdBillions = Number((chipSummaryRow?.trust_net_twd_billions || 0).toFixed(2));
@@ -608,18 +609,18 @@ function getTwRevenueDiffusionAndYoY(dbOrPath) {
       : getSqliteDbConnection(typeof db === 'string' ? db : undefined);
 
   try {
-    // 取得最新營收年月 (YYYY-MM)，且家數需 >= 500 以確保非殘缺期
+    // 取得最新營收年月 (YYYY-MM)，且家數需達 REVENUE_COUNT_MIN 以確保非殘缺期
     let targetMonth = null;
     const latestMonthRow = db
       .prepare(`
         SELECT year_month, COUNT(*) AS count
         FROM tw_monthly_revenue
         GROUP BY year_month
-        HAVING count >= 500
+        HAVING count >= ?
         ORDER BY year_month DESC
         LIMIT 1
       `)
-      .get();
+      .get(MARKET_HEALTH_THRESHOLDS.REVENUE_COUNT_MIN);
 
     if (latestMonthRow && latestMonthRow.year_month) {
       targetMonth = latestMonthRow.year_month;

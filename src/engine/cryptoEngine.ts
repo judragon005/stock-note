@@ -9,6 +9,7 @@ export interface EncryptedPayload {
   salt: string;       // Base64 編碼之 16-byte 隨機 Salt
   iv: string;         // Base64 編碼之 12-byte 隨機 IV
   ciphertext: string; // Base64 編碼之 AES-GCM 密文 (含 Auth Tag)
+  iterations?: number; // 可選：PBKDF2 迭代次數（缺省回退 100_000）
 }
 
 export class CryptoDecryptionError extends Error {
@@ -18,8 +19,16 @@ export class CryptoDecryptionError extends Error {
   }
 }
 
-const PBKDF2_ITERATIONS = 100_000;
+export const DEFAULT_PBKDF2_ITERATIONS = 100_000;
+const PBKDF2_ITERATIONS = DEFAULT_PBKDF2_ITERATIONS;
 const DEVICE_SEED_STORAGE_KEY = '__stock_note_device_seed__';
+
+function resolveIterations(iterations?: number): number {
+  if (typeof iterations === 'number' && Number.isInteger(iterations) && iterations >= 10_000 && iterations <= 10_000_000) {
+    return iterations;
+  }
+  return PBKDF2_ITERATIONS;
+}
 
 /**
  * 取得環境中的 Web Crypto SubtleCrypto 介面
@@ -79,7 +88,11 @@ function getOrCreateDeviceSeed(): string {
 /**
  * PBKDF2 密鑰衍生函式
  */
-async function deriveAesKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
+async function deriveAesKey(
+  passphrase: string,
+  salt: Uint8Array,
+  iterations: number = PBKDF2_ITERATIONS
+): Promise<CryptoKey> {
   const subtle = getSubtleCrypto();
   const enc = new TextEncoder();
   const keyMaterial = await subtle.importKey(
@@ -94,7 +107,7 @@ async function deriveAesKey(passphrase: string, salt: Uint8Array): Promise<Crypt
     {
       name: 'PBKDF2',
       salt: salt as any,
-      iterations: PBKDF2_ITERATIONS,
+      iterations: resolveIterations(iterations),
       hash: 'SHA-256',
     },
     keyMaterial,
@@ -122,9 +135,14 @@ export function isEncryptedPayload(obj: unknown): obj is EncryptedPayload {
 /**
  * AES-GCM 256-bit 加密封裝
  */
-export async function encryptPayload<T>(data: T, passphrase?: string): Promise<EncryptedPayload> {
+export async function encryptPayload<T>(
+  data: T,
+  passphrase?: string,
+  options?: { iterations?: number }
+): Promise<EncryptedPayload> {
   const subtle = getSubtleCrypto();
   const effectivePassphrase = passphrase && passphrase.trim() ? passphrase.trim() : getOrCreateDeviceSeed();
+  const iterations = resolveIterations(options?.iterations);
 
   // 1. 生成 16-byte random salt 與 12-byte random IV
   const salt = new Uint8Array(16);
@@ -133,7 +151,7 @@ export async function encryptPayload<T>(data: T, passphrase?: string): Promise<E
   globalThis.crypto.getRandomValues(iv);
 
   // 2. 衍生 AES-GCM 256-bit 金鑰
-  const aesKey = await deriveAesKey(effectivePassphrase, salt);
+  const aesKey = await deriveAesKey(effectivePassphrase, salt, iterations);
 
   // 3. 序列化並加密
   const enc = new TextEncoder();
@@ -146,32 +164,41 @@ export async function encryptPayload<T>(data: T, passphrase?: string): Promise<E
     plainBuffer
   );
 
-  return {
+  const result: EncryptedPayload = {
     version: 1,
     algorithm: 'AES-GCM',
     salt: bufferToBase64(salt),
     iv: bufferToBase64(iv),
     ciphertext: bufferToBase64(new Uint8Array(cipherBuffer)),
   };
+  if (iterations !== PBKDF2_ITERATIONS) {
+    result.iterations = iterations;
+  }
+  return result;
 }
 
 /**
  * AES-GCM 256-bit 解密還原
  */
-export async function decryptPayload<T>(payload: EncryptedPayload, passphrase?: string): Promise<T> {
+export async function decryptPayload<T>(
+  payload: EncryptedPayload,
+  passphrase?: string,
+  options?: { iterations?: number }
+): Promise<T> {
   if (!isEncryptedPayload(payload)) {
     throw new Error('傳入的不是合法的 EncryptedPayload 格式');
   }
 
   const subtle = getSubtleCrypto();
   const effectivePassphrase = passphrase && passphrase.trim() ? passphrase.trim() : getOrCreateDeviceSeed();
+  const iterations = resolveIterations(options?.iterations ?? payload.iterations);
 
   try {
     const salt = base64ToBuffer(payload.salt);
     const iv = base64ToBuffer(payload.iv);
     const ciphertext = base64ToBuffer(payload.ciphertext);
 
-    const aesKey = await deriveAesKey(effectivePassphrase, salt);
+    const aesKey = await deriveAesKey(effectivePassphrase, salt, iterations);
 
     const decryptedBuffer = await subtle.decrypt(
       { name: 'AES-GCM', iv: iv as any },

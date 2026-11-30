@@ -37,6 +37,7 @@ const {
 const { fetchAndIngestEtfDailyNav } = require('./ingest-macro-sentiment.cjs');
 
 const DEFAULT_RETRY_COOLDOWN_MS = 10 * 60 * 1000;
+const DEFAULT_STALE_LOCK_MS = 30 * 60 * 1000;
 const PHASE1_MAX_DAILY_ATTEMPTS = 3;
 const LANE_KEYS = ['twDaily', 'usDaily', 'macro', 'weekly'];
 const BUDGET_KEYS = ['twDaily', 'twPhase1', 'usDaily', 'macro', 'weekly'];
@@ -143,6 +144,28 @@ function getCoordinatorLockState() {
 
 function isGlobalSyncLocked() {
   return Boolean(activeLock);
+}
+
+/**
+ * 釋放已逾時（過期）或顯式強制釋放之全域同步鎖 (Spec 0252 Ticket 07)
+ * 未過期且非強制時保留原鎖，絕不假裝已釋放。
+ */
+function releaseStaleGlobalSyncLock({ maxAgeMs = DEFAULT_STALE_LOCK_MS, force = false, nowMs = Date.now() } = {}) {
+  if (!activeLock) {
+    return { released: false, wasLocked: false, previousOwner: null, lock: getCoordinatorLockState() };
+  }
+  const ageMs = Math.max(0, nowMs - Number(activeLock.startedAt || 0));
+  if (force || ageMs >= maxAgeMs) {
+    const previousOwner = activeLock.owner;
+    activeLock = null;
+    return { released: true, wasLocked: true, previousOwner, lock: getCoordinatorLockState() };
+  }
+  return {
+    released: false,
+    wasLocked: true,
+    previousOwner: activeLock.owner,
+    lock: getCoordinatorLockState(),
+  };
 }
 
 /**
@@ -293,15 +316,34 @@ function updateLaneExecutionState(lane, patch = {}, customDbPath) {
   return { ...entry };
 }
 
-function getLaneRetrySnapshot(taipeiIsoDate = getTaipeiClock().isoDate, customDbPath) {
+function getLaneRetrySnapshot(taipeiIsoDateOrDbPath = getTaipeiClock().isoDate, customDbPath) {
+  let taipeiIsoDate = taipeiIsoDateOrDbPath;
+  let resolvedDbPath = customDbPath;
+  if (
+    resolvedDbPath === undefined &&
+    typeof taipeiIsoDateOrDbPath === 'string' &&
+    taipeiIsoDateOrDbPath.trim() &&
+    !/^\d{4}-\d{2}-\d{2}$/.test(taipeiIsoDateOrDbPath.trim())
+  ) {
+    resolvedDbPath = taipeiIsoDateOrDbPath;
+    taipeiIsoDate = getTaipeiClock().isoDate;
+  } else if (!taipeiIsoDate) {
+    taipeiIsoDate = getTaipeiClock().isoDate;
+  }
+
   const snapshot = {};
   for (const lane of LANE_KEYS) {
-    const entry = getOrResetLaneBudget(lane, taipeiIsoDate, customDbPath);
+    const entry = getOrResetLaneBudget(lane, taipeiIsoDate, resolvedDbPath);
     snapshot[lane] = {
       isoDate: entry.isoDate,
       retryCount: entry.count,
       maxRetries: MARKET_SETTLEMENT_CUTOFFS.MAX_DAILY_RETRIES_PER_LANE,
       lastAttemptAt: entry.lastAttemptAt || null,
+      status: entry.status || 'idle',
+      phase: entry.phase || null,
+      lastError: entry.lastError || null,
+      watermarkDate: entry.watermarkDate || null,
+      updatedAt: entry.updatedAt || null,
     };
   }
   return snapshot;
@@ -658,9 +700,11 @@ function resetCoordinatorStateForTest(optionsOrDbPath) {
 
 module.exports = {
   DEFAULT_RETRY_COOLDOWN_MS,
+  DEFAULT_STALE_LOCK_MS,
   getTaipeiClock,
   getCoordinatorLockState,
   isGlobalSyncLocked,
+  releaseStaleGlobalSyncLock,
   withGlobalSyncLock,
   checkLaneRetryBudget,
   recordLaneAttempt,

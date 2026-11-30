@@ -4,9 +4,11 @@
  * 提供零連接埠、零跨域的本機 SQLite REST API
  */
 
+const fs = require('node:fs');
 const url = require('url');
 const {
   getSqliteDbConnection,
+  getDbPath,
   initSqliteLakehouseDb,
   getTwMarketBreadthAndSpotSummary,
   getMarketMultiHorizonBreadth,
@@ -21,7 +23,8 @@ const {
 } = require('./ssrf-origin-guard.cjs');
 const { searchSymbolsMeta } = require('./seed-symbols-universe.cjs');
 const { getMarketAnchorDate, checkMarketFreshness } = require('./market-freshness-service.cjs');
-const { MARKET_SETTLEMENT_CUTOFFS } = require('./sync-thresholds.cjs');
+const { MARKET_HEALTH_THRESHOLDS, MARKET_SETTLEMENT_CUTOFFS } = require('./sync-thresholds.cjs');
+const { runIncrementalVacuum } = require('./retention-cleaner.cjs');
 const {
   withGlobalSyncLock,
   getCoordinatorLockState,
@@ -416,7 +419,7 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
           },
           coordinator: {
             lock: lockState,
-            retryBudgets: getLaneRetrySnapshot(),
+            retryBudgets: getLaneRetrySnapshot(getDbPath(customDbPath)),
           },
           isCatchingUp: effectiveCatchingUp,
           lastCatchupTime,
@@ -654,9 +657,51 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
         JSON.stringify({
           success: resetRes.reset,
           message: resetRes.message,
+          lock: resetRes.lock,
           status: getBackfillGlobalStatus(),
         })
       );
+    }
+
+    // 0.45 POST /api/market/maintenance/vacuum (Spec 0252 Ticket 07 增量空間壓縮端點)
+    if (pathname === '/api/market/maintenance/vacuum') {
+      if (!requirePostMethod()) return;
+      readJsonBody(req)
+        .then((body) => {
+          const rawPages = Number(body?.pages ?? query.pages ?? 500);
+          const pages = Number.isFinite(rawPages) ? Math.min(10000, Math.max(1, Math.floor(rawPages))) : 500;
+          const resolvedDbPath = getDbPath(customDbPath);
+          let dbSizeBytesBefore = 0;
+          try {
+            if (fs.existsSync(resolvedDbPath)) dbSizeBytesBefore = fs.statSync(resolvedDbPath).size;
+          } catch {}
+
+          const vacRes = runIncrementalVacuum(pages, resolvedDbPath);
+
+          let dbSizeBytesAfter = dbSizeBytesBefore;
+          try {
+            if (fs.existsSync(resolvedDbPath)) dbSizeBytesAfter = fs.statSync(resolvedDbPath).size;
+          } catch {}
+
+          const ok = Boolean(vacRes?.success);
+          res.writeHead(ok ? 200 : 500, { 'Content-Type': 'application/json; charset=utf-8' });
+          return res.end(
+            JSON.stringify({
+              ok,
+              success: ok,
+              pages: vacRes?.pages ?? pages,
+              dbSizeBytesBefore,
+              dbSizeBytesAfter,
+              reclaimedBytes: Math.max(0, dbSizeBytesBefore - dbSizeBytesAfter),
+              ...(vacRes?.error ? { error: vacRes.error } : {}),
+            })
+          );
+        })
+        .catch((err) => {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          return res.end(JSON.stringify({ ok: false, error: 'BODY_PARSE_ERROR', message: err.message }));
+        });
+      return;
     }
 
     // 0.5 POST /api/market/probe-key (Spec 0203 / Ticket 01)
@@ -729,6 +774,7 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
             }
 
             const text = await response.text();
+            const PROBE_RESPONSE_MAX_CHARS = 4096;
 
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
             return res.end(
@@ -736,7 +782,7 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
                 ok: response.status >= 200 && response.status < 300,
                 httpStatus: response.status,
                 statusText: response.statusText || '',
-                body: text,
+                body: text.slice(0, PROBE_RESPONSE_MAX_CHARS),
                 latencyMs,
               })
             );
@@ -767,7 +813,7 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
     if (pathname === '/api/market/chips-snapshot') {
       const market = String(query.market || 'TW').toUpperCase();
       const days = parseInt(query.days, 10) || 5;
-      const minSymbols = parseInt(query.minSymbols, 10) || 1500;
+      const minSymbols = parseInt(query.minSymbols, 10) || MARKET_HEALTH_THRESHOLDS.CHIPS_SNAPSHOT_MIN_SYMBOLS;
 
       if (market === 'TW') {
         try {

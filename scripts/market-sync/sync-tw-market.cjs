@@ -16,12 +16,17 @@ const {
   saveJsonAtomic,
 } = require('./market-sync-core.cjs');
 const { isTradingDay, getHolidayReason } = require('./trading-calendar-engine.cjs');
+const { MARKET_HEALTH_THRESHOLDS } = require('./sync-thresholds.cjs');
 
 /**
  * Spec 0218 Ticket 01 / Spec 0247 T11:
- * 三大法人雙邊完整性守衛純函式（上市 TWSE 與上櫃 TPEx 籌碼筆數均須 > 500 筆）
+ * 三大法人雙邊完整性守衛純函式（上市 TWSE 與上櫃 TPEx 籌碼筆數均須 > CHIPS_SIDE_MIN）
  */
-function isDualMarketChipsComplete(twseChipsCount, tpexChipsCount, minPerExchange = 500) {
+function isDualMarketChipsComplete(
+  twseChipsCount,
+  tpexChipsCount,
+  minPerExchange = MARKET_HEALTH_THRESHOLDS.CHIPS_SIDE_MIN
+) {
   return Number(twseChipsCount) > minPerExchange && Number(tpexChipsCount) > minPerExchange;
 }
 

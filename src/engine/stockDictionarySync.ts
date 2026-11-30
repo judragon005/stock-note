@@ -7,6 +7,7 @@ export interface SyncStockResult {
   success: boolean;
   twseCount: number;
   tpexCount: number;
+  esbCount: number;
   totalSynced: number;
   error?: string;
 }
@@ -73,6 +74,7 @@ export async function syncOfficialTaiwanStockList(
 ): Promise<SyncStockResult> {
   let twseCount = 0;
   let tpexCount = 0;
+  let esbCount = 0;
   const itemsMap = new Map<string, StockDictionaryItem>();
   const now = new Date().toISOString();
 
@@ -156,7 +158,7 @@ export async function syncOfficialTaiwanStockList(
                 source: 'OPENAPI_SYNC',
                 updatedAt: now,
               });
-              tpexCount++;
+              esbCount++;
             }
           }
         }
@@ -174,12 +176,13 @@ export async function syncOfficialTaiwanStockList(
         success: true,
         twseCount,
         tpexCount,
+        esbCount,
         totalSynced: itemsToImport.length,
       };
     }
 
-    // 若兩者皆未抓到，且先前已有錯誤
-    if (twseCount === 0 && tpexCount === 0) {
+    // 若三者皆未抓到，且先前已有錯誤
+    if (twseCount === 0 && tpexCount === 0 && esbCount === 0) {
       throw new Error('未取得任何 TWSE / TPEx 官方清單資料，請確認網路連線或稍後再試。');
     }
 
@@ -187,6 +190,7 @@ export async function syncOfficialTaiwanStockList(
       success: true,
       twseCount,
       tpexCount,
+      esbCount,
       totalSynced: itemsToImport.length,
     };
   } catch (err: any) {
@@ -195,6 +199,7 @@ export async function syncOfficialTaiwanStockList(
       success: false,
       twseCount: 0,
       tpexCount: 0,
+      esbCount: 0,
       totalSynced: 0,
       error: err?.message || '同步臺灣證交所與櫃買中心清單時發生未預期錯誤',
     };

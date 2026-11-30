@@ -7,12 +7,10 @@ import {
 } from '../engine/apiKeyPoolTypes';
 import { maskApiKey } from '../engine/apiKeyStorage';
 import {
-  Star,
-  Eye,
-  EyeOff,
   Plus,
   RefreshCw,
   Trash2,
+  Power,
 } from 'lucide-react';
 
 export interface ProviderMetaInfo {
@@ -27,11 +25,7 @@ export interface ProviderMetaInfo {
 export interface ApiKeyProviderCardProps {
   providerMeta: ProviderMetaInfo;
   selectedProvider: ProviderType;
-  effectivePrimaryKeyValue: string;
   filteredKeys: ApiKeyItem[];
-  showKeys: Record<string, boolean>;
-  toggleShowKey: (id: string) => void;
-  onUpdatePrimaryKey: (newVal: string) => void;
   newKeyInput: string;
   setNewKeyInput: (val: string) => void;
   newAliasInput: string;
@@ -39,22 +33,27 @@ export interface ApiKeyProviderCardProps {
   customQuotaInput: string;
   setCustomQuotaInput: (val: string) => void;
   onAddKeyToPool: (e: React.FormEvent) => void;
-  onPromoteToPrimary: (item: ApiKeyItem) => void;
+  onToggleEnabled: (item: ApiKeyItem) => void;
   onDeleteKey: (id: string) => void;
   onProbeKey: (item: ApiKeyItem) => void;
   isProbing: Record<string, boolean>;
   probeResults: Record<string, { status: KeyHealthStatus; message: string }>;
   cooldownSecs: Record<string, number>;
+  isNasMode?: boolean;
+}
+
+function resolveHealthColor(health: KeyHealthStatus, enabled: boolean): string {
+  if (!enabled) return '#64748b';
+  if (health === 'HEALTHY') return '#10b981';
+  if (health === 'COOLING_DOWN' || health === 'RATE_LIMITED') return '#f59e0b';
+  if (health === 'QUOTA_EXHAUSTED') return '#f97316';
+  return '#ef4444';
 }
 
 export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
   providerMeta,
   selectedProvider,
-  effectivePrimaryKeyValue,
   filteredKeys,
-  showKeys,
-  toggleShowKey,
-  onUpdatePrimaryKey,
   newKeyInput,
   setNewKeyInput,
   newAliasInput,
@@ -62,12 +61,13 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
   customQuotaInput,
   setCustomQuotaInput,
   onAddKeyToPool,
-  onPromoteToPrimary,
+  onToggleEnabled,
   onDeleteKey,
   onProbeKey,
   isProbing,
   probeResults,
   cooldownSecs,
+  isNasMode = false,
 }) => {
   return (
     <div
@@ -129,61 +129,7 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
         </div>
       ) : (
         <>
-          {/* 4.1 快速主要作用金鑰 (Primary Active Key) */}
-          <div
-            style={{
-              background: 'rgba(30, 41, 59, 0.6)',
-              border: '1px solid rgba(59, 130, 246, 0.35)',
-              borderRadius: '10px',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Star size={14} color="#fbbf24" fill="#fbbf24" />
-                當前主要作用金鑰 (Primary Active Key)
-              </label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => toggleShowKey(`primary_${selectedProvider}`)}
-                  style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0 }}
-                >
-                  {showKeys[`primary_${selectedProvider}`] ? <EyeOff size={14} /> : <Eye size={14} />}
-                </button>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <input
-                type={showKeys[`primary_${selectedProvider}`] ? 'text' : 'password'}
-                data-testid="input-primary-key"
-                defaultValue={effectivePrimaryKeyValue}
-                key={`${selectedProvider}_${effectivePrimaryKeyValue}`}
-                placeholder={`請輸入或貼上 ${providerMeta.label} API Key / Token...`}
-                onBlur={(e) => onUpdatePrimaryKey(e.target.value)}
-                style={{
-                  flex: 1,
-                  background: 'rgba(15, 23, 42, 0.9)',
-                  border: '1px solid rgba(59, 130, 246, 0.3)',
-                  borderRadius: '6px',
-                  padding: '8px 10px',
-                  fontSize: '0.8rem',
-                  color: '#f8fafc',
-                  fontFamily: 'monospace',
-                  outline: 'none',
-                }}
-              />
-            </div>
-            <span style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
-              ※ 支援雙向連動：此處輸入將自動作為預設優先金鑰，並同步登記至金鑰池首位。
-            </span>
-          </div>
-
-          {/* 4.2 ➕ 新增輪替備援金鑰表單 */}
+          {/* 4.1 統一新增金鑰至金鑰池表單 */}
           <form
             onSubmit={onAddKeyToPool}
             style={{
@@ -197,15 +143,15 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
             }}
           >
             <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#cbd5e1' }}>
-              ➕ 新增備援金鑰至輪替池 (支援多帳號調度)
+              ➕ 新增金鑰至金鑰池（{isNasMode ? '加密存入 NAS 獨立金鑰庫' : '支援多帳號輪替調度'}）
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr)) 120px 100px', gap: '8px', alignItems: 'center' }}>
               <input
-                type="text"
+                type="password"
                 data-testid="input-new-pool-key"
                 value={newKeyInput}
                 onChange={(e) => setNewKeyInput(e.target.value)}
-                placeholder="輸入第二組以上的 Token..."
+                placeholder={`輸入 ${providerMeta.label} API Key / Token...`}
                 required
                 style={{
                   background: 'rgba(15, 23, 42, 0.9)',
@@ -223,7 +169,7 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                 data-testid="input-new-pool-alias"
                 value={newAliasInput}
                 onChange={(e) => setNewAliasInput(e.target.value)}
-                placeholder="別名 (例: 備用帳號 2)"
+                placeholder="別名 (例: 主帳號 / 備用 2)"
                 style={{
                   background: 'rgba(15, 23, 42, 0.9)',
                   border: '1px solid rgba(59, 130, 246, 0.25)',
@@ -270,19 +216,19 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                 }}
               >
                 <Plus size={14} />
-                加入輪替池
+                加入金鑰池
               </button>
             </div>
           </form>
 
-          {/* 4.3 金鑰池清單與測活狀態 */}
+          {/* 4.2 金鑰池清單與測活狀態 */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#94a3b8' }}>
                 目前已註冊金鑰清單 ({filteredKeys.length} 組)
               </span>
               <span style={{ fontSize: '0.68rem', color: '#64748b' }}>
-                系統遭遇 429 限流時將自動切換下一組有效金鑰
+                系統遭遇 429 限流時將自動切換下一組已啟用之有效金鑰
               </span>
             </div>
 
@@ -299,15 +245,16 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                   fontSize: '0.78rem',
                 }}
               >
-                尚未登記 {providerMeta.label} 金鑰。請於上方主要金鑰框或新增表單中輸入以啟用。
+                尚未登記 {providerMeta.label} 金鑰。請於上方表單輸入以新增至金鑰池。
               </div>
             ) : (
-              filteredKeys.map((item, idx) => {
-                const isPrimary = idx === 0;
+              filteredKeys.map((item) => {
+                const enabled = item.enabled !== false;
                 const probe = probeResults[item.id];
                 const currentHealth = probe?.status || computeKeyHealthStatus(item);
-                const probing = isProbing[item.id];
+                const probing = Boolean(isProbing[item.id]);
                 const cooldown = cooldownSecs[item.id] || 0;
+                const dotColor = resolveHealthColor(currentHealth, enabled);
 
                 return (
                   <div
@@ -321,29 +268,22 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                       gap: '12px',
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      background: isPrimary ? 'rgba(30, 41, 59, 0.7)' : 'rgba(15, 23, 42, 0.5)',
-                      border: isPrimary
-                        ? '1px solid rgba(59, 130, 246, 0.4)'
-                        : '1px solid rgba(255, 255, 255, 0.06)',
+                      background: enabled ? 'rgba(30, 41, 59, 0.65)' : 'rgba(15, 23, 42, 0.4)',
+                      border: enabled
+                        ? '1px solid rgba(59, 130, 246, 0.3)'
+                        : '1px solid rgba(100, 116, 139, 0.25)',
+                      opacity: enabled ? 1 : 0.7,
                     }}
                   >
                     {/* 左側：狀態燈號、遮罩 Token 與別名 */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      {/* 狀態指示燈 */}
                       <div
                         style={{
                           width: '8px',
                           height: '8px',
                           borderRadius: '50%',
-                          background:
-                            currentHealth === 'HEALTHY'
-                              ? '#10b981'
-                              : currentHealth === 'COOLING_DOWN'
-                              ? '#f59e0b'
-                              : currentHealth === 'QUOTA_EXHAUSTED'
-                              ? '#f97316'
-                              : '#ef4444',
-                          boxShadow: currentHealth === 'HEALTHY' ? '0 0 6px #10b981' : 'none',
+                          background: dotColor,
+                          boxShadow: enabled && currentHealth === 'HEALTHY' ? '0 0 6px #10b981' : 'none',
                         }}
                       />
 
@@ -365,28 +305,37 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                               {item.alias}
                             </span>
                           )}
-                          {isPrimary && (
+                          {!enabled && (
                             <span
                               style={{
                                 fontSize: '0.65rem',
                                 padding: '1px 6px',
                                 borderRadius: '4px',
-                                background: 'rgba(245, 158, 11, 0.2)',
-                                border: '1px solid rgba(245, 158, 11, 0.4)',
-                                color: '#fbbf24',
+                                background: 'rgba(100, 116, 139, 0.25)',
+                                border: '1px solid rgba(148, 163, 184, 0.35)',
+                                color: '#94a3b8',
                                 fontWeight: 700,
                               }}
                             >
-                              ★ 主要金鑰
+                              停用中
                             </span>
                           )}
                         </div>
 
                         <div style={{ display: 'flex', gap: '12px', fontSize: '0.68rem', color: '#94a3b8', marginTop: '2px' }}>
-                          <span>今日調用: {item.totalRequestsToday} 次</span>
+                          {!isNasMode && <span>今日調用: {item.totalRequestsToday} 次</span>}
                           <span>上限: {item.dailyQuotaLimit === -1 ? '無限制' : `${item.dailyQuotaLimit} 次`}</span>
                           {probe && (
-                            <span style={{ color: currentHealth === 'HEALTHY' ? '#34d399' : '#f59e0b' }}>
+                            <span
+                              style={{
+                                color:
+                                  currentHealth === 'HEALTHY'
+                                    ? '#34d399'
+                                    : currentHealth === 'COOLING_DOWN' || currentHealth === 'RATE_LIMITED'
+                                    ? '#f59e0b'
+                                    : '#f87171',
+                              }}
+                            >
                               {probe.message}
                             </span>
                           )}
@@ -394,28 +343,30 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                       </div>
                     </div>
 
-                    {/* 右側：設為主要、測活與刪除操作 */}
+                    {/* 右側：啟用/停用切換、測活與刪除操作 */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      {!isPrimary && (
-                        <button
-                          type="button"
-                          data-testid={`btn-set-primary-${item.id}`}
-                          onClick={() => onPromoteToPrimary(item)}
-                          style={{
-                            padding: '5px 8px',
-                            borderRadius: '6px',
-                            background: 'rgba(245, 158, 11, 0.15)',
-                            border: '1px solid rgba(245, 158, 11, 0.3)',
-                            color: '#fbbf24',
-                            fontSize: '0.72rem',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                          title="設為主要金鑰"
-                        >
-                          設為主要
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        data-testid={`btn-toggle-enabled-${item.id}`}
+                        onClick={() => onToggleEnabled(item)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '5px 8px',
+                          borderRadius: '6px',
+                          background: enabled ? 'rgba(16, 185, 129, 0.15)' : 'rgba(100, 116, 139, 0.2)',
+                          border: enabled ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(148, 163, 184, 0.3)',
+                          color: enabled ? '#34d399' : '#cbd5e1',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                        title={enabled ? '點擊停用此金鑰' : '點擊啟用此金鑰'}
+                      >
+                        <Power size={12} />
+                        <span>{enabled ? '已啟用' : '啟用'}</span>
+                      </button>
 
                       <button
                         type="button"
@@ -435,7 +386,7 @@ export const ApiKeyProviderCard: React.FC<ApiKeyProviderCardProps> = ({
                           fontWeight: 700,
                           cursor: cooldown > 0 || probing ? 'not-allowed' : 'pointer',
                         }}
-                        title={cooldown > 0 ? `防連點保護中，剩餘 ${cooldown} 秒` : '測試連線 (消耗 1 次外部請求)'}
+                        title={cooldown > 0 ? `冷卻保護中，剩餘 ${cooldown} 秒` : '測試連線 (消耗 1 次外部請求)'}
                       >
                         <RefreshCw size={12} className={probing ? 'animate-spin' : ''} />
                         <span>{probing ? '檢測中...' : cooldown > 0 ? `冷卻 (${cooldown}s)` : '測活'}</span>
