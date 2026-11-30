@@ -320,7 +320,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     expect(offenders).toEqual([]);
   });
 
-  it('不變量 15 (Spec 0251 Wave 4 / Debt 0069): 全前端非測試原始碼嚴禁殘留固定鹽值 XOR 假加密', () => {
+  it('不變量 15 (Spec 0251 Wave 4 / Debt 0069): 全前端非測試原始碼嚴禁殘留固定鹽值 XOR 假加密且禁止明文寫入 STOCK_TRACKER_API_KEYS_V1', () => {
     const srcFiles = [
       ...collectFiles(path.join(ROOT, 'src'), '.ts'),
       ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
@@ -335,6 +335,9 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     }
 
     expect(offenders).toEqual([]);
+
+    const storageSrc = fs.readFileSync(path.join(ROOT, 'src', 'utils', 'storage.ts'), 'utf8');
+    expect(storageSrc).not.toMatch(/localStorage\.setItem\s*\(\s*API_KEYS_STORAGE_KEY\s*,\s*JSON\.stringify\s*\(\s*config\s*\)/);
   });
 
   it('不變量 16 (Spec 0251 Wave 4 / Debt 0069): 後端伺服器與中介層嚴禁設定 Access-Control-Allow-Origin: *', () => {

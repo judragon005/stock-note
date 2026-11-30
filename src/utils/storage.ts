@@ -936,9 +936,17 @@ export function loadApiKeysConfigFromStorage(): ApiKeysConfig {
 export function saveApiKeysConfigToStorage(config: ApiKeysConfig): void {
   try {
     if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(config));
+    // Spec 0251 T03: 嚴禁將明文 API 金鑰寫入 STOCK_TRACKER_API_KEYS_V1，僅保留非機敏代理設定
+    const sanitizedNonSecret: ApiKeysConfig = config?.customProxyUrl
+      ? { customProxyUrl: config.customProxyUrl }
+      : {};
+    if (sanitizedNonSecret.customProxyUrl) {
+      safeLocalStorageSetItem(API_KEYS_STORAGE_KEY, JSON.stringify(sanitizedNonSecret));
+    } else {
+      localStorage.removeItem(API_KEYS_STORAGE_KEY);
+    }
     if (typeof indexedDB !== 'undefined') {
-      dbPut('settings', { key: 'apiKeys', value: config }).catch((err) =>
+      dbPut('settings', { key: 'apiKeys', value: sanitizedNonSecret }).catch((err) =>
         logger.error('Failed to save api keys to IndexedDB:', err)
       );
     }

@@ -293,10 +293,10 @@ export async function fetchTaiwanQuarterlyFinancials(
             )}&start_date=2021-01-01${apiKey ? `&token=${encodeURIComponent(apiKey)}` : ''}`,
           parser: (text) => JSON.parse(text),
           fallbackKey: token,
-          fetcher: (url) => {
+          fetcher: (url, init) => {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 3000);
-            return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timeoutId));
+            return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timeoutId));
           },
         });
         return Array.isArray(json?.data) ? json.data : [];

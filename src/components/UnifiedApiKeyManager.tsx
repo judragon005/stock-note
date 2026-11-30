@@ -167,6 +167,7 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
   const [nasVaultKeys, setNasVaultKeys] = useState<VaultKeySummary[] | null>(null);
   const [nasAuthRequired, setNasAuthRequired] = useState<boolean>(false);
   const [isNasAuthLocked, setIsNasAuthLocked] = useState<boolean>(false);
+  const [isNasAuthModalOpen, setIsNasAuthModalOpen] = useState<boolean>(false);
   const [nasAuthError, setNasAuthError] = useState<string | null>(null);
 
   const refreshNasVaultStatus = async () => {
@@ -179,13 +180,15 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
       const res = await fetch('/api/vault/keys', { credentials: 'same-origin' });
       if (res.status === 401) {
         setIsNasAuthLocked(true);
+        setIsNasAuthModalOpen(true);
         return;
       }
       if (res.ok) {
-        const list = await fetchVaultKeySummaries();
-        if (list) {
-          setNasVaultKeys(list);
+        const json = await res.json();
+        if (Array.isArray(json?.keys)) {
+          setNasVaultKeys(json.keys);
           setIsNasAuthLocked(false);
+          setIsNasAuthModalOpen(false);
           return;
         }
       }
@@ -243,10 +246,22 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     setShowKeys((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // 當前選中供應商之金鑰清單
+  // 當前選中供應商之金鑰清單（NAS 模式優先映射隔離金鑰庫遮罩摘要，離線退回 Web Crypto 本地池）
   const filteredKeys = useMemo(() => {
+    if (nasVaultKeys !== null) {
+      return nasVaultKeys
+        .filter((vk) => vk.provider === selectedProvider)
+        .map<ApiKeyItem>((vk) => ({
+          ...createDefaultApiKeyItem(vk.provider as ProviderType, vk.maskedPreview, {
+            alias: vk.label || 'NAS Vault',
+            dailyQuotaLimit: PROVIDER_CONFIGS[selectedProvider]?.defaultQuota ?? 300,
+          }),
+          id: vk.id,
+          isBlacklisted: vk.status === 'INVALID',
+        }));
+    }
     return keys.filter((k) => k.provider === selectedProvider);
-  }, [keys, selectedProvider]);
+  }, [keys, nasVaultKeys, selectedProvider]);
 
   // 當前選中供應商之主要作用金鑰 (取池首或舊版配置)
   const currentProviderMeta = PROVIDER_CONFIGS[selectedProvider];
@@ -423,13 +438,15 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     showToast('已安全移除金鑰');
   };
 
-  // 單鍵測活
+  // 單鍵測活（NAS Vault 模式強制傳遞 vaultKeyId 經由 POST /api/vault/probe 後端解密代測）
   const handleProbeKey = async (item: ApiKeyItem) => {
     setIsProbing((prev) => ({ ...prev, [item.id]: true }));
     try {
+      const isVaultItem = nasVaultKeys !== null && nasVaultKeys.some((vk) => vk.id === item.id);
       const res = await probeApiKey(item.provider, item.key, fetch, {
         enforceCooldown: true,
         proxyUrl: customProxyUrl.trim() || undefined,
+        vaultKeyId: isVaultItem ? item.id : undefined,
       });
       setProbeResults((prev) => ({
         ...prev,
@@ -514,7 +531,7 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
                   type="button"
                   onClick={() => {
                     setNasAuthError(null);
-                    setIsNasAuthLocked(true);
+                    setIsNasAuthModalOpen(true);
                   }}
                   style={{
                     fontSize: '0.7rem',
@@ -671,12 +688,12 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
         </span>
       </div>
       <PassphraseModal
-        isOpen={isNasAuthLocked}
+        isOpen={isNasAuthModalOpen}
         mode="unlock"
         externalError={nasAuthError}
         title="輸入 NAS 存取權杖 (NAS_ACCESS_TOKEN)"
         description="伺服器已啟用存取權杖防護，通過驗證後將核發 HttpOnly 安全工作階段 Cookie。"
-        onCancel={() => setIsNasAuthLocked(false)}
+        onCancel={() => setIsNasAuthModalOpen(false)}
         onSubmit={async (token) => {
           const ok = await unlockNasSession(token);
           if (!ok) {
@@ -685,6 +702,7 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
           }
           setNasAuthError(null);
           setIsNasAuthLocked(false);
+          setIsNasAuthModalOpen(false);
           await refreshNasVaultStatus();
           showToast('NAS 存取權杖解鎖成功');
         }}

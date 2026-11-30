@@ -5,6 +5,7 @@ import { estimatePaymentDate } from './receivableDividendEngine';
 import { getCorporateActionsBySymbolFromDB, saveCorporateActionsToDB } from '../utils/db';
 import { calculateConsolidatedTwNhiTax } from './taxComplianceEngine';
 import { inspectRequestForCredentials } from './secureProxyRouter';
+import { executeFinancialProviderRequest } from './financialProxyClient';
 
 
 export interface RawCorporateEvent {
@@ -181,8 +182,6 @@ export async function fetchTWSECapitalReductions(symbol: string): Promise<RawCor
   }
   return events;
 }
-
-import { executeFinancialProviderRequest } from './financialProxyClient';
 
 /**
  * 透過 FinMind API 查詢台股歷史除權息與減資事件 (Spec 0251 T04: 在線走後端代注網格，離線走 SmartKeyRotator)

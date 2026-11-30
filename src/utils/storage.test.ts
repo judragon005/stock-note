@@ -457,7 +457,7 @@ describe('Storage & Persistence Utilities (Issue #6)', () => {
       expect(loadApiKeysConfigFromStorage()).toEqual({});
     });
 
-    it('應能正確儲存並讀取 FinMind / FMP / Alpha Vantage 金鑰', () => {
+    it('應僅持久化非機敏 customProxyUrl 並自動剝除明文 API 金鑰以防明文外洩 (Spec 0251 T03)', () => {
       const config = {
         finmindToken: 'fm_token_123',
         fmpApiKey: 'fmp_key_456',
@@ -467,7 +467,10 @@ describe('Storage & Persistence Utilities (Issue #6)', () => {
 
       saveApiKeysConfigToStorage(config);
       const loaded = loadApiKeysConfigFromStorage();
-      expect(loaded).toEqual(config);
+      expect(loaded).toEqual({ customProxyUrl: 'https://proxy.example.com' });
+      expect(loaded.finmindToken).toBeUndefined();
+      expect(loaded.fmpApiKey).toBeUndefined();
+      expect(loaded.alphaVantageKey).toBeUndefined();
     });
   });
 

@@ -143,11 +143,7 @@ export async function probeApiKey(
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(
-            options?.vaultKeyId
-              ? { keyId: options.vaultKeyId }
-              : { provider, secret: key }
-          ),
+          body: JSON.stringify({ keyId: options.vaultKeyId }),
         });
         if (vaultProbeRes && vaultProbeRes.status === 200) {
           const parsedVault = JSON.parse(await vaultProbeRes.text());

@@ -27,19 +27,17 @@ const CORE_HOT_SECURITY_NAMES: Record<string, string> = {
   SGOV: 'iShares 0-3月美國公債ETF',
 };
 
-let loadedStaticDictionary: StockDictionaryItem[] = [];
+const loadedStaticDictionary: StockDictionaryItem[] = [];
 let loadedTwStocks: StockDictionaryItem[] = [];
-let loadedStaticSecurityNames: Record<string, string> = { ...CORE_HOT_SECURITY_NAMES };
+const loadedStaticSecurityNames: Record<string, string> = { ...CORE_HOT_SECURITY_NAMES };
 let loadedSectorMap: Record<string, string> = {};
 let dictionaryLoadPromise: Promise<void> | null = null;
-const dictionaryListeners = new Set<() => void>();
 
 export const STATIC_SECURITY_NAMES = loadedStaticSecurityNames;
 export const STATIC_STOCK_DICTIONARY = loadedStaticDictionary;
 
 /**
  * 非同步單例載入完整 2,900+ 檔股票字典 (Spec 0251 T13)
- * 載入完成後自動觸發訂閱回呼進行背景靜默水合
  */
 export function loadFullStockDictionary(): Promise<void> {
   if (loadedStaticDictionary.length > 0) {
@@ -48,7 +46,8 @@ export function loadFullStockDictionary(): Promise<void> {
   if (!dictionaryLoadPromise) {
     dictionaryLoadPromise = import('../data/stockDictionary')
       .then((mod) => {
-        loadedStaticDictionary = mod.STATIC_STOCK_DICTIONARY;
+        loadedStaticDictionary.length = 0;
+        loadedStaticDictionary.push(...mod.STATIC_STOCK_DICTIONARY);
         loadedTwStocks = mod.STATIC_TW_STOCKS;
         Object.assign(loadedStaticSecurityNames, mod.STATIC_SECURITY_NAMES);
         const nextSectorMap: Record<string, string> = {};
@@ -58,13 +57,6 @@ export function loadFullStockDictionary(): Promise<void> {
           }
         }
         loadedSectorMap = nextSectorMap;
-        dictionaryListeners.forEach((cb) => {
-          try {
-            cb();
-          } catch {
-            // ignore
-          }
-        });
       })
       .catch((err) => {
         dictionaryLoadPromise = null;
@@ -72,13 +64,6 @@ export function loadFullStockDictionary(): Promise<void> {
       });
   }
   return dictionaryLoadPromise;
-}
-
-export function subscribeStockDictionaryLoaded(listener: () => void): () => void {
-  dictionaryListeners.add(listener);
-  return () => {
-    dictionaryListeners.delete(listener);
-  };
 }
 
 export function getLoadedTwStocks(): StockDictionaryItem[] {
