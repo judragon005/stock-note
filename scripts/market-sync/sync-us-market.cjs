@@ -278,7 +278,8 @@ async function runUsMarketSync(config = {}) {
   const baseDelay = config.baseDelayMs !== undefined ? config.baseDelayMs : 800;
   const jitter = config.jitterMs !== undefined ? config.jitterMs : 400;
 
-  const tiingoToken = config.tiingoToken || process.env.TIINGO_API_KEY || null;
+  const { getProviderSecretWithEnvFallback } = require('./vault-db-core.cjs');
+  const tiingoToken = config.tiingoToken || getProviderSecretWithEnvFallback('tiingo', 'TIINGO_API_KEY') || null;
 
   // 4. 受控單檔順序採集 (避開高頻限流)
   for (let i = 0; i < pendingSymbols.length; i++) {

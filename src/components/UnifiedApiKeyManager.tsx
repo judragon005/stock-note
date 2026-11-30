@@ -12,6 +12,14 @@ import {
 } from '../engine/apiKeyStorage';
 import { probeApiKey, getProbeCooldownRemaining } from '../engine/apiKeyHealthProbe';
 import { loadApiKeysConfigFromStorage, saveApiKeysConfigToStorage } from '../utils/storage';
+import {
+  fetchVaultKeySummaries,
+  upsertVaultKey,
+  deleteVaultKey,
+  unlockNasSession,
+  VaultKeySummary,
+} from '../engine/financialProxyClient';
+import { PassphraseModal } from './common/PassphraseModal';
 import { ApiKeysConfig } from '../types/stock';
 import {
   KeyRound,
@@ -155,11 +163,47 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
   const [cooldownSecs, setCooldownSecs] = useState<Record<string, number>>({});
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // 初始化載入加密金鑰池
+  // 6. NAS 隔離金鑰庫與雙層認證狀態 (Spec 0251 T04/T06)
+  const [nasVaultKeys, setNasVaultKeys] = useState<VaultKeySummary[] | null>(null);
+  const [nasAuthRequired, setNasAuthRequired] = useState<boolean>(false);
+  const [isNasAuthLocked, setIsNasAuthLocked] = useState<boolean>(false);
+  const [isNasAuthModalOpen, setIsNasAuthModalOpen] = useState<boolean>(false);
+  const [nasAuthError, setNasAuthError] = useState<string | null>(null);
+
+  const refreshNasVaultStatus = async () => {
+    try {
+      const hz = await fetch('/healthz', { credentials: 'same-origin' });
+      if (hz.ok) {
+        const hzJson = await hz.json();
+        setNasAuthRequired(Boolean(hzJson?.authRequired));
+      }
+      const res = await fetch('/api/vault/keys', { credentials: 'same-origin' });
+      if (res.status === 401) {
+        setIsNasAuthLocked(true);
+        setIsNasAuthModalOpen(true);
+        return;
+      }
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.keys)) {
+          setNasVaultKeys(json.keys);
+          setIsNasAuthLocked(false);
+          setIsNasAuthModalOpen(false);
+          return;
+        }
+      }
+    } catch {
+      // 純靜態離線環境，維持 local Web Crypto 模式
+    }
+    setNasVaultKeys(null);
+  };
+
+  // 初始化載入加密金鑰池與探測 NAS Vault
   useEffect(() => {
     loadEncryptedKeyPool().then((loaded) => {
       setKeys(loaded);
     });
+    refreshNasVaultStatus();
   }, []);
 
   // 外部 props 變更時同步
@@ -202,10 +246,22 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     setShowKeys((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // 當前選中供應商之金鑰清單
+  // 當前選中供應商之金鑰清單（NAS 模式優先映射隔離金鑰庫遮罩摘要，離線退回 Web Crypto 本地池）
   const filteredKeys = useMemo(() => {
+    if (nasVaultKeys !== null) {
+      return nasVaultKeys
+        .filter((vk) => vk.provider === selectedProvider)
+        .map<ApiKeyItem>((vk) => ({
+          ...createDefaultApiKeyItem(vk.provider as ProviderType, vk.maskedPreview, {
+            alias: vk.label || 'NAS Vault',
+            dailyQuotaLimit: PROVIDER_CONFIGS[selectedProvider]?.defaultQuota ?? 300,
+          }),
+          id: vk.id,
+          isBlacklisted: vk.status === 'INVALID',
+        }));
+    }
     return keys.filter((k) => k.provider === selectedProvider);
-  }, [keys, selectedProvider]);
+  }, [keys, nasVaultKeys, selectedProvider]);
 
   // 當前選中供應商之主要作用金鑰 (取池首或舊版配置)
   const currentProviderMeta = PROVIDER_CONFIGS[selectedProvider];
@@ -213,14 +269,14 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
   const legacyKey = currentProviderMeta.keyName ? (apiKeysConfig[currentProviderMeta.keyName] as string | undefined) : undefined;
   const effectivePrimaryKeyValue = primaryKeyFromPool || legacyKey || '';
 
-  // 儲存全域 Proxy 設定
+  // 儲存全域 Proxy 設定 (僅持久化非機敏代理端點，絕不寫入明文金鑰)
   const handleSaveProxy = () => {
     const updated: ApiKeysConfig = {
       ...apiKeysConfig,
       customProxyUrl: customProxyUrl.trim() || undefined,
     };
     setApiKeysConfig(updated);
-    saveApiKeysConfigToStorage(updated);
+    saveApiKeysConfigToStorage({ customProxyUrl: updated.customProxyUrl });
     onApiKeysChange?.(updated);
     showToast('自訂代理伺服器端點已更新儲存');
   };
@@ -285,6 +341,24 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     const trimmed = newKeyInput.trim();
     const quota = customQuotaInput.trim() ? parseInt(customQuotaInput, 10) || currentProviderMeta.defaultQuota : currentProviderMeta.defaultQuota;
 
+    // NAS 在線 Vault 模式：加密寫入隔離 vault.db，瀏覽器僅保存遮罩摘要
+    if (nasVaultKeys !== null) {
+      const saved = await upsertVaultKey({
+        provider: selectedProvider,
+        label: newAliasInput.trim() || 'NAS Vault',
+        secret: trimmed,
+      });
+      if (saved) {
+        const refreshed = await fetchVaultKeySummaries();
+        if (refreshed) setNasVaultKeys(refreshed);
+        setNewKeyInput('');
+        setNewAliasInput('');
+        setCustomQuotaInput('');
+        showToast(`已加密存入 NAS 隔離金鑰庫 (${saved.maskedPreview})`);
+        return;
+      }
+    }
+
     const newItem = createDefaultApiKeyItem(selectedProvider, trimmed, {
       alias: newAliasInput.trim() || undefined,
       dailyQuotaLimit: quota,
@@ -335,6 +409,15 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
 
   // 刪除金鑰
   const handleDeleteKey = async (id: string) => {
+    if (nasVaultKeys !== null && nasVaultKeys.some((vk) => vk.id === id)) {
+      const ok = await deleteVaultKey(id);
+      if (ok) {
+        const refreshed = await fetchVaultKeySummaries();
+        if (refreshed) setNasVaultKeys(refreshed);
+        showToast('已自 NAS 隔離金鑰庫移除金鑰');
+        return;
+      }
+    }
     const deletingItem = keys.find((k) => k.id === id);
     const updated = keys.filter((k) => k.id !== id);
     setKeys(updated);
@@ -355,13 +438,15 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
     showToast('已安全移除金鑰');
   };
 
-  // 單鍵測活
+  // 單鍵測活（NAS Vault 模式強制傳遞 vaultKeyId 經由 POST /api/vault/probe 後端解密代測）
   const handleProbeKey = async (item: ApiKeyItem) => {
     setIsProbing((prev) => ({ ...prev, [item.id]: true }));
     try {
+      const isVaultItem = nasVaultKeys !== null && nasVaultKeys.some((vk) => vk.id === item.id);
       const res = await probeApiKey(item.provider, item.key, fetch, {
         enforceCooldown: true,
         proxyUrl: customProxyUrl.trim() || undefined,
+        vaultKeyId: isVaultItem ? item.id : undefined,
       });
       setProbeResults((prev) => ({
         ...prev,
@@ -437,8 +522,31 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
                 }}
               >
                 <ShieldCheck size={12} />
-                Web Crypto 256-bit 保護中
+                {nasVaultKeys !== null
+                  ? `NAS 隔離金鑰庫 (${nasAuthRequired ? '權杖保護' : '區網開放'})`
+                  : 'Web Crypto 256-bit 保護中'}
               </span>
+              {isNasAuthLocked && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNasAuthError(null);
+                    setIsNasAuthModalOpen(true);
+                  }}
+                  style={{
+                    fontSize: '0.7rem',
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(245, 158, 11, 0.2)',
+                    border: '1px solid rgba(245, 158, 11, 0.4)',
+                    color: '#fbbf24',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  解鎖 NAS 存取權杖
+                </button>
+              )}
             </div>
             <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '4px 0 0 0', lineHeight: 1.5 }}>
               整合主要作用金鑰、多帳號輪替池 (Round-Robin) 與單鍵健康探針，徹底消滅重複輸入。所有金鑰均儲存於本機瀏覽器，絕不外洩。
@@ -579,6 +687,26 @@ export const UnifiedApiKeyManager: React.FC<UnifiedApiKeyManagerProps> = ({
           隱私保護保證：所有外部 API 金鑰均儲存在您瀏覽器的本機 LocalStorage 與 IndexedDB 加密儲存區中，絕不傳送至任何中央伺服器。
         </span>
       </div>
+      <PassphraseModal
+        isOpen={isNasAuthModalOpen}
+        mode="unlock"
+        externalError={nasAuthError}
+        title="輸入 NAS 存取權杖 (NAS_ACCESS_TOKEN)"
+        description="伺服器已啟用存取權杖防護，通過驗證後將核發 HttpOnly 安全工作階段 Cookie。"
+        onCancel={() => setIsNasAuthModalOpen(false)}
+        onSubmit={async (token) => {
+          const ok = await unlockNasSession(token);
+          if (!ok) {
+            setNasAuthError('存取權杖驗證失敗，請確認後重試');
+            return;
+          }
+          setNasAuthError(null);
+          setIsNasAuthLocked(false);
+          setIsNasAuthModalOpen(false);
+          await refreshNasVaultStatus();
+          showToast('NAS 存取權杖解鎖成功');
+        }}
+      />
     </div>
   );
 };

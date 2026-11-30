@@ -93,11 +93,13 @@ describe('Spec 0243: NAS 生產伺服器 SSOT 收斂、WAL 優雅關機與自治
           expect(body.proxiedUrl).toBe(expectedUrl);
         }
 
-        // 2. /api/proxy 白名單網域轉發並附帶 CORS 回應標頭，且停用自動跟隨重導向防 SSRF 繞過
+        // 2. /api/proxy 白名單網域轉發並附帶嚴格同源 CORS 回應標頭 (Spec 0251 T05)，且停用自動跟隨重導向防 SSRF 繞過
         const allowedTarget = 'https://api.stlouisfed.org/fred/series?series_id=CPIAUCSL';
-        const proxyOk = await fetch(`${baseUrl}/api/proxy?url=${encodeURIComponent(allowedTarget)}`);
+        const proxyOk = await fetch(`${baseUrl}/api/proxy?url=${encodeURIComponent(allowedTarget)}`, {
+          headers: { Origin: baseUrl },
+        });
         expect(proxyOk.status).toBe(200);
-        expect(proxyOk.headers.get('access-control-allow-origin')).toBe('*');
+        expect(proxyOk.headers.get('access-control-allow-origin')).toBe(baseUrl);
         const proxyOkBody = await proxyOk.json();
         expect(proxyOkBody.proxiedUrl).toBe(allowedTarget);
         expect(capturedCalls[capturedCalls.length - 1].redirect).toBe('manual');
@@ -106,7 +108,7 @@ describe('Spec 0243: NAS 生產伺服器 SSOT 收斂、WAL 優雅關機與自治
         const postPayload = JSON.stringify({ query: '2330' });
         const proxyPost = await fetch(`${baseUrl}/api/proxy?url=${encodeURIComponent(allowedTarget)}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Origin: baseUrl },
           body: postPayload,
         });
         expect(proxyPost.status).toBe(200);
@@ -115,12 +117,13 @@ describe('Spec 0243: NAS 生產伺服器 SSOT 收斂、WAL 優雅關機與自治
         expect(lastPostCall.headers['Content-Type']).toBe('application/json');
         expect(new TextDecoder().decode(lastPostCall.body)).toBe(postPayload);
 
-        // 3. /api/proxy 支援 OPTIONS 預檢請求
+        // 3. /api/proxy 支援同源 OPTIONS 預檢請求
         const preflight = await fetch(`${baseUrl}/api/proxy?url=${encodeURIComponent(allowedTarget)}`, {
           method: 'OPTIONS',
+          headers: { Origin: baseUrl },
         });
         expect(preflight.status).toBe(204);
-        expect(preflight.headers.get('access-control-allow-origin')).toBe('*');
+        expect(preflight.headers.get('access-control-allow-origin')).toBe(baseUrl);
         expect(preflight.headers.get('access-control-allow-methods')).toContain('OPTIONS');
 
         // 4. /api/proxy SSRF Guard：拒絕內網 IP 與非白名單網域，且不觸發上游請求

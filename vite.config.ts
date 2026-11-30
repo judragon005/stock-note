@@ -75,6 +75,7 @@ export default defineConfig({
   ],
   test: {
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    setupFiles: ['./src/test/setupDictionary.ts'],
     teardownTimeout: 60000,
     testTimeout: 30000,
   },
@@ -200,8 +201,8 @@ export default defineConfig({
             }
             return 'vendor-libs';
           }
-          if (id.includes('/src/engine/')) {
-            return 'app-engines';
+          if (id.includes('/src/data/stockDictionary')) {
+            return 'data-stock-dictionary';
           }
           if (id.includes('/src/components/aiForceDashboard/')) {
             return 'app-aiforce';

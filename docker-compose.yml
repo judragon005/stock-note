@@ -14,8 +14,16 @@ services:
       # - FRED_API_KEY=your_fred_api_key
       # 選配：覆寫預設資料庫路徑（未設定時預設落於 /app/.scratch/market-cache/market_history.db）
       # - LAKEHOUSE_DB_PATH=/app/.scratch/market-cache/market_history.db
+      # 選配：物理隔離金鑰庫主金鑰（64 字元 hex 或任意長密碼；未設定時首次啟動自動生成 0600 密鑰檔）
+      # - VAULT_MASTER_KEY=your_64_hex_master_key
+      # 選配：啟用 NAS 存取權杖認證閘門（設定後所有 /api/* 需驗證 Bearer 或登入 Cookie）
+      # - NAS_ACCESS_TOKEN=your_strong_access_token
+      # 選配：跨來源白名單（逗號分隔，例 https://stock.example.com）
+      # - ALLOWED_ORIGINS=
       # 選配：若欲改由 NAS 外部排程接管，可取消下方註解停用內建排程器
       # - DISABLE_BUILTIN_SCHEDULER=true
     volumes:
       # 請依您的 NAS 實際路徑調整左側目錄（QNAP 既定掛載：/share/Container/stock-data:/app/.scratch/market-cache）
       - ./nas-data:/app/.scratch/market-cache
+      # 物理隔離金鑰庫目錄（絕不與公開湖倉備份共用目錄）
+      - ./nas-vault:/app/.scratch/vault

@@ -5,6 +5,7 @@ import { estimatePaymentDate } from './receivableDividendEngine';
 import { getCorporateActionsBySymbolFromDB, saveCorporateActionsToDB } from '../utils/db';
 import { calculateConsolidatedTwNhiTax } from './taxComplianceEngine';
 import { inspectRequestForCredentials } from './secureProxyRouter';
+import { executeFinancialProviderRequest } from './financialProxyClient';
 
 
 export interface RawCorporateEvent {
@@ -183,14 +184,33 @@ export async function fetchTWSECapitalReductions(symbol: string): Promise<RawCor
 }
 
 /**
- * 透過 FinMind API 查詢台股歷史除權息與減資事件 (以時間換空間、免費 API Token 深度回填)
+ * 透過 FinMind API 查詢台股歷史除權息與減資事件 (Spec 0251 T04: 在線走後端代注網格，離線走 SmartKeyRotator)
  */
 export async function fetchFinMindCorporateActions(symbol: string, token?: string): Promise<RawCorporateEvent[]> {
   const events: RawCorporateEvent[] = [];
   try {
-    const tokenParam = token ? `&token=${encodeURIComponent(token)}` : '';
-    const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockDividend&data_id=${encodeURIComponent(symbol)}&start_date=2015-01-01${tokenParam}`;
-    const res = await fetchWithCORSProxy(url, 5000);
+    const res = await executeFinancialProviderRequest<any>({
+      provider: 'finmind',
+      path: '/api/v4/data',
+      query: {
+        dataset: 'TaiwanStockDividend',
+        data_id: symbol,
+        start_date: '2015-01-01',
+      },
+      buildOfflineUrl: (apiKey) =>
+        `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockDividend&data_id=${encodeURIComponent(
+          symbol
+        )}&start_date=2015-01-01${apiKey ? `&token=${encodeURIComponent(apiKey)}` : ''}`,
+      parser: (text) => JSON.parse(text),
+      fallbackKey: token,
+      fetcher: async (url, init) => {
+        if (String(url).startsWith('/api/')) {
+          return fetch(url, init);
+        }
+        const data = await fetchWithCORSProxy(String(url), 5000);
+        return new Response(JSON.stringify(data ?? {}), { status: 200 });
+      },
+    });
     if (res?.data && Array.isArray(res.data)) {
       for (const item of res.data) {
         const date = item.date;

@@ -17,8 +17,7 @@ import {
 import { logger } from './logger';
 import {
   dbPut,
-  dbBatchPut,
-  dbClear,
+  dbReplaceStoreAtomic,
   dbGetAll,
   dbGet,
   migrateFromLocalStorageIfNeeded,
@@ -184,16 +183,38 @@ export function loadBrokerAccountsFromStorage(): BrokerAccount[] {
   return getDefaultBrokerAccounts();
 }
 
-export function saveBrokerAccountsToStorage(accounts: BrokerAccount[]): void {
+let quotaWarningLogged = false;
+
+/**
+ * 受配額保護的 localStorage 寫入：遇 QuotaExceededError 優雅降級，不阻斷 IndexedDB 原子寫入 (Spec 0251 T08)
+ */
+function safeLocalStorageSetItem(key: string, value: string): void {
+  if (typeof localStorage === 'undefined') return;
   try {
-    localStorage.setItem(BROKER_ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
-    if (typeof indexedDB !== 'undefined') {
-      dbClear('brokerAccounts')
-        .then(() => dbBatchPut('brokerAccounts', accounts))
-        .catch((err) => logger.error('Failed to save broker accounts to IndexedDB:', err));
+    localStorage.setItem(key, value);
+  } catch (err: any) {
+    const isQuota =
+      err?.name === 'QuotaExceededError' ||
+      err?.code === 22 ||
+      err?.code === 1014 ||
+      String(err?.message || '').toLowerCase().includes('quota');
+    if (isQuota) {
+      if (!quotaWarningLogged) {
+        quotaWarningLogged = true;
+        logger.warn('[Storage] localStorage 達 5MB 配額上限，已安全降級並以 IndexedDB 作為主儲存事實來源');
+      }
+      return;
     }
-  } catch (err) {
-    logger.error('Failed to save broker accounts to storage:', err);
+    logger.error(`Failed to write localStorage key ${key}:`, err);
+  }
+}
+
+export function saveBrokerAccountsToStorage(accounts: BrokerAccount[]): void {
+  safeLocalStorageSetItem(BROKER_ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+  if (typeof indexedDB !== 'undefined') {
+    dbReplaceStoreAtomic('brokerAccounts', accounts).catch((err) =>
+      logger.error('Failed to save broker accounts to IndexedDB:', err)
+    );
   }
 }
 
@@ -260,15 +281,11 @@ export function loadTradesFromStorage(): TradeRecord[] {
 }
 
 export function saveTradesToStorage(trades: TradeRecord[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
-    if (typeof indexedDB !== 'undefined') {
-      dbClear('trades')
-        .then(() => dbBatchPut('trades', trades))
-        .catch((err) => logger.error('Failed to save trades to IndexedDB:', err));
-    }
-  } catch (err) {
-    logger.error('Failed to save trades to localStorage:', err);
+  safeLocalStorageSetItem(STORAGE_KEY, JSON.stringify(trades));
+  if (typeof indexedDB !== 'undefined') {
+    dbReplaceStoreAtomic('trades', trades).catch((err) =>
+      logger.error('Failed to save trades to IndexedDB:', err)
+    );
   }
 }
 
@@ -919,9 +936,17 @@ export function loadApiKeysConfigFromStorage(): ApiKeysConfig {
 export function saveApiKeysConfigToStorage(config: ApiKeysConfig): void {
   try {
     if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(config));
+    // Spec 0251 T03: 嚴禁將明文 API 金鑰寫入 STOCK_TRACKER_API_KEYS_V1，僅保留非機敏代理設定
+    const sanitizedNonSecret: ApiKeysConfig = config?.customProxyUrl
+      ? { customProxyUrl: config.customProxyUrl }
+      : {};
+    if (sanitizedNonSecret.customProxyUrl) {
+      safeLocalStorageSetItem(API_KEYS_STORAGE_KEY, JSON.stringify(sanitizedNonSecret));
+    } else {
+      localStorage.removeItem(API_KEYS_STORAGE_KEY);
+    }
     if (typeof indexedDB !== 'undefined') {
-      dbPut('settings', { key: 'apiKeys', value: config }).catch((err) =>
+      dbPut('settings', { key: 'apiKeys', value: sanitizedNonSecret }).catch((err) =>
         logger.error('Failed to save api keys to IndexedDB:', err)
       );
     }
@@ -942,16 +967,12 @@ export function loadHistoricalPricesFromStorage(): HistoricalDailyPriceMap {
 }
 
 export function saveHistoricalPricesToStorage(prices: HistoricalDailyPriceMap): void {
-  try {
-    localStorage.setItem(HISTORICAL_PRICES_STORAGE_KEY, JSON.stringify(prices));
-    if (typeof indexedDB !== 'undefined' && prices && Object.keys(prices).length > 0) {
-      const items = Object.entries(prices).map(([symbol, data]) => ({ symbol, prices: data }));
-      dbClear('historicalPrices')
-        .then(() => dbBatchPut('historicalPrices', items))
-        .catch((err) => logger.error('Failed to save historical prices to IndexedDB:', err));
-    }
-  } catch (err) {
-    logger.error('Failed to save historical prices to storage:', err);
+  safeLocalStorageSetItem(HISTORICAL_PRICES_STORAGE_KEY, JSON.stringify(prices));
+  if (typeof indexedDB !== 'undefined' && prices && Object.keys(prices).length > 0) {
+    const items = Object.entries(prices).map(([symbol, data]) => ({ symbol, prices: data }));
+    dbReplaceStoreAtomic('historicalPrices', items).catch((err) =>
+      logger.error('Failed to save historical prices to IndexedDB:', err)
+    );
   }
 }
 
@@ -967,16 +988,12 @@ export function loadHistoricalFxFromStorage(): HistoricalFxRateMap {
 }
 
 export function saveHistoricalFxToStorage(fxMap: HistoricalFxRateMap): void {
-  try {
-    localStorage.setItem(HISTORICAL_FX_STORAGE_KEY, JSON.stringify(fxMap));
-    if (typeof indexedDB !== 'undefined' && fxMap && Object.keys(fxMap).length > 0) {
-      const items = [{ pair: 'USD/TWD', fxRates: fxMap }];
-      dbClear('historicalFx')
-        .then(() => dbBatchPut('historicalFx', items))
-        .catch((err) => logger.error('Failed to save historical fx to IndexedDB:', err));
-    }
-  } catch (err) {
-    logger.error('Failed to save historical fx to storage:', err);
+  safeLocalStorageSetItem(HISTORICAL_FX_STORAGE_KEY, JSON.stringify(fxMap));
+  if (typeof indexedDB !== 'undefined' && fxMap && Object.keys(fxMap).length > 0) {
+    const items = [{ pair: 'USD/TWD', fxRates: fxMap }];
+    dbReplaceStoreAtomic('historicalFx', items).catch((err) =>
+      logger.error('Failed to save historical fx to IndexedDB:', err)
+    );
   }
 }
 
@@ -993,15 +1010,11 @@ export function loadCashTransactionsFromStorage(): CashTransaction[] {
 }
 
 export function saveCashTransactionsToStorage(transactions: CashTransaction[]): void {
-  try {
-    localStorage.setItem(CASH_TRANSACTIONS_STORAGE_KEY, JSON.stringify(transactions));
-    if (typeof indexedDB !== 'undefined') {
-      dbClear('cashTransactions')
-        .then(() => dbBatchPut('cashTransactions', transactions))
-        .catch((err) => logger.error('Failed to save cash transactions to IndexedDB:', err));
-    }
-  } catch (err) {
-    logger.error('Failed to save cash transactions to storage:', err);
+  safeLocalStorageSetItem(CASH_TRANSACTIONS_STORAGE_KEY, JSON.stringify(transactions));
+  if (typeof indexedDB !== 'undefined') {
+    dbReplaceStoreAtomic('cashTransactions', transactions).catch((err) =>
+      logger.error('Failed to save cash transactions to IndexedDB:', err)
+    );
   }
 }
 
@@ -1018,15 +1031,11 @@ export function loadLoanRecordsFromStorage(): LoanRecord[] {
 }
 
 export function saveLoanRecordsToStorage(loans: LoanRecord[]): void {
-  try {
-    localStorage.setItem(LOAN_RECORDS_STORAGE_KEY, JSON.stringify(loans));
-    if (typeof indexedDB !== 'undefined') {
-      dbClear('loanRecords')
-        .then(() => dbBatchPut('loanRecords', loans))
-        .catch((err) => logger.error('Failed to save loan records to IndexedDB:', err));
-    }
-  } catch (err) {
-    logger.error('Failed to save loan records to storage:', err);
+  safeLocalStorageSetItem(LOAN_RECORDS_STORAGE_KEY, JSON.stringify(loans));
+  if (typeof indexedDB !== 'undefined') {
+    dbReplaceStoreAtomic('loanRecords', loans).catch((err) =>
+      logger.error('Failed to save loan records to IndexedDB:', err)
+    );
   }
 }
 

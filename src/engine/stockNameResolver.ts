@@ -1,9 +1,78 @@
 import { MarketType } from '../types/stock';
 import { StockDictionaryItem, StockDictionaryStats, StockDictionarySource } from '../types/stockDictionary';
-import { STATIC_STOCK_DICTIONARY, STATIC_SECURITY_NAMES } from '../data/stockDictionary';
 import { logger } from '../utils/logger';
 
-export { STATIC_SECURITY_NAMES, STATIC_STOCK_DICTIONARY };
+// Spec 0251 T13: 輕量同步核心熱表（徹底切斷 308.6 KB stockDictionary.ts 對首屏入口之同步強依賴）
+const CORE_HOT_SECURITY_NAMES: Record<string, string> = {
+  '0050': '元大台灣50',
+  '0056': '元大高股息',
+  '00878': '國泰永續高股息',
+  '00919': '群益台灣精選高息',
+  '00400A': '主動國泰動能高息',
+  '00403A': '主動統一升級50',
+  '2330': '台積電',
+  '2317': '鴻海',
+  '2454': '聯發科',
+  '2755': '揚秦',
+  '6547': '高端疫苗',
+  AAPL: '蘋果',
+  NVDA: '輝達',
+  MSFT: '微軟',
+  TSLA: '特斯拉',
+  SPY: 'SPDR標普500指數ETF',
+  QQQ: 'Invesco納斯達克100指數ETF',
+  VOO: 'Vanguard標普500 ETF',
+  VT: 'Vanguard全世界股票ETF',
+  TLT: 'iShares 20年期以上美國公債ETF',
+  SGOV: 'iShares 0-3月美國公債ETF',
+};
+
+const loadedStaticDictionary: StockDictionaryItem[] = [];
+let loadedTwStocks: StockDictionaryItem[] = [];
+const loadedStaticSecurityNames: Record<string, string> = { ...CORE_HOT_SECURITY_NAMES };
+let loadedSectorMap: Record<string, string> = {};
+let dictionaryLoadPromise: Promise<void> | null = null;
+
+export const STATIC_SECURITY_NAMES = loadedStaticSecurityNames;
+export const STATIC_STOCK_DICTIONARY = loadedStaticDictionary;
+
+/**
+ * 非同步單例載入完整 2,900+ 檔股票字典 (Spec 0251 T13)
+ */
+export function loadFullStockDictionary(): Promise<void> {
+  if (loadedStaticDictionary.length > 0) {
+    return Promise.resolve();
+  }
+  if (!dictionaryLoadPromise) {
+    dictionaryLoadPromise = import('../data/stockDictionary')
+      .then((mod) => {
+        loadedStaticDictionary.length = 0;
+        loadedStaticDictionary.push(...mod.STATIC_STOCK_DICTIONARY);
+        loadedTwStocks = mod.STATIC_TW_STOCKS;
+        Object.assign(loadedStaticSecurityNames, mod.STATIC_SECURITY_NAMES);
+        const nextSectorMap: Record<string, string> = {};
+        for (const item of mod.STATIC_STOCK_DICTIONARY) {
+          if (item.category && item.category.trim().length > 0) {
+            nextSectorMap[item.symbol.toUpperCase()] = item.category.trim();
+          }
+        }
+        loadedSectorMap = nextSectorMap;
+      })
+      .catch((err) => {
+        dictionaryLoadPromise = null;
+        logger.warn('[StockNameResolver] 背景載入完整字典失敗:', err);
+      });
+  }
+  return dictionaryLoadPromise;
+}
+
+export function getLoadedTwStocks(): StockDictionaryItem[] {
+  return loadedTwStocks;
+}
+
+export function getLoadedSectorMap(): Record<string, string> {
+  return loadedSectorMap;
+}
 
 export const CUSTOM_STOCK_NAMES_STORAGE_KEY = 'stock_custom_dictionary_v1';
 
@@ -114,23 +183,23 @@ export function resolveOfficialSecurityName(symbol: string, fallbackName?: strin
     return customStockMap.get(cleanSymbol)!.name;
   }
 
-  // 2. 查核靜態官方字典
-  if (STATIC_SECURITY_NAMES[cleanSymbol]) {
-    return STATIC_SECURITY_NAMES[cleanSymbol];
+  // 2. 查核同步熱表 / 已水合靜態官方字典
+  if (loadedStaticSecurityNames[cleanSymbol]) {
+    return loadedStaticSecurityNames[cleanSymbol];
   }
 
   // 2.1 容錯：去除市場後綴 (如 6204.TWO -> 6204, AAPL.US -> AAPL)
   const baseSymbol = cleanSymbol.replace(/\.(TW|TWO|US)$/i, '');
-  if (STATIC_SECURITY_NAMES[baseSymbol]) {
-    return STATIC_SECURITY_NAMES[baseSymbol];
+  if (loadedStaticSecurityNames[baseSymbol]) {
+    return loadedStaticSecurityNames[baseSymbol];
   }
 
   // 2.2 容錯：上櫃歷史代碼結尾 O (如 6203 查 6203O, 或 6203O 查 6203)
-  if (STATIC_SECURITY_NAMES[`${baseSymbol}O`]) {
-    return STATIC_SECURITY_NAMES[`${baseSymbol}O`];
+  if (loadedStaticSecurityNames[`${baseSymbol}O`]) {
+    return loadedStaticSecurityNames[`${baseSymbol}O`];
   }
-  if (baseSymbol.endsWith('O') && STATIC_SECURITY_NAMES[baseSymbol.slice(0, -1)]) {
-    return STATIC_SECURITY_NAMES[baseSymbol.slice(0, -1)];
+  if (baseSymbol.endsWith('O') && loadedStaticSecurityNames[baseSymbol.slice(0, -1)]) {
+    return loadedStaticSecurityNames[baseSymbol.slice(0, -1)];
   }
 
   // 3. 回退至傳入之 fallbackName 或原始代碼
@@ -218,7 +287,7 @@ export function getAllStockDictionaryItems(): StockDictionaryItem[] {
   const mergedMap = new Map<string, StockDictionaryItem>();
 
   // 先放靜態字典
-  for (const item of STATIC_STOCK_DICTIONARY) {
+  for (const item of loadedStaticDictionary) {
     mergedMap.set(item.symbol.toUpperCase(), item);
   }
 

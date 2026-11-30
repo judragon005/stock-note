@@ -319,4 +319,79 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
 
     expect(offenders).toEqual([]);
   });
+
+  it('不變量 15 (Spec 0251 Wave 4 / Debt 0069): 全前端非測試原始碼嚴禁殘留固定鹽值 XOR 假加密且禁止明文寫入 STOCK_TRACKER_API_KEYS_V1', () => {
+    const srcFiles = [
+      ...collectFiles(path.join(ROOT, 'src'), '.ts'),
+      ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
+    ].filter((f) => !f.endsWith('.test.ts') && !f.endsWith('.test.tsx'));
+    const offenders: string[] = [];
+
+    for (const file of srcFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/\b(?:OBFUSCATION_SALT|obfuscateText|deobfuscateText)\b/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+
+    const storageSrc = fs.readFileSync(path.join(ROOT, 'src', 'utils', 'storage.ts'), 'utf8');
+    expect(storageSrc).not.toMatch(/localStorage\.setItem\s*\(\s*API_KEYS_STORAGE_KEY\s*,\s*JSON\.stringify\s*\(\s*config\s*\)/);
+  });
+
+  it('不變量 16 (Spec 0251 Wave 4 / Debt 0069): 後端伺服器與中介層嚴禁設定 Access-Control-Allow-Origin: *', () => {
+    const backendFiles = [
+      path.join(ROOT, 'scripts', 'nas-server.cjs'),
+      ...collectFiles(path.join(ROOT, 'scripts', 'market-sync'), '.cjs'),
+    ].filter((f) => fs.existsSync(f) && !f.endsWith('.test.cjs'));
+    const offenders: string[] = [];
+
+    for (const file of backendFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/['"]Access-Control-Allow-Origin['"]\s*:\s*['"]\*['"]/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('不變量 17 (Spec 0251 Wave 4 / Debt 0069): 雙份 Dockerfile 皆必須宣告非特權 USER node', () => {
+    const dockerfiles = [
+      path.join(ROOT, 'Dockerfile'),
+      path.join(ROOT, 'docs', 'deployment', 'docker', 'Dockerfile'),
+    ];
+    for (const df of dockerfiles) {
+      expect(fs.existsSync(df)).toBe(true);
+      const content = fs.readFileSync(df, 'utf8');
+      expect(content).toMatch(/^\s*USER\s+node\s*$/m);
+    }
+  });
+
+  it('不變量 18 (Spec 0251 Wave 4 / Debt 0069): index.html 0 unsafe-eval 且 nas-server 必注入含 frame-ancestors none 之 HTTP CSP', () => {
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    expect(indexHtml).not.toContain('unsafe-eval');
+
+    const nasServer = fs.readFileSync(path.join(ROOT, 'scripts', 'nas-server.cjs'), 'utf8');
+    expect(nasServer).toContain('Content-Security-Policy');
+    const perimeterGuard = fs.readFileSync(
+      path.join(ROOT, 'scripts', 'market-sync', 'nas-perimeter-guard.cjs'),
+      'utf8'
+    );
+    expect(perimeterGuard).toContain("frame-ancestors 'none'");
+    expect(perimeterGuard).not.toContain('unsafe-eval');
+  });
+
+  it('不變量 19 (Spec 0251 Wave 4 / Debt 0069): App.tsx 必須維持非首屏工作區與彈窗之 React.lazy 切分門檻', () => {
+    const appSrc = fs.readFileSync(path.join(ROOT, 'src', 'App.tsx'), 'utf8');
+    const lazyCalls = appSrc.match(/\blazy\s*\(/g) || [];
+    expect(lazyCalls.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('不變量 20 (Spec 0251 Wave 4 / Debt 0069): storage.ts 嚴禁殘留分離式 dbClear(...).then() 非原子寫入競態', () => {
+    const storageSrc = fs.readFileSync(path.join(ROOT, 'src', 'utils', 'storage.ts'), 'utf8');
+    expect(storageSrc).not.toMatch(/dbClear\s*\([^)]*\)\s*\.then\s*\(/);
+    expect(storageSrc).toContain('dbReplaceStoreAtomic');
+  });
 });

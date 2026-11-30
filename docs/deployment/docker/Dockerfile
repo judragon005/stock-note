@@ -25,11 +25,14 @@ COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/src/data/market-holidays.json ./src/data/market-holidays.json
 COPY --from=builder /app/package.json ./package.json
 
-RUN mkdir -p /app/.scratch/market-cache
+RUN mkdir -p /app/.scratch/market-cache /app/.scratch/vault \
+  && chown -R node:node /app/.scratch
 
-VOLUME ["/app/.scratch/market-cache"]
+VOLUME ["/app/.scratch/market-cache", "/app/.scratch/vault"]
 EXPOSE 3000
 STOPSIGNAL SIGTERM
+
+USER node
 
 HEALTHCHECK --interval=60s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/healthz || exit 1

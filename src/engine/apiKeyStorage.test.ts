@@ -5,6 +5,7 @@ import {
   loadEncryptedKeyPool,
   clearKeyPoolStorage,
   getRawStorageValue,
+  migrateLegacyPlaintextApiKeys,
 } from './apiKeyStorage';
 import { createDefaultApiKeyItem } from './apiKeyPoolTypes';
 
@@ -50,5 +51,33 @@ describe('Ticket 04: Key Pool Local Storage Encryption Store', () => {
     expect(getRawStorageValue()).toBeNull();
     const loaded = await loadEncryptedKeyPool();
     expect(loaded).toEqual([]);
+  });
+
+  it('4. 底層應採用真實 Web Crypto AES-GCM 256-bit 結構而非固定鹽值 XOR (Spec 0251 T03)', async () => {
+    const item = createDefaultApiKeyItem('fmp', 'fmp_real_secret_9999');
+    await saveEncryptedKeyPool([item]);
+    const raw = getRawStorageValue();
+    expect(raw).toBeTruthy();
+    const parsed = JSON.parse(raw!);
+    expect(parsed.version).toBe(1);
+    expect(parsed.algorithm).toBe('AES-GCM');
+    expect(typeof parsed.iv).toBe('string');
+    expect(typeof parsed.salt).toBe('string');
+    expect(typeof parsed.ciphertext).toBe('string');
+  });
+
+  it('5. migrateLegacyPlaintextApiKeys 應自動遷移舊版明文 STOCK_TRACKER_API_KEYS_V1 並清除明文鍵 (Spec 0251 T03)', async () => {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(
+        'STOCK_TRACKER_API_KEYS_V1',
+        JSON.stringify({ finmindToken: 'legacy_fm_token_777', fmpApiKey: 'legacy_fmp_key_888' })
+      );
+      const res = await migrateLegacyPlaintextApiKeys();
+      expect(res.migratedCount).toBe(2);
+      expect(localStorage.getItem('STOCK_TRACKER_API_KEYS_V1')).toBeNull();
+      const restored = await loadEncryptedKeyPool();
+      expect(restored.some((k) => k.provider === 'finmind' && k.key === 'legacy_fm_token_777')).toBe(true);
+      expect(restored.some((k) => k.provider === 'fmp' && k.key === 'legacy_fmp_key_888')).toBe(true);
+    }
   });
 });

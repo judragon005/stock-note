@@ -14,8 +14,16 @@ services:
       # - FRED_API_KEY=your_fred_api_key
       # 選配：覆寫資料庫路徑（未設定時預設 /app/.scratch/market-cache/market_history.db）
       # - LAKEHOUSE_DB_PATH=/app/.scratch/market-cache/market_history.db
+      # 選配：物理隔離金鑰庫主金鑰（未設定時首次啟動自動於 /app/.scratch/vault 生成 0600 密鑰檔）
+      # - VAULT_MASTER_KEY=your_64_hex_master_key
+      # 選配：啟用 NAS 存取權杖認證閘門
+      # - NAS_ACCESS_TOKEN=your_strong_access_token
+      # 選配：跨來源白名單（逗號分隔）
+      # - ALLOWED_ORIGINS=
       # 選配：停用容器內建 24/7 排程器
       # - DISABLE_BUILTIN_SCHEDULER=true
     volumes:
       # 100% 向後相容 QNAP 既定持久化資料夾（自動承接既有 SQLite 歷史庫與每週滾動備份）
       - /share/Container/stock-data:/app/.scratch/market-cache
+      # 物理隔離金鑰庫持久化目錄（與公開湖倉備份完全分離）
+      - /share/Container/stock-vault:/app/.scratch/vault

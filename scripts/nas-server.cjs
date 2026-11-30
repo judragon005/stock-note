@@ -19,6 +19,17 @@ const {
   validateOutboundTargetUrl,
   isRedirectResponseStatus,
 } = require('./market-sync/ssrf-origin-guard.cjs');
+const {
+  buildStrictHttpCsp,
+  parseAllowedOrigins,
+  evaluateOriginAccess,
+  buildStrictCorsHeaders,
+  constantTimeTokenEqual,
+  verifyAccessAuth,
+  buildSessionSetCookieHeader,
+} = require('./market-sync/nas-perimeter-guard.cjs');
+const { createVaultStore } = require('./market-sync/vault-db-core.cjs');
+const { handleVaultApiRequest } = require('./market-sync/vault-proxy-mesh.cjs');
 
 const DEFAULT_MAX_REQUEST_BODY_BYTES = 1024 * 1024; // 1MB
 const DEFAULT_MAX_RESPONSE_BODY_BYTES = 20 * 1024 * 1024; // 20MB (保護 80MB 容器免於 OOM)
@@ -43,6 +54,7 @@ function setSecurityHeaders(res) {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy', buildStrictHttpCsp());
 }
 
 const DEFAULT_UA =
@@ -317,12 +329,13 @@ async function handlePrefixProxy(req, res, route, upstreamFetcher, proxyLimits =
   });
 }
 
-async function handleGenericProxy(req, res, upstreamFetcher, proxyLimits = {}) {
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': '*',
-  };
+async function handleGenericProxy(req, res, upstreamFetcher, proxyLimits = {}, allowedOriginsSet = new Set()) {
+  const originVerdict = evaluateOriginAccess(req, allowedOriginsSet);
+  if (!originVerdict.allowed) {
+    safeSendJson(res, 403, { error: 'CROSS_ORIGIN_BLOCKED', message: '跨站來源存取已遭 NAS 安全邊界阻斷' });
+    return;
+  }
+  const corsHeaders = buildStrictCorsHeaders(originVerdict);
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204, corsHeaders);
@@ -447,6 +460,9 @@ function serveStaticFile(req, res, distDir) {
 function createNasServer({
   distDir = path.resolve(__dirname, '../dist'),
   customDbPath = undefined,
+  vaultDir = undefined,
+  accessToken = undefined,
+  allowedOrigins = undefined,
   enableScheduler = true,
   upstreamFetcher = fetch,
   maxRequestBodyBytes = DEFAULT_MAX_REQUEST_BODY_BYTES,
@@ -455,11 +471,140 @@ function createNasServer({
 } = {}) {
   const proxyLimits = { maxRequestBodyBytes, maxResponseBodyBytes, upstreamTimeoutMs };
   const resolvedDbPath = getDbPath(customDbPath);
-  const marketMiddleware = createMarketApiMiddleware(customDbPath);
+  const resolvedAccessToken =
+    typeof accessToken === 'string'
+      ? accessToken.trim()
+      : String(process.env.NAS_ACCESS_TOKEN || '').trim();
+  const allowedOriginsSet = parseAllowedOrigins(allowedOrigins);
+  const vaultStore = createVaultStore({ vaultDir });
+  const marketMiddleware = createMarketApiMiddleware(customDbPath, { vaultDir });
   const scheduler = enableScheduler ? startNasAutonomousScheduler({ customDbPath: resolvedDbPath }) : null;
 
   const server = http.createServer((req, res) => {
     setSecurityHeaders(res);
+
+    const reqPathname = (req.url || '/').split('?')[0];
+    const reqMethod = (req.method || 'GET').toUpperCase();
+
+    // 1. /healthz 最小健康探測（免認證但標註 authRequired 狀態）
+    if (reqPathname === '/healthz') {
+      const { dbSizeBytes, latestBackup } = getDbHealthMetrics(resolvedDbPath);
+      const rawSchedulerState = scheduler?.getState?.();
+      const schedulerState = scheduler
+        ? { enabled: true, ...(rawSchedulerState || {}) }
+        : { enabled: false };
+      const coordinator = getCoordinatorTelemetry(resolvedDbPath);
+      const healthPayload = {
+        status: 'ok',
+        authRequired: Boolean(resolvedAccessToken),
+        dbSizeBytes,
+        scheduler: schedulerState,
+        coordinator,
+        latestBackup,
+      };
+      if (!resolvedAccessToken) {
+        healthPayload.dbPath = resolvedDbPath;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify(healthPayload));
+    }
+
+    // 2. /api/auth/session — 選配 NAS_ACCESS_TOKEN 會話登入與登出
+    if (reqPathname === '/api/auth/session') {
+      const originVerdict = evaluateOriginAccess(req, allowedOriginsSet);
+      if (!originVerdict.allowed) {
+        return safeSendJson(res, 403, { error: 'CROSS_ORIGIN_BLOCKED' });
+      }
+      const corsHeaders = buildStrictCorsHeaders(originVerdict);
+      if (reqMethod === 'OPTIONS') {
+        res.writeHead(204, corsHeaders);
+        return res.end();
+      }
+      if (reqMethod === 'GET') {
+        const authRes = verifyAccessAuth(req, resolvedAccessToken);
+        return safeSendJson(
+          res,
+          200,
+          { authRequired: Boolean(resolvedAccessToken), authenticated: authRes.authenticated },
+          corsHeaders
+        );
+      }
+      if (reqMethod === 'DELETE') {
+        return safeSendJson(
+          res,
+          200,
+          { ok: true },
+          { ...corsHeaders, 'Set-Cookie': buildSessionSetCookieHeader('', { clear: true }) }
+        );
+      }
+      if (reqMethod === 'POST') {
+        if (!resolvedAccessToken) {
+          return safeSendJson(res, 200, { ok: true, authRequired: false }, corsHeaders);
+        }
+        readRequestBody(req, 4096)
+          .then((buf) => {
+            let body = {};
+            try {
+              body = JSON.parse(buf.toString('utf8') || '{}');
+            } catch {
+              return safeSendJson(res, 400, { error: 'INVALID_JSON' }, corsHeaders);
+            }
+            if (!constantTimeTokenEqual(String(body.token || ''), resolvedAccessToken)) {
+              return safeSendJson(res, 401, { error: 'INVALID_ACCESS_TOKEN' }, corsHeaders);
+            }
+            return safeSendJson(
+              res,
+              200,
+              { ok: true, authenticated: true },
+              { ...corsHeaders, 'Set-Cookie': buildSessionSetCookieHeader(resolvedAccessToken) }
+            );
+          })
+          .catch(() => safeSendJson(res, 400, { error: 'INVALID_BODY' }, corsHeaders));
+        return;
+      }
+      return safeSendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }, { Allow: 'GET, POST, DELETE, OPTIONS' });
+    }
+
+    // 3. 所有 /api/* 路由：先驗 CORS/Same-Origin（寫入或代理），再驗 NAS_ACCESS_TOKEN（若已啟用）
+    let cachedOriginVerdict = null;
+    if (reqPathname.startsWith('/api/')) {
+      cachedOriginVerdict = evaluateOriginAccess(req, allowedOriginsSet);
+      const isMutationOrProxy =
+        (reqMethod !== 'GET' && reqMethod !== 'HEAD') ||
+        reqPathname === '/api/proxy' ||
+        reqPathname.startsWith('/api/proxy/') ||
+        Boolean(matchPrefixProxyRoute(req.url));
+
+      if (isMutationOrProxy && !cachedOriginVerdict.allowed) {
+        return safeSendJson(res, 403, { error: 'CROSS_ORIGIN_BLOCKED', message: '跨站來源存取已遭 NAS 安全邊界阻斷' });
+      }
+
+      if (resolvedAccessToken && reqMethod !== 'OPTIONS') {
+        const authRes = verifyAccessAuth(req, resolvedAccessToken);
+        if (!authRes.authenticated) {
+          return safeSendJson(
+            res,
+            401,
+            { error: 'UNAUTHORIZED', authRequired: true, message: '請先提供有效的 NAS 存取權杖' },
+            buildStrictCorsHeaders(cachedOriginVerdict)
+          );
+        }
+      }
+    }
+
+    if (reqPathname.startsWith('/api/vault/') || reqPathname.startsWith('/api/proxy/financial/')) {
+      const corsHeaders = buildStrictCorsHeaders(cachedOriginVerdict);
+      handleVaultApiRequest(req, res, {
+        vaultStore,
+        upstreamFetcher,
+        readRequestBody,
+        safeSendJson,
+        corsHeaders,
+      }).catch((err) => {
+        safeSendJson(res, 502, { error: 'VAULT_MESH_ERROR', message: err?.message || 'Vault error' }, corsHeaders);
+      });
+      return;
+    }
 
     if (req.url && req.url.startsWith('/api/market/')) {
       return marketMiddleware(req, res, () => {
@@ -468,7 +613,7 @@ function createNasServer({
     }
 
     if (req.url && (req.url === '/api/proxy' || req.url.startsWith('/api/proxy?'))) {
-      handleGenericProxy(req, res, upstreamFetcher, proxyLimits).catch((err) => {
+      handleGenericProxy(req, res, upstreamFetcher, proxyLimits, allowedOriginsSet).catch((err) => {
         safeSendJson(res, 502, { error: 'GENERIC_PROXY_ERROR', message: err?.message || 'Proxy error' });
       });
       return;
@@ -480,28 +625,6 @@ function createNasServer({
         safeSendJson(res, 502, { error: prefixRoute.errorCode, message: err?.message || 'Proxy error' });
       });
       return;
-    }
-
-    const reqPathname = (req.url || '/').split('?')[0];
-    if (reqPathname === '/healthz') {
-      const resolvedDbPath = getDbPath(customDbPath);
-      const { dbSizeBytes, latestBackup } = getDbHealthMetrics(resolvedDbPath);
-      const rawSchedulerState = scheduler?.getState?.();
-      const schedulerState = scheduler
-        ? { enabled: true, ...(rawSchedulerState || {}) }
-        : { enabled: false };
-      const coordinator = getCoordinatorTelemetry(resolvedDbPath);
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      return res.end(
-        JSON.stringify({
-          status: 'ok',
-          dbPath: resolvedDbPath,
-          dbSizeBytes,
-          scheduler: schedulerState,
-          coordinator,
-          latestBackup,
-        })
-      );
     }
 
     return serveStaticFile(req, res, distDir);
@@ -545,9 +668,10 @@ function createNasServer({
         });
       }
 
-      // 3. 強制執行 SQLite WAL Checkpoint 落盤並安全關閉連線
+      // 3. 強制執行 SQLite WAL Checkpoint 落盤並安全關閉連線（含隔離金鑰庫）
       const cpResult = checkpointSqliteWal();
       closeSqliteDb();
+      vaultStore.close();
 
       return {
         ok: true,

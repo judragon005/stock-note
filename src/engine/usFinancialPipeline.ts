@@ -11,6 +11,7 @@ import { isFinancialRecordsCacheValid } from './financialCacheValidator';
 import { logger } from '../utils/logger';
 import { fetchSecCompanyFacts } from './secEdgarTransport';
 import { parseSecCompanyFactsToRecords } from './secEdgarParser';
+import { executeFinancialProviderRequest } from './financialProxyClient';
 import {
   fetchLakehouseFinancials,
   backfillLakehouseFinancials,
@@ -198,25 +199,26 @@ export async function fetchUSQuarterlyFinancials(
     logger.info(`[US Financial] SEC EDGAR 端點無資料或失敗 (${cleanSymbol})，準備切換備援來源:`, secErr);
   }
 
-  // 3. 次選：若提供 FMP API Key，嘗試 FMP 端點
-  if (!apiKey) {
-    return [];
-  }
-
+  // 3. 次選：透過統一金融代理網格或離線 SmartKeyRotator 呼叫 FMP 端點 (Spec 0251 T04)
   try {
-    const keyParam = `apikey=${encodeURIComponent(apiKey)}`;
-    const [incRes, balRes, cshRes] = await Promise.all([
-      fetch(`https://financialmodelingprep.com/api/v3/income-statement/${cleanSymbol}?period=quarter&limit=12&${keyParam}`),
-      fetch(`https://financialmodelingprep.com/api/v3/balance-sheet-statement/${cleanSymbol}?period=quarter&limit=12&${keyParam}`),
-      fetch(`https://financialmodelingprep.com/api/v3/cash-flow-statement/${cleanSymbol}?period=quarter&limit=12&${keyParam}`),
-    ]);
-
-    if (!incRes.ok) throw new Error(`FMP income statement error: ${incRes.status}`);
+    const fetchFmpStatement = (stmtPath: string) =>
+      executeFinancialProviderRequest<any[]>({
+        provider: 'fmp',
+        path: `/api/v3/${stmtPath}/${cleanSymbol}`,
+        query: { period: 'quarter', limit: 12 },
+        buildOfflineUrl: (k) =>
+          `https://financialmodelingprep.com/api/v3/${stmtPath}/${cleanSymbol}?period=quarter&limit=12&apikey=${encodeURIComponent(k)}`,
+        parser: (text) => {
+          const parsed = JSON.parse(text);
+          return Array.isArray(parsed) ? parsed : [];
+        },
+        fallbackKey: apiKey,
+      });
 
     const [incomeData, balanceData, cashData] = await Promise.all([
-      incRes.json(),
-      balRes.ok ? balRes.json() : [],
-      cshRes.ok ? cshRes.json() : [],
+      fetchFmpStatement('income-statement'),
+      fetchFmpStatement('balance-sheet-statement').catch(() => []),
+      fetchFmpStatement('cash-flow-statement').catch(() => []),
     ]);
 
     const parsed = parseUSFinancialStatements(cleanSymbol, incomeData, balanceData, cashData);

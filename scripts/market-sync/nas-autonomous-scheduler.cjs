@@ -435,9 +435,10 @@ async function executeMacroLane({ customDbPath, now, tp, handlers, metaState }) 
       handlers.runMacroSync ||
       (async (dbPath) => {
         const { fetchMacroSentimentDaily, ingestMacroSentimentToDb } = require('./ingest-macro-sentiment.cjs');
+        const { getProviderSecretWithEnvFallback } = require('./vault-db-core.cjs');
         const data = await fetchMacroSentimentDaily({
           now,
-          fredApiKey: process.env.FRED_API_KEY || undefined,
+          fredApiKey: getProviderSecretWithEnvFallback('fred', 'FRED_API_KEY') || undefined,
         });
         return { ok: ingestMacroSentimentToDb(data, dbPath), date: data?.date };
       });

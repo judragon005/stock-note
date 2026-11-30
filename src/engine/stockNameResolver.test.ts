@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, beforeAll } from 'vitest';
 import {
   resolveOfficialSecurityName,
   searchStockSuggestions,
@@ -6,9 +6,14 @@ import {
   clearCustomStockNames,
   getStockDictionaryStats,
   getAllStockDictionaryItems,
+  loadFullStockDictionary,
 } from './stockNameResolver';
 
 describe('StockNameResolver Engine (TDD Seam)', () => {
+  beforeAll(async () => {
+    await loadFullStockDictionary();
+  });
+
   beforeEach(() => {
     clearCustomStockNames();
   });

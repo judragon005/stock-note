@@ -1,7 +1,7 @@
 import { MarketType, PriceQuote, ExchangeRateQuote } from '../types/stock';
 import { parseYahooHistoricalCandlesResponse } from './historicalPriceFetcher';
 import { globalRequestScheduler } from './rateLimiter';
-import { STATIC_TW_STOCKS } from '../data/stockDictionary';
+import { getLoadedTwStocks } from './stockNameResolver';
 import { inspectRequestForCredentials, SecurityCredentialRoutingError } from './secureProxyRouter';
 
 const CORS_PROXIES = [
@@ -207,9 +207,10 @@ let twseSymbolSet: Set<string> | null = null;
 let otcSymbolSet: Set<string> | null = null;
 
 function getOtcSymbolSet(): Set<string> {
-  if (!otcSymbolSet && typeof STATIC_TW_STOCKS !== 'undefined' && Array.isArray(STATIC_TW_STOCKS)) {
+  const twStocks = getLoadedTwStocks();
+  if ((!otcSymbolSet || otcSymbolSet.size === 0) && Array.isArray(twStocks) && twStocks.length > 0) {
     otcSymbolSet = new Set();
-    for (const item of STATIC_TW_STOCKS) {
+    for (const item of twStocks) {
       const sym = item.symbol.toUpperCase();
       const isOtc =
         item.source === 'TPEX' ||
@@ -226,10 +227,11 @@ function getOtcSymbolSet(): Set<string> {
 }
 
 function getTwseSymbolSet(): Set<string> {
-  if (!twseSymbolSet && typeof STATIC_TW_STOCKS !== 'undefined' && Array.isArray(STATIC_TW_STOCKS)) {
+  const twStocks = getLoadedTwStocks();
+  if ((!twseSymbolSet || twseSymbolSet.size === 0) && Array.isArray(twStocks) && twStocks.length > 0) {
     twseSymbolSet = new Set();
     const otcSet = getOtcSymbolSet();
-    for (const item of STATIC_TW_STOCKS) {
+    for (const item of twStocks) {
       const sym = item.symbol.toUpperCase();
       const base = sym.replace(/O$/i, '');
       if (otcSet.has(base)) continue;
