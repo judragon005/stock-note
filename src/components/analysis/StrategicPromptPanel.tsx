@@ -105,7 +105,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
           justifyContent: 'space-between',
           gap: '12px',
           paddingBottom: '14px',
-          borderBottom: '1px solid var(--border-color, rgba(51, 65, 85, 0.45))',
+          borderBottom: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

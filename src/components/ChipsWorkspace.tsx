@@ -37,6 +37,10 @@ import {
   RefreshCw,
   Sparkles,
   PieChart,
+  Compass,
+  BarChart3,
+  DollarSign,
+  Target,
 } from 'lucide-react';
 
 /**
@@ -927,14 +931,17 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             title="切換星圖 Y 軸衡量維度：以真金白銀【買賣超金額】、【投量比】或【張數】展開縱軸"
           >
             {[
-              { id: 'AMOUNT', label: '💰 金額榜' },
-              { id: 'RATIO', label: '🎯 投量比' },
-              { id: 'SHARES', label: '📊 張數榜' },
+              { id: 'AMOUNT', label: '金額榜', icon: <DollarSign size={12} aria-hidden={true} /> },
+              { id: 'RATIO', label: '投量比', icon: <Target size={12} aria-hidden={true} /> },
+              { id: 'SHARES', label: '張數榜', icon: <BarChart3 size={12} aria-hidden={true} /> },
             ].map((dim) => (
               <button
                 key={dim.id}
                 onClick={() => setFlowDimension(dim.id as any)}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
                   padding: '4px 9px',
                   borderRadius: '7px',
                   border: 'none',
@@ -946,7 +953,8 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                   transition: 'all 0.15s',
                 }}
               >
-                {dim.label}
+                {dim.icon}
+                <span>{dim.label}</span>
               </button>
             ))}
           </div>
@@ -973,12 +981,22 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                 : `盤中尚未公布今日日報 (預計 15:30 公布)，目前顯示 ${reportDate} 已結算完整籌碼`
             }
           >
+            <span
+              aria-hidden={true}
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                backgroundColor: isLiveToday ? '#10b981' : '#f59e0b',
+                flexShrink: 0,
+              }}
+            />
             <span>
               {isLiveToday
-                ? `🟢 台股已同步：${reportDate.substring(4, 6)}/${reportDate.substring(6, 8)} 盤後 (共 ${totalSymbols} 檔)`
+                ? `台股已同步：${reportDate.substring(4, 6)}/${reportDate.substring(6, 8)} 盤後 (共 ${totalSymbols} 檔)`
                 : fallbackReason === 'INCOMPLETE_DATA'
-                ? `🟡 盤後結算中：暫呈 ${reportDate.substring(4, 6)}/${reportDate.substring(6, 8)} 完整日報 (${totalSymbols} 檔)`
-                : `🕒 盤中模式：顯示 ${reportDate.substring(4, 6)}/${reportDate.substring(6, 8)} 盤後 (${totalSymbols} 檔)`}
+                ? `盤後結算中：暫呈 ${reportDate.substring(4, 6)}/${reportDate.substring(6, 8)} 完整日報 (${totalSymbols} 檔)`
+                : `盤中模式：顯示 ${reportDate.substring(4, 6)}/${reportDate.substring(6, 8)} 盤後 (${totalSymbols} 檔)`}
             </span>
           </div>
 
@@ -998,12 +1016,22 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             }}
             title="美股聰明錢全面接入 Yahoo Finance 官方真實 20D OHLCV 與標準 CMF 佳慶資金流向指標"
           >
+            <span
+              aria-hidden={true}
+              style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                backgroundColor: isUsSyncing ? '#38bdf8' : Object.keys(usRealDataMap).length > 0 ? '#10b981' : '#f59e0b',
+                flexShrink: 0,
+              }}
+            />
             <span>
               {isUsSyncing
-                ? '⏳ 美股同步中...'
+                ? '美股同步中...'
                 : Object.keys(usRealDataMap).length > 0
-                ? `🟢 美股已同步：真實 20D CMF (${Object.keys(usRealDataMap).length} 檔已入庫)`
-                : '🟡 美股準備中'}
+                ? `美股已同步：真實 20D CMF (${Object.keys(usRealDataMap).length} 檔已入庫)`
+                : '美股準備中'}
             </span>
           </div>
 
@@ -1020,8 +1048,8 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
               gap: '6px',
               padding: '7px 12px',
               borderRadius: '8px',
-              background: 'rgba(51, 65, 85, 0.4)',
-              border: '1px solid rgba(148, 163, 184, 0.25)',
+              background: 'rgba(24, 24, 27, 0.8)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
               color: '#cbd5e1',
               fontSize: '0.78rem',
               fontWeight: 600,
@@ -1032,7 +1060,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             <span>{(isLoading || isUsSyncing) ? '雙市場同步中...' : '雙市場全量重新同步'}</span>
           </button>
           {isHydratingHistory && (
-            <span style={{ fontSize: '0.75rem', color: '#93c5fd' }}>⏳ 補足歷史中...</span>
+            <span style={{ fontSize: '0.75rem', color: '#93c5fd' }}>補足歷史中...</span>
           )}
         </div>
       </div>
@@ -1178,7 +1206,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1rem' }}>🧭</span>
+            <Compass size={16} color="#38bdf8" aria-hidden={true} />
             <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#f8fafc' }}>
               聰明錢動態決策快報 ({chipsHorizon === 1 ? '今日即時' : `近 ${chipsHorizon} 日累計`})
             </span>
@@ -1199,7 +1227,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
               gap: '12px',
               marginTop: '12px',
               paddingTop: '12px',
-              borderTop: '1px solid rgba(51, 65, 85, 0.4)',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
             }}
           >
             {/* 1. 法人聯手搶買榜 (可以買) */}
@@ -1212,7 +1240,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#34d399', fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px' }}>
-                <Flame size={15} /> 🟢 法人聯手搶買榜 (推升力道強 · 可多方留意)
+                <Flame size={15} /> <span>法人聯手搶買榜 (推升力道強 · 可多方留意)</span>
               </div>
               {momentumSignals.buyList.length === 0 ? (
                 <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>當前週期未見明顯雙法人共買標的</div>
@@ -1267,7 +1295,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#f87171', fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px' }}>
-                <AlertTriangle size={15} /> 🔴 主力大舉提款榜 (提款出逃 · 嚴防接刀)
+                <AlertTriangle size={15} /> <span>主力大舉提款榜 (提款出逃 · 嚴防接刀)</span>
               </div>
               {momentumSignals.dumpList.length === 0 ? (
                 <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>當前週期未見主力大幅倒貨標的</div>
@@ -1437,8 +1465,9 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <BarChart3 size={18} color="#38bdf8" aria-hidden={true} />
             <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc' }}>
-              📊 實戰籌碼與部位作戰明細表
+              實戰籌碼與部位作戰明細表
             </span>
             <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.08)', color: '#cbd5e1' }}>
               共 {displayBubbles.length} 檔標的
@@ -1485,7 +1514,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(51, 65, 85, 0.8)', color: '#94a3b8', textAlign: 'left' }}>
+              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#94a3b8', textAlign: 'left' }}>
                 <th style={{ padding: '8px 10px', fontWeight: 700 }}>標的</th>
                 <th style={{ padding: '8px 10px', fontWeight: 700 }}>象限狀態</th>
                 <th style={{ padding: '8px 10px', fontWeight: 700 }}>躍遷轉折</th>
@@ -1527,7 +1556,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                       key={b.symbol}
                       onClick={() => setSpotlightSymbol(spotlightSymbol === b.symbol ? null : b.symbol)}
                       style={{
-                        borderBottom: '1px solid rgba(51, 65, 85, 0.3)',
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
                         cursor: 'pointer',
                         background: isSpotlight ? 'rgba(59, 130, 246, 0.15)' : 'transparent',
                         transition: 'background 0.15s ease',
@@ -1589,8 +1618,8 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           <td style={{ padding: '9px 10px', color: (b.cmf || 0) >= 0 ? upColor : downColor, fontWeight: 700 }}>
                             {b.cmf !== undefined ? `CMF ${b.cmf >= 0 ? '+' : ''}${b.cmf.toFixed(2)}` : '—'}
                           </td>
-                          <td style={{ padding: '9px 10px', color: '#64748b' }}>—</td>
-                          <td style={{ padding: '9px 10px', color: '#64748b' }}>—</td>
+                          <td style={{ padding: '9px 10px', color: '#82828b' }}>—</td>
+                          <td style={{ padding: '9px 10px', color: '#82828b' }}>—</td>
                           <td style={{ padding: '9px 10px', color: '#cbd5e1', fontWeight: 600 }}>
                             {b.volume ? `${(b.volume).toLocaleString()}股` : '—'}
                           </td>
@@ -1621,7 +1650,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                             {b.unrealizedPnLPercent >= 0 ? '+' : ''}{b.unrealizedPnLPercent.toFixed(1)}%
                           </span>
                         ) : (
-                          <span style={{ color: '#64748b' }}>未持有</span>
+                          <span style={{ color: '#82828b' }}>未持有</span>
                         )}
                       </td>
                       <td style={{ padding: '9px 10px' }} onClick={(e) => e.stopPropagation()}>

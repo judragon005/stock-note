@@ -119,7 +119,7 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
                 {breadth.breadth20.toFixed(1)}% {breadth.breadth20 < 20 ? '(超賣買點)' : ''}
               </span>
             </div>
-            <div style={{ height: '8px', backgroundColor: '#334155', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ height: '8px', backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
@@ -137,7 +137,7 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
               <span style={{ color: '#94a3b8' }}>60MA (季線波段)</span>
               <span style={{ fontWeight: 600, color: '#f8fafc' }}>{breadth.breadth60.toFixed(1)}%</span>
             </div>
-            <div style={{ height: '8px', backgroundColor: '#334155', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ height: '8px', backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
@@ -155,7 +155,7 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
               <span style={{ color: '#94a3b8' }}>200MA (年線大趨勢)</span>
               <span style={{ fontWeight: 600, color: '#f8fafc' }}>{breadth.breadth200.toFixed(1)}%</span>
             </div>
-            <div style={{ height: '8px', backgroundColor: '#334155', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ height: '8px', backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
@@ -301,7 +301,7 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
                   {item.isSatisfied ? (
                     <CheckCircle2 size={14} color="#10b981" />
                   ) : (
-                    <XCircle size={14} color="#64748b" />
+                    <XCircle size={14} color="#82828b" />
                   )}
                   <span style={{ color: item.isSatisfied ? '#f1f5f9' : '#94a3b8' }}>
                     {item.label}：{item.actualValueDescription}{' '}

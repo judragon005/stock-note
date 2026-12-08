@@ -744,7 +744,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                 {/* 泡泡中心標籤文字 */}
                 <text
                   x={cx}
-                  y={cy - 2}
+                  y={cy - 6}
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#ffffff"
@@ -760,7 +760,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                 </text>
                 <text
                   x={cx}
-                  y={cy + 11}
+                  y={cy + 8}
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#e2e8f0"
@@ -1167,8 +1167,8 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px',
-                background: 'rgba(51, 65, 85, 0.3)',
-                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(24, 24, 27, 0.8)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
                 color: '#cbd5e1',
                 borderRadius: '8px',
                 padding: '6px 10px',
@@ -1183,8 +1183,8 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             <button
               onClick={() => setPlaySpeed(playSpeed === 1 ? 2 : 1)}
               style={{
-                background: 'rgba(51, 65, 85, 0.3)',
-                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(24, 24, 27, 0.8)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
                 color: '#93c5fd',
                 borderRadius: '8px',
                 padding: '6px 10px',

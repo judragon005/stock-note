@@ -113,7 +113,7 @@ export const ZavyMacroCompassCard: React.FC<ZavyMacroCompassCardProps> = ({
             >
               [{tidal.treasury10yNewNormalStatus === 'IN_RANGE_4_TO_5_5' ? '新常態 4.0%~5.5% 平衡' : '區間外警戒'}]
             </span>
-            <span style={{ color: '#64748b' }}>二次升息後利率新常態</span>
+            <span style={{ color: '#82828b' }}>二次升息後利率新常態</span>
           </div>
           <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: '1.45' }}>
             {tidal.narrative}

@@ -35,7 +35,7 @@ export const ZavyTenSecondsModal: React.FC<ZavyTenSecondsModalProps> = ({
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #334155',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',

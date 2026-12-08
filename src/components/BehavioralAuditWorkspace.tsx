@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { Brain, AlertTriangle, ShieldCheck, Lightbulb } from 'lucide-react';
 import { TradeRecord, HoldingPosition } from '../types/stock';
 import { calculateBehavioralAuditReport } from '../engine/behavioralAuditEngine';
 import { BehavioralAuditReport } from '../types/behavioralAudit';
@@ -44,7 +45,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '28px' }}>🧠</span>
+            <Brain size={24} color="#38bdf8" aria-hidden={true} />
             <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: '#f8fafc' }}>
               交易行為心理學與情緒偏誤量化覆盤
             </h2>
@@ -55,16 +56,34 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '12px', color: '#64748b' }}>心理偏誤綜合等級</div>
+          <div style={{ fontSize: '12px', color: '#82828b' }}>心理偏誤綜合等級</div>
           <div
             style={{
               fontSize: '18px',
               fontWeight: 800,
               color: severityBadgeColor,
               marginTop: '4px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
             }}
           >
-            {disposition.severity === 'SEVERE' ? '🚨 嚴重處置效應' : disposition.severity === 'MODERATE' ? '⚠️ 輕度偏誤' : '✅ 心理素質健康'}
+            {disposition.severity === 'SEVERE' ? (
+              <>
+                <AlertTriangle size={18} aria-hidden={true} />
+                <span>嚴重處置效應</span>
+              </>
+            ) : disposition.severity === 'MODERATE' ? (
+              <>
+                <AlertTriangle size={18} aria-hidden={true} />
+                <span>輕度偏誤</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={18} aria-hidden={true} />
+                <span>心理素質健康</span>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -274,7 +293,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <span style={{ fontSize: '20px' }}>⚠️</span>
+            <AlertTriangle size={20} color="#f87171" aria-hidden={true} />
             <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f87171' }}>
               偵測到 {report.bagHoldings.length} 檔【波段凹單】違規標的（短線變長抱）
             </h3>
@@ -316,8 +335,9 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
           border: '1px solid rgba(59, 130, 246, 0.3)',
         }}
       >
-        <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: 700, color: '#60a5fa' }}>
-          💡 AI 客觀交易紀律覆盤建議 (Actionable Insights)
+        <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: 700, color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Lightbulb size={18} aria-hidden={true} />
+          <span>AI 客觀交易紀律覆盤建議 (Actionable Insights)</span>
         </h3>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

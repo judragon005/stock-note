@@ -756,9 +756,9 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                         fontSize: '0.75rem',
                         padding: '2px 6px',
                         borderRadius: '4px',
-                        background: cf.type === 'DEPOSIT' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                        border: `1px solid ${cf.type === 'DEPOSIT' ? '#10b981' : '#ef4444'}`,
-                        color: cf.type === 'DEPOSIT' ? '#34d399' : '#f87171',
+                        background: cf.type === 'DEPOSIT' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(244, 63, 94, 0.15)',
+                        border: `1px solid ${cf.type === 'DEPOSIT' ? '#10b981' : '#f43f5e'}`,
+                        color: cf.type === 'DEPOSIT' ? '#34d399' : '#fb7185',
                         fontWeight: 700,
                       }}
                     >
@@ -987,14 +987,14 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                       y1={zeroY}
                       x2={width - padding.right}
                       y2={zeroY}
-                      stroke="#ef4444"
+                      stroke="#f43f5e"
                       strokeWidth="2"
                       strokeDasharray="6 4"
                     />
                     <text
                       x={width - padding.right}
                       y={zeroY - 5}
-                      fill="#ef4444"
+                      fill="#f43f5e"
                       fontSize="12"
                       fontWeight="bold"
                       textAnchor="end"
@@ -1106,7 +1106,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                               width="158"
                               height="22"
                               rx="5"
-                              fill={isDeposit ? 'rgba(16, 185, 129, 0.9)' : 'rgba(239, 68, 68, 0.9)'}
+                              fill={isDeposit ? 'rgba(16, 185, 129, 0.9)' : 'rgba(244, 63, 94, 0.9)'}
                             />
                             <text
                               x={isRight ? x - 89 : x + 89}

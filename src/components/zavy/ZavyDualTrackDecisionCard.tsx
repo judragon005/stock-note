@@ -163,7 +163,7 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
               <div style={{ fontSize: '20px', fontWeight: 700, color: '#f8fafc' }}>
                 {trackA.recommendedEquityWeightRange[0]}% ~ {trackA.recommendedEquityWeightRange[1]}%
               </div>
-              <div style={{ fontSize: '12px', color: '#64748b' }}>週期基準中位數 {trackA.recommendedEquityWeightMid}%</div>
+              <div style={{ fontSize: '12px', color: '#82828b' }}>週期基準中位數 {trackA.recommendedEquityWeightMid}%</div>
             </div>
 
             <div>
@@ -175,12 +175,12 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
               <div style={{ fontSize: '20px', fontWeight: 700, color: '#38bdf8' }}>
                 {trackA.riskBudgetMaxEquityExposurePercent}%
               </div>
-              <div style={{ fontSize: '12px', color: '#64748b' }}>
+              <div style={{ fontSize: '12px', color: '#82828b' }}>
                 耐受回撤 {trackA.maxDrawdownTolerancePercent}% / 壓力跌幅 {trackA.stressScenarioDrawdownPercent}%
               </div>
             </div>
 
-            <div style={{ borderLeft: '1px solid #334155', paddingLeft: '14px' }}>
+            <div style={{ borderLeft: '1px solid rgba(255, 255, 255, 0.1)', paddingLeft: '14px' }}>
               <div style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 600, marginBottom: '4px' }}>
                 🎯 最終建議持股上限 (取交集極小值)
               </div>
