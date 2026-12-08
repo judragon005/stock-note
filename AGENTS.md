@@ -34,10 +34,11 @@
    - 嚴禁無 Issue 直接開發。分支名稱一律命名為 `feature/<issue-id>-<name>`、`fix/<issue-id>-<name>` 或 `docs/<name>`。
 3. **測試驅動開發 (TDD)**：遵循紅-綠-重構循環完成開發，本地確保 `npm test` (100% 通過) 與 `npm run build` (TypeScript 0 錯誤)。
 4. **領域文檔同步 (Doc Sync)**：若涉及新術語、架構決策或新元件，必須於同一 PR 中同步更新 `CONTEXT.md`、`docs/adr/` 與交接手冊，杜絕文檔脫鉤。
-5. **發起 PR 與自動關聯 (Issue Link)**：
-   - 推送分支後使用 `gh pr create` 發起 Pull Request。
+5. **發起 PR、自動關聯與主動追蹤 CI 綠燈 (Issue Link & Active CI Watch)**：
+   - 推送分支後使用 `gh pr create` 發起 Pull Request；於 PowerShell 傳入含反引號或多行內容之描述時，一律使用 `--body-file` 或單引號，避免字元跳脫截斷 `Closes #<issue-id>`。
    - **強制攜帶類別標籤**：PR 必須對齊關聯 Issue 帶上類別標籤（如 `--label "enhancement"`、`--label "bug"` 或 `--label "documentation"`），嚴禁建立無標籤之裸 PR。
    - **PR 描述內必須包含 `Closes #<issue-id>`**，確保 Squash and Merge 時 GitHub 自動關閉對應 Issue。
+   - **主動追蹤並一併回報 CI 狀態**：建立 PR 後 **必須主動以受控單次指令（如 `gh pr checks <pr-id> --watch --interval 15`）追蹤 GitHub Actions CI 至結果確定**，並於交付報告中**一併明確回報 CI 綠燈狀態、耗時與 Run URL**（嚴禁僅發起 PR 就結案而讓使用者追問；且須維持 `--interval >= 15` 避免違反第 9 條無間隔輪詢禁令）。若 CI 失敗，須直接檢視失敗日誌並回報或修復。
 6. **合併與分支清理**：經 GitHub Actions CI 綠燈驗證後，執行 Squash and Merge 合併回 `main`，並同步清理遠端與本地已合併分支。
 7. **交接自動補全與全面清理 (Handoff, Auto-Sync & Full Cleanup)**：每次執行 `/handoff` 收尾時，Agent **必須主動依序執行以下閉環操作，無需等待人類提醒**：
    - **主幹合併閉環 (Mainline Squash & Merge)**：確認 PR 綠燈通過後，以 `gh pr merge <id> --squash --delete-branch` 完成主幹合併，確保遠端關聯 Issue 自動關閉。
