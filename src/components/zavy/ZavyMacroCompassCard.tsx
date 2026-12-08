@@ -35,9 +35,9 @@ export const ZavyMacroCompassCard: React.FC<ZavyMacroCompassCardProps> = ({
   return (
     <div
       style={{
-        backgroundColor: '#1e293b',
+        backgroundColor: '#111114',
         borderRadius: '16px',
-        border: '1px solid #334155',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         padding: '20px',
         display: 'flex',
         flexDirection: 'column',
@@ -83,10 +83,10 @@ export const ZavyMacroCompassCard: React.FC<ZavyMacroCompassCardProps> = ({
         {/* 1. 潮汐大週期 & 10Y 美債新常態 */}
         <div
           style={{
-            backgroundColor: '#0f172a',
+            backgroundColor: '#09090b',
             borderRadius: '12px',
             padding: '14px 16px',
-            border: '1px solid #1e293b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
           <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '6px' }}>
@@ -123,10 +123,10 @@ export const ZavyMacroCompassCard: React.FC<ZavyMacroCompassCardProps> = ({
         {/* 2. 製造業庫存波浪週期 */}
         <div
           style={{
-            backgroundColor: '#0f172a',
+            backgroundColor: '#09090b',
             borderRadius: '12px',
             padding: '14px 16px',
-            border: '1px solid #1e293b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
           <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '6px' }}>
@@ -162,10 +162,10 @@ export const ZavyMacroCompassCard: React.FC<ZavyMacroCompassCardProps> = ({
         {/* 3. 台灣小車 vs 美國大卡車 */}
         <div
           style={{
-            backgroundColor: '#0f172a',
+            backgroundColor: '#09090b',
             borderRadius: '12px',
             padding: '14px 16px',
-            border: '1px solid #1e293b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
           <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '6px' }}>

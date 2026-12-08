@@ -27,9 +27,9 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
   return (
     <div
       style={{
-        backgroundColor: '#1e293b',
+        backgroundColor: '#111114',
         borderRadius: '16px',
-        border: '1px solid #334155',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         padding: '20px',
         display: 'flex',
         flexDirection: 'column',
@@ -39,10 +39,10 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
       {/* 美股 20/60/200MA 寬度對照橫條 (Spec 0235 Ticket 09) */}
       <div
         style={{
-          backgroundColor: '#0f172a',
+          backgroundColor: '#09090b',
           borderRadius: '10px',
           padding: '10px 14px',
-          border: '1px solid #1e293b',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
@@ -75,10 +75,10 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
       {/* 20/60/200MA 市場寬度進度條 */}
       <div
         style={{
-          backgroundColor: '#0f172a',
+          backgroundColor: '#09090b',
           borderRadius: '12px',
           padding: '16px',
-          border: '1px solid #1e293b',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
@@ -210,10 +210,10 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
         {/* 融資去槓桿比率 */}
         <div
           style={{
-            backgroundColor: '#0f172a',
+            backgroundColor: '#09090b',
             borderRadius: '12px',
             padding: '14px 16px',
-            border: '1px solid #1e293b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
           <div style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc', marginBottom: '8px' }}>
@@ -234,12 +234,12 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
             </span>
           </div>
           {/* 大盤回撤 vs 融資減幅雙數據膠囊 */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px', fontSize: '11px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px', fontSize: '12px' }}>
             <span
               style={{
                 padding: '2px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#1e293b',
+                backgroundColor: '#18181b',
                 color: '#cbd5e1',
               }}
             >
@@ -249,7 +249,7 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
               style={{
                 padding: '2px 8px',
                 borderRadius: '6px',
-                backgroundColor: '#1e293b',
+                backgroundColor: '#18181b',
                 color: marginStatus.isDeleveragingSufficient ? '#10b981' : '#fbbf24',
               }}
             >
@@ -264,10 +264,10 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
         {/* 落底核對表 */}
         <div
           style={{
-            backgroundColor: '#0f172a',
+            backgroundColor: '#09090b',
             borderRadius: '12px',
             padding: '14px 16px',
-            border: '1px solid #1e293b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -305,7 +305,7 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
                   )}
                   <span style={{ color: item.isSatisfied ? '#f1f5f9' : '#94a3b8' }}>
                     {item.label}：{item.actualValueDescription}{' '}
-                    <span style={{ color: '#64748b', fontSize: '11px' }}>
+                    <span style={{ color: '#82828b', fontSize: '12px' }}>
                       (門檻：{item.thresholdDescription})
                     </span>
                   </span>
@@ -319,7 +319,7 @@ export const ZavyMarketBreadthCard: React.FC<ZavyMarketBreadthCardProps> = ({
               fontSize: '12px',
               color: bottomingChecklist.satisfiedCount >= 3 ? '#34d399' : '#cbd5e1',
               paddingTop: '8px',
-              borderTop: '1px solid #1e293b',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
               lineHeight: '1.45',
             }}
           >

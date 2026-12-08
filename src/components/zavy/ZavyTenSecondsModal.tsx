@@ -25,8 +25,8 @@ export const ZavyTenSecondsModal: React.FC<ZavyTenSecondsModalProps> = ({
       padding="0"
       ariaLabel="Zavy 十秒慢富總覽"
       contentStyle={{
-        backgroundColor: '#1e293b',
-        border: '1px solid #334155',
+        backgroundColor: '#111114',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         borderRadius: '16px',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
       }}
@@ -98,9 +98,9 @@ export const ZavyTenSecondsModal: React.FC<ZavyTenSecondsModalProps> = ({
                   display: 'flex',
                   gap: '14px',
                   padding: '14px 16px',
-                  backgroundColor: '#0f172a',
+                  backgroundColor: '#09090b',
                   borderRadius: '12px',
-                  border: '1px solid #1e293b',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
                   alignItems: 'flex-start',
                 }}
               >
@@ -136,10 +136,10 @@ export const ZavyTenSecondsModal: React.FC<ZavyTenSecondsModalProps> = ({
         <div
           style={{
             padding: '16px 24px',
-            borderTop: '1px solid #334155',
+            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             justifyContent: 'flex-end',
-            backgroundColor: '#0f172a',
+            backgroundColor: '#09090b',
           }}
         >
           <button

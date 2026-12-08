@@ -178,7 +178,7 @@ export const EightQuarterStatementTable: React.FC<EightQuarterStatementTableProp
                 type="button"
                 onClick={() => setHistoryDepth(depth)}
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: historyDepth === depth ? 800 : 500,
                   padding: '3px 8px',
                   borderRadius: '6px',
@@ -208,7 +208,7 @@ export const EightQuarterStatementTable: React.FC<EightQuarterStatementTableProp
               type="button"
               onClick={() => setActiveView(tab.id)}
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: activeView === tab.id ? 800 : 500,
                 padding: '4px 10px',
                 borderRadius: '6px',

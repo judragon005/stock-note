@@ -52,7 +52,7 @@ export const GrowthSection: React.FC<GrowthSectionProps> = ({
               {revenueRecords[revenueRecords.length - 1]?.isAllTimeHigh === 1 && (
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: 800,
                     padding: '2px 8px',
                     borderRadius: '12px',
@@ -65,7 +65,7 @@ export const GrowthSection: React.FC<GrowthSectionProps> = ({
                 </span>
               )}
             </div>
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
               資料來源：台灣證券交易所 / 櫃買中心月營收公告（比季報領先 1~2 個月）
             </span>
           </div>

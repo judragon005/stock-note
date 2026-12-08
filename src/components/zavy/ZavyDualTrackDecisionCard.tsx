@@ -39,9 +39,9 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
   return (
     <div
       style={{
-        backgroundColor: '#1e293b',
+        backgroundColor: '#111114',
         borderRadius: '16px',
-        border: '1px solid #334155',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         padding: '20px',
         display: 'flex',
         flexDirection: 'column',
@@ -64,7 +64,7 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
           </div>
         </div>
 
-        <div style={{ display: 'flex', backgroundColor: '#0f172a', padding: '3px', borderRadius: '8px' }}>
+        <div style={{ display: 'flex', backgroundColor: '#09090b', padding: '3px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
           <button
             onClick={() => setActiveTab('TRACK_A')}
             style={{
@@ -75,7 +75,7 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
               fontWeight: 600,
               cursor: 'pointer',
               backgroundColor: activeTab === 'TRACK_A' ? '#f59e0b' : 'transparent',
-              color: activeTab === 'TRACK_A' ? '#0f172a' : '#94a3b8',
+              color: activeTab === 'TRACK_A' ? '#09090b' : '#94a3b8',
             }}
           >
             A 軌：週期波段調節 (市場紀要)
@@ -104,10 +104,10 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
           {/* 5 檔個人最大帳面耐受回撤互動選擇器 */}
           <div
             style={{
-              backgroundColor: '#0f172a',
+              backgroundColor: '#09090b',
               borderRadius: '10px',
               padding: '10px 14px',
-              border: '1px solid #1e293b',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -132,8 +132,8 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
                       fontSize: '12px',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      border: isSelected ? '1px solid #38bdf8' : '1px solid #334155',
-                      backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.2)' : '#1e293b',
+                      border: isSelected ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.1)',
+                      backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.2)' : '#18181b',
                       color: isSelected ? '#38bdf8' : '#94a3b8',
                     }}
                   >
@@ -147,10 +147,10 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
           {/* 曝險與風險預算試算框 */}
           <div
             style={{
-              backgroundColor: '#0f172a',
+              backgroundColor: '#09090b',
               borderRadius: '12px',
               padding: '16px',
-              border: '1px solid #1e293b',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
               gap: '14px',
@@ -238,10 +238,10 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
           {/* 四階減碼瀑布流 */}
           <div
             style={{
-              backgroundColor: '#0f172a',
+              backgroundColor: '#09090b',
               borderRadius: '12px',
               padding: '16px',
-              border: '1px solid #1e293b',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
             }}
           >
             <div style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc', marginBottom: '10px' }}>
@@ -250,19 +250,19 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
               </TermTooltip>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px', fontSize: '12px' }}>
-              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#1e293b' }}>
+              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#18181b' }}>
                 <div style={{ color: '#f87171', fontWeight: 600, marginBottom: '4px' }}>Tier 1 波段/投機個股 (優先)</div>
                 <div style={{ color: '#cbd5e1' }}>{trackA.sellWaterfallPreview.tier1SellCandidates.join('、') || '無持倉'}</div>
               </div>
-              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#1e293b' }}>
+              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#18181b' }}>
                 <div style={{ color: '#fbbf24', fontWeight: 600, marginBottom: '4px' }}>Tier 2 主題型/次核心 ETF</div>
                 <div style={{ color: '#cbd5e1' }}>{trackA.sellWaterfallPreview.tier2SellCandidates.join('、') || '無持倉'}</div>
               </div>
-              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#1e293b' }}>
+              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#18181b' }}>
                 <div style={{ color: '#34d399', fontWeight: 600, marginBottom: '4px' }}>Tier 3 高股息 ETF (存量不動)</div>
                 <div style={{ color: '#cbd5e1' }}>{trackA.sellWaterfallPreview.tier3PreservedCandidates.join('、') || '無持倉'}</div>
               </div>
-              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#1e293b' }}>
+              <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: '#18181b' }}>
                 <div style={{ color: '#60a5fa', fontWeight: 600, marginBottom: '4px' }}>Tier 4 核心底倉 (最後防線)</div>
                 <div style={{ color: '#cbd5e1' }}>{trackA.sellWaterfallPreview.tier4CoreHoldings.join('、') || '無持倉'}</div>
               </div>
@@ -310,10 +310,10 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
           {/* 大類資產比重卡 */}
           <div
             style={{
-              backgroundColor: '#0f172a',
+              backgroundColor: '#09090b',
               borderRadius: '12px',
               padding: '16px',
-              border: '1px solid #1e293b',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
@@ -327,14 +327,14 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
               }}
             >
               <div>
-                <div style={{ fontSize: '11px', color: '#94a3b8' }}>股票資產</div>
+                <div style={{ fontSize: '12px', color: '#94a3b8' }}>股票資產</div>
                 <div style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc' }}>
                   {trackB.currentAssetAllocation.equityPercent}%
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>目標 {trackB.targetAllocation.equityPercent}%</div>
+                <div style={{ fontSize: '12px', color: '#82828b' }}>目標 {trackB.targetAllocation.equityPercent}%</div>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                <div style={{ fontSize: '12px', color: '#94a3b8' }}>
                   <TermTooltip entry={ZAVY_SLOW_WEALTH_GLOSSARY.T05_trueDefensiveArmor} showIcon>
                     純政府公債 (真防彈衣)
                   </TermTooltip>
@@ -342,21 +342,21 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
                 <div style={{ fontSize: '18px', fontWeight: 700, color: '#38bdf8' }}>
                   {trackB.currentAssetAllocation.govBondPercent}%
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>目標 {trackB.targetAllocation.govBondPercent}%</div>
+                <div style={{ fontSize: '12px', color: '#82828b' }}>目標 {trackB.targetAllocation.govBondPercent}%</div>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: '#94a3b8' }}>黃金儲備</div>
+                <div style={{ fontSize: '12px', color: '#94a3b8' }}>黃金儲備</div>
                 <div style={{ fontSize: '18px', fontWeight: 700, color: '#fbbf24' }}>
                   {trackB.currentAssetAllocation.goldPercent}%
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>目標 {trackB.targetAllocation.goldPercent}%</div>
+                <div style={{ fontSize: '12px', color: '#82828b' }}>目標 {trackB.targetAllocation.goldPercent}%</div>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: '#94a3b8' }}>現金儲備</div>
+                <div style={{ fontSize: '12px', color: '#94a3b8' }}>現金儲備</div>
                 <div style={{ fontSize: '18px', fontWeight: 700, color: '#a855f7' }}>
                   {trackB.currentAssetAllocation.cashPercent}%
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>目標 {trackB.targetAllocation.cashPercent}%</div>
+                <div style={{ fontSize: '12px', color: '#82828b' }}>目標 {trackB.targetAllocation.cashPercent}%</div>
               </div>
             </div>
 
@@ -364,7 +364,7 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
             {hasNonPureArmor && (
               <div
                 style={{
-                  borderTop: '1px solid #1e293b',
+                  borderTop: '1px solid rgba(255, 255, 255, 0.08)',
                   paddingTop: '10px',
                   fontSize: '12px',
                   color: '#fbbf24',
@@ -379,10 +379,10 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
             <div
               style={{
-                backgroundColor: '#0f172a',
+                backgroundColor: '#09090b',
                 borderRadius: '12px',
                 padding: '14px 16px',
-                border: '1px solid #1e293b',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
@@ -401,7 +401,7 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
                   style={{
                     marginTop: '4px',
                     paddingTop: '8px',
-                    borderTop: '1px solid #1e293b',
+                    borderTop: '1px solid rgba(255, 255, 255, 0.08)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '4px',
@@ -425,10 +425,10 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
 
             <div
               style={{
-                backgroundColor: '#0f172a',
+                backgroundColor: '#09090b',
                 borderRadius: '12px',
                 padding: '14px 16px',
-                border: '1px solid #1e293b',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
@@ -456,7 +456,7 @@ export const ZavyDualTrackDecisionCard: React.FC<ZavyDualTrackDecisionCardProps>
                     style={{
                       marginTop: '4px',
                       paddingTop: '8px',
-                      borderTop: '1px solid #1e293b',
+                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
                       fontSize: '12px',
                       color: '#94a3b8',
                       lineHeight: '1.5',

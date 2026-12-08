@@ -779,11 +779,10 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '12px',
-          background: 'rgba(15, 23, 42, 0.65)',
+          background: 'var(--bg-card, #111114)',
           padding: '12px 18px',
           borderRadius: '14px',
-          border: '1px solid rgba(51, 65, 85, 0.4)',
-          backdropFilter: 'blur(10px)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
         {/* 左側：視圖切換器 (在庫持倉 vs 全市場焦點) */}
@@ -836,10 +835,10 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
           <div
             style={{
               display: 'flex',
-              background: 'rgba(30, 41, 59, 0.6)',
+              background: 'rgba(24, 24, 27, 0.8)',
               padding: '3px',
               borderRadius: '8px',
-              border: '1px solid rgba(51, 65, 85, 0.3)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
             }}
           >
             {(['ALL', 'TW', 'US'] as const).map((m) => (
@@ -869,10 +868,10 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             style={{
               padding: '4px 10px',
               borderRadius: '8px',
-              border: includeEtf ? '1px solid #f59e0b' : '1px solid rgba(51, 65, 85, 0.5)',
-              background: includeEtf ? 'rgba(245, 158, 11, 0.2)' : 'rgba(30, 41, 59, 0.6)',
+              border: includeEtf ? '1px solid #f59e0b' : '1px solid rgba(255, 255, 255, 0.1)',
+              background: includeEtf ? 'rgba(245, 158, 11, 0.2)' : 'rgba(24, 24, 27, 0.8)',
               color: includeEtf ? '#fcd34d' : '#94a3b8',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
               cursor: 'pointer',
               transition: 'all 0.15s',
@@ -886,10 +885,10 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
           <div
             style={{
               display: 'flex',
-              background: 'rgba(30, 41, 59, 0.7)',
+              background: 'rgba(24, 24, 27, 0.8)',
               padding: '3px',
               borderRadius: '10px',
-              border: '1px solid rgba(51, 65, 85, 0.6)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               gap: '2px',
             }}
             title="切換動能時間窗：加總法人近 1 日 / 3 日 / 5 日累計買賣超，過濾單日隔日沖雜訊"
@@ -904,7 +903,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                   border: 'none',
                   background: chipsHorizon === days ? 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)' : 'transparent',
                   color: chipsHorizon === days ? '#ffffff' : '#94a3b8',
-                  fontSize: '0.72rem',
+                  fontSize: '0.75rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   transition: 'all 0.15s',
@@ -919,10 +918,10 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
           <div
             style={{
               display: 'flex',
-              background: 'rgba(30, 41, 59, 0.7)',
+              background: 'rgba(24, 24, 27, 0.8)',
               padding: '3px',
               borderRadius: '10px',
-              border: '1px solid rgba(51, 65, 85, 0.6)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               gap: '2px',
             }}
             title="切換星圖 Y 軸衡量維度：以真金白銀【買賣超金額】、【投量比】或【張數】展開縱軸"
@@ -941,7 +940,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                   border: 'none',
                   background: flowDimension === dim.id ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'transparent',
                   color: flowDimension === dim.id ? '#ffffff' : '#94a3b8',
-                  fontSize: '0.72rem',
+                  fontSize: '0.75rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   transition: 'all 0.15s',
@@ -963,7 +962,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
               background: isLiveToday ? 'rgba(16, 185, 129, 0.15)' : fallbackReason === 'INCOMPLETE_DATA' ? 'rgba(234, 179, 8, 0.2)' : 'rgba(234, 179, 8, 0.15)',
               border: isLiveToday ? '1px solid rgba(16, 185, 129, 0.35)' : fallbackReason === 'INCOMPLETE_DATA' ? '1px solid rgba(234, 179, 8, 0.5)' : '1px solid rgba(234, 179, 8, 0.35)',
               color: isLiveToday ? '#6ee7b7' : '#fde047',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               fontWeight: 600,
             }}
             title={
@@ -994,7 +993,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
               background: Object.keys(usRealDataMap).length > 0 ? 'rgba(59, 130, 246, 0.15)' : 'rgba(234, 179, 8, 0.15)',
               border: Object.keys(usRealDataMap).length > 0 ? '1px solid rgba(59, 130, 246, 0.35)' : '1px solid rgba(234, 179, 8, 0.35)',
               color: Object.keys(usRealDataMap).length > 0 ? '#93c5fd' : '#fde047',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               fontWeight: 600,
             }}
             title="美股聰明錢全面接入 Yahoo Finance 官方真實 20D OHLCV 與標準 CMF 佳慶資金流向指標"
@@ -1033,7 +1032,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             <span>{(isLoading || isUsSyncing) ? '雙市場同步中...' : '雙市場全量重新同步'}</span>
           </button>
           {isHydratingHistory && (
-            <span style={{ fontSize: '0.72rem', color: '#93c5fd' }}>⏳ 補足歷史中...</span>
+            <span style={{ fontSize: '0.75rem', color: '#93c5fd' }}>⏳ 補足歷史中...</span>
           )}
         </div>
       </div>
@@ -1162,8 +1161,8 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
       {/* 聰明錢動態決策快報看板 (Spec 0119 Ticket 04: 一眼秒懂熱門、可以買是誰、要閃是誰) */}
       <div
         style={{
-          background: 'rgba(15, 23, 42, 0.75)',
-          border: '1px solid rgba(51, 65, 85, 0.6)',
+          background: 'var(--bg-card, #111114)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           borderRadius: '14px',
           padding: '14px 16px',
         }}
@@ -1183,7 +1182,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#f8fafc' }}>
               聰明錢動態決策快報 ({chipsHorizon === 1 ? '今日即時' : `近 ${chipsHorizon} 日累計`})
             </span>
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8', background: 'rgba(51, 65, 85, 0.5)', padding: '2px 8px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#94a3b8', background: 'rgba(255, 255, 255, 0.06)', padding: '2px 8px', borderRadius: '6px' }}>
               3秒看懂資金流向
             </span>
           </div>
@@ -1231,7 +1230,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           alignItems: 'center',
                           fontSize: '0.78rem',
                           padding: '5px 8px',
-                          background: spotlightSymbol === item.symbol ? 'rgba(59, 130, 246, 0.3)' : 'rgba(15, 23, 42, 0.5)',
+                          background: spotlightSymbol === item.symbol ? 'rgba(59, 130, 246, 0.3)' : 'rgba(17, 17, 20, 0.85)',
                           border: spotlightSymbol === item.symbol ? '1px solid #3b82f6' : '1px solid transparent',
                           borderRadius: '6px',
                           cursor: 'pointer',
@@ -1242,13 +1241,13 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span className="mono" style={{ fontWeight: 700, color: '#f8fafc' }}>{item.symbol}</span>
                           <span style={{ color: '#cbd5e1' }}>{item.name}</span>
-                          <span style={{ fontSize: '0.68rem', padding: '1px 5px', borderRadius: '4px', background: sig.badgeBg, color: sig.color }}>
+                          <span style={{ fontSize: '0.75rem', padding: '1px 5px', borderRadius: '4px', background: sig.badgeBg, color: sig.color }}>
                             {sig.label}
                           </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#6ee7b7' }}>外資+{item.foreignNetShares.toLocaleString()}</span>
-                          <span style={{ fontSize: '0.7rem', color: '#93c5fd' }}>投信+{item.trustNetShares.toLocaleString()}</span>
+                          <span style={{ fontSize: '0.75rem', color: '#6ee7b7' }}>外資+{item.foreignNetShares.toLocaleString()}</span>
+                          <span style={{ fontSize: '0.75rem', color: '#93c5fd' }}>投信+{item.trustNetShares.toLocaleString()}</span>
                           <span className="mono" style={{ fontWeight: 800, color: '#34d399' }}>+{item.totalNetShares.toLocaleString()}張</span>
                         </div>
                       </div>
@@ -1286,7 +1285,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           alignItems: 'center',
                           fontSize: '0.78rem',
                           padding: '5px 8px',
-                          background: spotlightSymbol === item.symbol ? 'rgba(239, 68, 68, 0.3)' : 'rgba(15, 23, 42, 0.5)',
+                          background: spotlightSymbol === item.symbol ? 'rgba(239, 68, 68, 0.3)' : 'rgba(17, 17, 20, 0.85)',
                           border: spotlightSymbol === item.symbol ? '1px solid #ef4444' : '1px solid transparent',
                           borderRadius: '6px',
                           cursor: 'pointer',
@@ -1297,13 +1296,13 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span className="mono" style={{ fontWeight: 700, color: '#f8fafc' }}>{item.symbol}</span>
                           <span style={{ color: '#cbd5e1' }}>{item.name}</span>
-                          <span style={{ fontSize: '0.68rem', padding: '1px 5px', borderRadius: '4px', background: sig.badgeBg, color: sig.color }}>
+                          <span style={{ fontSize: '0.75rem', padding: '1px 5px', borderRadius: '4px', background: sig.badgeBg, color: sig.color }}>
                             {sig.label}
                           </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#fca5a5' }}>外資{item.foreignNetShares.toLocaleString()}</span>
-                          <span style={{ fontSize: '0.7rem', color: '#fdba74' }}>投信{item.trustNetShares.toLocaleString()}</span>
+                          <span style={{ fontSize: '0.75rem', color: '#fca5a5' }}>外資{item.foreignNetShares.toLocaleString()}</span>
+                          <span style={{ fontSize: '0.75rem', color: '#fdba74' }}>投信{item.trustNetShares.toLocaleString()}</span>
                           <span className="mono" style={{ fontWeight: 800, color: '#ef4444' }}>{item.totalNetShares.toLocaleString()}張</span>
                         </div>
                       </div>
@@ -1326,11 +1325,11 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             gap: '8px',
             padding: '8px 14px',
             borderRadius: '10px',
-            background: 'rgba(15, 23, 42, 0.65)',
-            border: '1px solid rgba(51, 65, 85, 0.45)',
+            background: 'var(--bg-card, #111114)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
-          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#94a3b8' }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#94a3b8' }}>
             🌊 產業資金輪動：
           </span>
           {sectorRotation.topInflows.map((sec) => (
@@ -1346,7 +1345,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                 border: selectedIndustry === sec.industry ? '1px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.25)',
                 background: selectedIndustry === sec.industry ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.12)',
                 color: '#fca5a5',
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
@@ -1370,7 +1369,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                 border: selectedIndustry === sec.industry ? '1px solid #3b82f6' : '1px solid rgba(59, 130, 246, 0.25)',
                 background: selectedIndustry === sec.industry ? 'rgba(59, 130, 246, 0.3)' : 'rgba(59, 130, 246, 0.12)',
                 color: '#93c5fd',
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
@@ -1388,9 +1387,9 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                 padding: '3px 8px',
                 borderRadius: '6px',
                 border: '1px solid rgba(148, 163, 184, 0.3)',
-                background: 'rgba(51, 65, 85, 0.4)',
+                background: 'rgba(24, 24, 27, 0.75)',
                 color: '#cbd5e1',
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
                 cursor: 'pointer',
               }}
             >
@@ -1420,8 +1419,8 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
       {/* 實戰籌碼與部位作戰明細表 (Ticket 07 & 08 / Spec 0217) */}
       <div
         style={{
-          background: 'rgba(15, 23, 42, 0.8)',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          background: 'var(--bg-card, #111114)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           borderRadius: '16px',
           padding: '18px',
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
@@ -1441,14 +1440,14 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
             <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc' }}>
               📊 實戰籌碼與部位作戰明細表
             </span>
-            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '6px', background: 'rgba(51, 65, 85, 0.6)', color: '#cbd5e1' }}>
+            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.08)', color: '#cbd5e1' }}>
               共 {displayBubbles.length} 檔標的
             </span>
             {quadrantFilter !== 'ALL' && (
               <button
                 onClick={() => setQuadrantFilter('ALL')}
                 style={{
-                  fontSize: '0.72rem',
+                  fontSize: '0.75rem',
                   padding: '2px 8px',
                   borderRadius: '6px',
                   background: 'rgba(239, 68, 68, 0.2)',
@@ -1469,8 +1468,8 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
               value={tableSearch}
               onChange={(e) => setTableSearch(e.target.value)}
               style={{
-                background: 'rgba(30, 41, 59, 0.8)',
-                border: '1px solid rgba(71, 85, 105, 0.6)',
+                background: 'rgba(24, 24, 27, 0.85)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
                 borderRadius: '8px',
                 padding: '6px 12px',
                 color: '#f8fafc',
@@ -1537,14 +1536,14 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                       <td style={{ padding: '9px 10px', fontWeight: 700 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span style={{ color: '#f8fafc' }}>{b.name}</span>
-                          <span className="mono" style={{ color: '#94a3b8', fontSize: '0.72rem' }}>({b.symbol})</span>
+                          <span className="mono" style={{ color: '#94a3b8', fontSize: '0.75rem' }}>({b.symbol})</span>
                           {b.isHolding && (
                             <span style={{ color: '#facc15', fontSize: '0.75rem', fontWeight: 900 }}>★</span>
                           )}
                         </div>
                       </td>
                       <td style={{ padding: '9px 10px' }}>
-                        <span style={{ fontSize: '0.74rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(51, 65, 85, 0.5)', color: '#cbd5e1' }}>
+                        <span style={{ fontSize: '0.75rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255, 255, 255, 0.08)', color: '#cbd5e1' }}>
                           {b.quadrantLabel}
                         </span>
                       </td>
@@ -1567,16 +1566,16 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           return (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                               {b.crossoverLabel && b.crossoverLabel !== '穩態延續' && (
-                                <span style={{ fontSize: '0.7rem', padding: '1px 5px', borderRadius: '4px', background: 'rgba(234, 179, 8, 0.15)', color: '#fde047', border: '1px solid rgba(234, 179, 8, 0.3)' }}>
+                                <span style={{ fontSize: '0.75rem', padding: '1px 5px', borderRadius: '4px', background: 'rgba(234, 179, 8, 0.15)', color: '#fde047', border: '1px solid rgba(234, 179, 8, 0.3)' }}>
                                   {b.crossoverLabel}
                                 </span>
                               )}
                               {primarySig ? (
-                                <span style={{ fontSize: '0.7rem', padding: '1px 5px', borderRadius: '4px', background: primarySig.severity === 'HIGH' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: primarySig.severity === 'HIGH' ? '#fca5a5' : '#6ee7b7' }} title={primarySig.detail}>
+                                <span style={{ fontSize: '0.75rem', padding: '1px 5px', borderRadius: '4px', background: primarySig.severity === 'HIGH' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: primarySig.severity === 'HIGH' ? '#fca5a5' : '#6ee7b7' }} title={primarySig.detail}>
                                   {primarySig.label}
                                 </span>
                               ) : (!b.crossoverLabel || b.crossoverLabel === '穩態延續') ? (
-                                <span style={{ color: '#64748b', fontSize: '0.72rem' }}>—</span>
+                                <span style={{ color: '#82828b', fontSize: '0.75rem' }}>—</span>
                               ) : null}
                             </div>
                           );
@@ -1630,7 +1629,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           {onOpenOmniInspector && (
                             <button
                               onClick={() => onOpenOmniInspector(b.symbol, b.market)}
-                              style={{ padding: '3px 6px', fontSize: '0.68rem', borderRadius: '4px', background: 'rgba(59, 130, 246, 0.2)', border: '1px solid rgba(59, 130, 246, 0.4)', color: '#93c5fd', cursor: 'pointer' }}
+                              style={{ padding: '3px 6px', fontSize: '0.75rem', borderRadius: '4px', background: 'rgba(59, 130, 246, 0.2)', border: '1px solid rgba(59, 130, 246, 0.4)', color: '#93c5fd', cursor: 'pointer' }}
                             >
                               K線
                             </button>
@@ -1638,7 +1637,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           {onOpenDeepDive && (
                             <button
                               onClick={() => onOpenDeepDive(b.symbol, b.market, b.name)}
-                              style={{ padding: '3px 6px', fontSize: '0.68rem', borderRadius: '4px', background: 'rgba(245, 158, 11, 0.2)', border: '1px solid rgba(245, 158, 11, 0.4)', color: '#fde68a', cursor: 'pointer' }}
+                              style={{ padding: '3px 6px', fontSize: '0.75rem', borderRadius: '4px', background: 'rgba(245, 158, 11, 0.2)', border: '1px solid rgba(245, 158, 11, 0.4)', color: '#fde68a', cursor: 'pointer' }}
                             >
                               深研
                             </button>
@@ -1646,7 +1645,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           {onOpenAiForce && (
                             <button
                               onClick={() => onOpenAiForce(b.symbol, b.market)}
-                              style={{ padding: '3px 6px', fontSize: '0.68rem', borderRadius: '4px', background: 'rgba(139, 92, 246, 0.2)', border: '1px solid rgba(139, 92, 246, 0.4)', color: '#c4b5fd', cursor: 'pointer' }}
+                              style={{ padding: '3px 6px', fontSize: '0.75rem', borderRadius: '4px', background: 'rgba(139, 92, 246, 0.2)', border: '1px solid rgba(139, 92, 246, 0.4)', color: '#c4b5fd', cursor: 'pointer' }}
                             >
                               主力
                             </button>
@@ -1654,7 +1653,7 @@ export const ChipsWorkspace: React.FC<ChipsWorkspaceProps> = ({
                           {onQuickTrade && (
                             <button
                               onClick={() => onQuickTrade(b.symbol, b.market)}
-                              style={{ padding: '3px 6px', fontSize: '0.68rem', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#6ee7b7', cursor: 'pointer' }}
+                              style={{ padding: '3px 6px', fontSize: '0.75rem', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#6ee7b7', cursor: 'pointer' }}
                             >
                               下單
                             </button>

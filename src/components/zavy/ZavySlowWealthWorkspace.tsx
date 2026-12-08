@@ -402,7 +402,7 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
           >
             <div
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                backgroundColor: '#111114',
                 borderRadius: '10px',
                 padding: '12px 14px',
                 borderLeft: '3px solid #38bdf8',
@@ -418,7 +418,7 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
 
             <div
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                backgroundColor: '#111114',
                 borderRadius: '10px',
                 padding: '12px 14px',
                 borderLeft: '3px solid #10b981',
@@ -434,7 +434,7 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
 
             <div
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                backgroundColor: '#111114',
                 borderRadius: '10px',
                 padding: '12px 14px',
                 borderLeft: '3px solid #f59e0b',

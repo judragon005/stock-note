@@ -139,7 +139,7 @@ export const ExecutiveSummarySection: React.FC<ExecutiveSummarySectionProps> = (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 800,
                 padding: '2px 8px',
                 borderRadius: '6px',
@@ -174,7 +174,7 @@ export const ExecutiveSummarySection: React.FC<ExecutiveSummarySectionProps> = (
             }}
           >
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '10px', color: 'var(--text-secondary)', fontWeight: 600 }}>綜合評級</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600 }}>綜合評級</div>
               <div style={{ fontSize: '16px', fontWeight: 900, color: gradeColor }}>{summary.overallGrade}</div>
             </div>
             <div
@@ -317,7 +317,7 @@ export const ExecutiveSummarySection: React.FC<ExecutiveSummarySectionProps> = (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span
                       style={{
-                        fontSize: '10px',
+                        fontSize: '12px',
                         fontWeight: 800,
                         padding: '1px 5px',
                         borderRadius: '4px',
@@ -327,7 +327,7 @@ export const ExecutiveSummarySection: React.FC<ExecutiveSummarySectionProps> = (
                     >
                       {dim.rating}
                     </span>
-                    <span style={{ fontSize: '11px', fontFamily: 'monospace', fontWeight: 700 }}>
+                    <span style={{ fontSize: '12px', fontFamily: 'monospace', fontWeight: 700 }}>
                       {dim.score}/{dim.weight}
                     </span>
                   </div>
@@ -343,7 +343,7 @@ export const ExecutiveSummarySection: React.FC<ExecutiveSummarySectionProps> = (
                 >
                   <div style={{ width: `${pct}%`, height: '100%', background: barColor, transition: 'width 0.3s' }} />
                 </div>
-                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                   {dim.summary}
                 </div>
               </div>
@@ -447,13 +447,13 @@ export const ExecutiveSummarySection: React.FC<ExecutiveSummarySectionProps> = (
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>合理目標買進區間</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>合理目標買進區間</div>
             <div style={{ fontSize: '16px', fontWeight: 900, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
               {summary.tradeDecision.targetBuyRange[0]} ~ {summary.tradeDecision.targetBuyRange[1]} 元
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>當前安全邊際 (Margin of Safety)</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>當前安全邊際 (Margin of Safety)</div>
             <div
               style={{
                 fontSize: '16px',
@@ -487,7 +487,7 @@ export const ExecutiveSummarySection: React.FC<ExecutiveSummarySectionProps> = (
           <div style={{ fontSize: '12px', fontWeight: 700, color: '#ef4444', marginBottom: '6px' }}>
             🚨 論點失效停損條件 (一旦觸發立即無條件離場)：
           </div>
-          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             {summary.tradeDecision.invalidationConditions.map((cond, idx) => (
               <li key={idx}>{cond}</li>
             ))}

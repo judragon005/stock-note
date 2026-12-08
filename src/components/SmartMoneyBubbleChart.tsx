@@ -329,14 +329,13 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
   return (
     <div
       style={{
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 15, 29, 0.95) 100%)',
-        border: '1px solid rgba(51, 65, 85, 0.4)',
+        background: 'var(--bg-card, #111114)',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         borderRadius: '16px',
         padding: '20px',
         color: '#ffffff',
         fontFamily: 'system-ui, -apple-system, sans-serif',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
-        backdropFilter: 'blur(12px)',
       }}
     >
       {/* 頂部資訊與導引切換 */}
@@ -394,7 +393,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: showGuide ? 'rgba(59, 130, 246, 0.2)' : 'rgba(30, 41, 59, 0.6)',
+            background: showGuide ? 'rgba(59, 130, 246, 0.2)' : 'rgba(24, 24, 27, 0.75)',
             border: '1px solid rgba(59, 130, 246, 0.35)',
             borderRadius: '10px',
             padding: '6px 12px',
@@ -418,7 +417,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
             gap: '12px',
-            background: 'rgba(30, 41, 59, 0.45)',
+            background: 'rgba(24, 24, 27, 0.65)',
             border: '1px solid rgba(59, 130, 246, 0.25)',
             borderRadius: '12px',
             padding: '14px',
@@ -465,8 +464,8 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
           width: '100%',
           overflow: 'hidden',
           borderRadius: '12px',
-          background: 'rgba(10, 15, 29, 0.6)',
-          border: '1px solid rgba(51, 65, 85, 0.3)',
+          background: 'rgba(9, 9, 11, 0.9)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
         <svg
@@ -522,7 +521,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             y1={height / 2}
             x2={width - padding}
             y2={height / 2}
-            stroke="rgba(148, 163, 184, 0.25)"
+            stroke="rgba(255, 255, 255, 0.12)"
             strokeWidth="1.5"
             strokeDasharray="4 4"
           />
@@ -531,7 +530,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             y1={padding}
             x2={width / 2}
             y2={height - padding}
-            stroke="rgba(148, 163, 184, 0.25)"
+            stroke="rgba(255, 255, 255, 0.12)"
             strokeWidth="1.5"
             strokeDasharray="4 4"
           />
@@ -590,8 +589,8 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             x={width - padding}
             y={height / 2 - 8}
             textAnchor="end"
-            fill="#94a3b8"
-            fontSize="11"
+            fill="#82828b"
+            fontSize="12"
             fontWeight="600"
           >
             價格強勢上漲 ▶
@@ -600,8 +599,8 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             x={padding}
             y={height / 2 - 8}
             textAnchor="start"
-            fill="#94a3b8"
-            fontSize="11"
+            fill="#82828b"
+            fontSize="12"
             fontWeight="600"
           >
             ◀ 價格重挫回檔
@@ -610,8 +609,8 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             x={width / 2 + 10}
             y={padding + 12}
             textAnchor="start"
-            fill="#94a3b8"
-            fontSize="11"
+            fill="#82828b"
+            fontSize="12"
             fontWeight="600"
           >
             ▲ 大機構聰明錢瘋狂買進
@@ -620,8 +619,8 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             x={width / 2 + 10}
             y={height - padding - 6}
             textAnchor="start"
-            fill="#94a3b8"
-            fontSize="11"
+            fill="#82828b"
+            fontSize="12"
             fontWeight="600"
           >
             ▼ 大機構聰明錢大舉倒貨
@@ -716,7 +715,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                       x={cx + currentRadius - 2}
                       y={cy - currentRadius + 3}
                       fill="#eab308"
-                      fontSize="10"
+                      fontSize="12"
                       fontWeight="900"
                       textAnchor="middle"
                       dominantBaseline="central"
@@ -749,7 +748,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#ffffff"
-                  fontSize={b.radius >= 28 ? '11' : '10'}
+                  fontSize={b.radius >= 28 ? '13' : '12'}
                   fontWeight="800"
                   pointerEvents="none"
                   style={{
@@ -765,7 +764,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#e2e8f0"
-                  fontSize="9"
+                  fontSize="12"
                   fontWeight="600"
                   pointerEvents="none"
                   style={{
@@ -804,12 +803,11 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
               onClick={(e) => e.stopPropagation()}
               style={{
                 ...tooltipStyle,
-                background: 'rgba(15, 23, 42, 0.95)',
+                background: 'rgba(17, 17, 20, 0.96)',
                 border: `1px solid ${getBubbleStrokeColor(activeBubble, colorTheme)}`,
                 borderRadius: '12px',
                 padding: '14px',
                 boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
-                backdropFilter: 'blur(16px)',
                 transition: 'top 0.25s ease, bottom 0.25s ease, left 0.25s ease, right 0.25s ease',
               }}
             >
@@ -824,7 +822,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                     background: 'rgba(234, 179, 8, 0.12)',
                     border: '1px solid rgba(234, 179, 8, 0.35)',
                     borderRadius: '6px',
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
                     color: '#facc15',
                     marginBottom: '8px',
@@ -865,7 +863,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                   </span>
                   <span
                     style={{
-                      fontSize: '0.7rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                       padding: '1px 6px',
                       borderRadius: '4px',
@@ -881,7 +879,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                   {activeBubble.synergyLabel && (
                     <span
                       style={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.75rem',
                         fontWeight: 700,
                         padding: '2px 6px',
                         borderRadius: '6px',
@@ -895,7 +893,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                   )}
                   <span
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                       padding: '2px 8px',
                       borderRadius: '6px',
@@ -1039,7 +1037,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                       background: 'rgba(59, 130, 246, 0.2)',
                       border: '1px solid rgba(59, 130, 246, 0.4)',
                       color: '#93c5fd',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -1062,7 +1060,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                       background: 'rgba(245, 158, 11, 0.2)',
                       border: '1px solid rgba(245, 158, 11, 0.4)',
                       color: '#fde68a',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -1085,7 +1083,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                       background: 'rgba(168, 85, 247, 0.2)',
                       border: '1px solid rgba(168, 85, 247, 0.4)',
                       color: '#d8b4fe',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -1108,7 +1106,7 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
                       background: 'rgba(16, 185, 129, 0.2)',
                       border: '1px solid rgba(16, 185, 129, 0.4)',
                       color: '#6ee7b7',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -1133,9 +1131,9 @@ export const SmartMoneyBubbleChart: React.FC<SmartMoneyBubbleChartProps> = ({
             gap: '12px',
             marginTop: '16px',
             padding: '12px 16px',
-            background: 'rgba(30, 41, 59, 0.4)',
+            background: 'rgba(24, 24, 27, 0.75)',
             borderRadius: '12px',
-            border: '1px solid rgba(51, 65, 85, 0.3)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
           {/* 播放 / 暫停 / 速度 */}
