@@ -214,7 +214,7 @@ export const TreemapChart: React.FC<TreemapChartProps> = ({
               display: 'inline-flex',
               padding: '3px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(15, 23, 42, 0.6)',
+              backgroundColor: 'rgba(17, 17, 20, 0.6)',
               border: '1px solid rgba(255, 255, 255, 0.1)',
             }}
           >
@@ -267,7 +267,7 @@ export const TreemapChart: React.FC<TreemapChartProps> = ({
           height: 'auto',
           borderRadius: '12px',
           overflow: 'hidden',
-          background: 'rgba(15, 23, 42, 0.6)',
+          background: 'rgba(17, 17, 20, 0.6)',
           border: '1px solid var(--border-color, rgba(255, 255, 255, 0.1))',
         }}
       >
@@ -368,7 +368,7 @@ export const TreemapChart: React.FC<TreemapChartProps> = ({
             left: '12px',
             padding: '8px 14px',
             borderRadius: '8px',
-            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            backgroundColor: 'rgba(17, 17, 20, 0.92)',
             border: '1px solid rgba(255, 255, 255, 0.15)',
             color: '#fff',
             fontSize: '12px',

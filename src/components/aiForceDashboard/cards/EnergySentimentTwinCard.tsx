@@ -147,10 +147,9 @@ export const EnergySentimentTwinCard: React.FC<EnergySentimentTwinCardProps> = (
         height: '100%',
         boxSizing: 'border-box',
         padding: '12px 14px',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
-        backdropFilter: 'blur(10px)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
       }}
     >
@@ -168,7 +167,7 @@ export const EnergySentimentTwinCard: React.FC<EnergySentimentTwinCardProps> = (
             style={{
               padding: '2px 5px',
               borderRadius: '4px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -209,7 +208,7 @@ export const EnergySentimentTwinCard: React.FC<EnergySentimentTwinCardProps> = (
       {/* 上半段：Card 10 AI 多空能量條 */}
       <div
         style={{
-          background: 'rgba(15, 23, 42, 0.5)',
+          background: 'rgba(17, 17, 20, 0.5)',
           padding: '8px 10px',
           borderRadius: '8px',
           border: '1px solid rgba(255, 255, 255, 0.05)',
@@ -244,7 +243,7 @@ export const EnergySentimentTwinCard: React.FC<EnergySentimentTwinCardProps> = (
             width: '100%',
             borderRadius: '999px',
             overflow: 'hidden',
-            background: 'rgba(30, 41, 59, 0.8)',
+            background: 'rgba(24, 24, 27, 0.8)',
           }}
         >
           <div
@@ -296,7 +295,7 @@ export const EnergySentimentTwinCard: React.FC<EnergySentimentTwinCardProps> = (
       {/* 下半段：Card 13 市場情緒概況 */}
       <div
         style={{
-          background: 'rgba(15, 23, 42, 0.5)',
+          background: 'rgba(17, 17, 20, 0.5)',
           padding: '6px 8px',
           borderRadius: '8px',
           border: '1px solid rgba(255, 255, 255, 0.05)',

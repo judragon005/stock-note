@@ -84,7 +84,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
           className="card"
           style={{
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid rgba(34, 197, 94, 0.3)',
           }}
         >
@@ -95,7 +95,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
                 🔥 箱頂突破區 ({breakoutUpItems.length})
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>主升段動能表態</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>主升段動能表態</span>
           </div>
 
           {breakoutUpItems.length === 0 ? (
@@ -123,7 +123,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
           className="card"
           style={{
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid rgba(56, 189, 248, 0.3)',
           }}
         >
@@ -134,7 +134,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
                 🚀 底穿上反轉區 ({bottomPenetrationItems.length})
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>假跌破強勢收腳</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>假跌破強勢收腳</span>
           </div>
 
           {bottomPenetrationItems.length === 0 ? (
@@ -162,7 +162,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
           className="card"
           style={{
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid rgba(234, 179, 8, 0.3)',
           }}
         >
@@ -173,7 +173,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
                 ⚡ 布林極致收縮區 ({bollingerSqueezeItems.length})
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>帶寬 ≤ 8% 變盤在即</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>帶寬 ≤ 8% 變盤在即</span>
           </div>
 
           {bollingerSqueezeItems.length === 0 ? (
@@ -201,7 +201,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
           className="card"
           style={{
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid rgba(239, 68, 68, 0.3)',
           }}
         >
@@ -212,7 +212,7 @@ export const DarvasQuadrantGrid: React.FC<DarvasQuadrantGridProps> = ({
                 ⚠️ 跌破箱底警戒區 ({breakoutDownItems.length})
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>空頭破位嚴禁摸底</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>空頭破位嚴禁摸底</span>
           </div>
 
           {breakoutDownItems.length === 0 ? (

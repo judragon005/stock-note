@@ -45,7 +45,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
       style={{
         padding: '12px 16px',
         marginBottom: '16px',
-        background: 'rgba(15, 23, 42, 0.72)',
+        background: 'rgba(17, 17, 20, 0.72)',
         border: '1px solid rgba(168, 85, 247, 0.25)',
       }}
     >
@@ -69,7 +69,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
               style={{
                 background: 'rgba(168, 85, 247, 0.18)',
                 color: '#c084fc',
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
               }}
             >
               已釘選 {pins.length} 組模型決策
@@ -105,7 +105,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
               padding: '8px 12px',
               borderRadius: '8px',
               border: '1px solid rgba(148, 163, 184, 0.3)',
-              background: 'var(--bg-primary, #0f172a)',
+              background: 'var(--bg-primary, #111114)',
               color: 'var(--text-primary)',
               fontSize: '0.8rem',
               fontFamily: 'monospace',
@@ -152,7 +152,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
                   background:
                     soxBreached || taiexBreached
                       ? 'rgba(239, 68, 68, 0.14)'
-                      : 'rgba(30, 41, 59, 0.85)',
+                      : 'rgba(24, 24, 27, 0.85)',
                   border:
                     soxBreached || taiexBreached
                       ? '1px solid var(--loss-color)'
@@ -165,7 +165,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
                     style={{
                       background: 'rgba(168, 85, 247, 0.2)',
                       color: '#d8b4fe',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                     }}
                   >
@@ -176,7 +176,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
                     style={{
                       background: 'rgba(59, 130, 246, 0.18)',
                       color: '#60a5fa',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                     }}
                   >
@@ -188,7 +188,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
                       style={{
                         background: 'rgba(245, 158, 11, 0.2)',
                         color: '#fbbf24',
-                        fontSize: '0.72rem',
+                        fontSize: '0.75rem',
                         fontWeight: 700,
                       }}
                     >
@@ -202,7 +202,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
                     <span
                       className="mono"
                       style={{
-                        fontSize: '0.74rem',
+                        fontSize: '0.75rem',
                         color: soxBreached ? 'var(--loss-color)' : 'var(--text-secondary)',
                         fontWeight: soxBreached ? 800 : 500,
                       }}
@@ -215,7 +215,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
                     <span
                       className="mono"
                       style={{
-                        fontSize: '0.74rem',
+                        fontSize: '0.75rem',
                         color: taiexBreached ? 'var(--loss-color)' : 'var(--text-secondary)',
                         fontWeight: taiexBreached ? 800 : 500,
                       }}

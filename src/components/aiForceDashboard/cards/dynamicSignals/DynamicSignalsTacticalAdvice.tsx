@@ -26,7 +26,7 @@ export const DynamicSignalsTacticalAdvice: React.FC<DynamicSignalsTacticalAdvice
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: '5px 8px',
-          background: 'rgba(30, 41, 59, 0.45)',
+          background: 'rgba(24, 24, 27, 0.45)',
           borderRadius: '6px',
           fontSize: '0.75rem',
           color: '#cbd5e1',
@@ -60,7 +60,7 @@ export const DynamicSignalsTacticalAdvice: React.FC<DynamicSignalsTacticalAdvice
         style={{
           padding: '8px 10px',
           borderRadius: '6px',
-          background: 'rgba(15, 23, 42, 0.6)',
+          background: 'rgba(17, 17, 20, 0.6)',
           borderLeft: `3px solid ${verdictColor}`,
           fontSize: '0.75rem',
           lineHeight: 1.55,

@@ -52,10 +52,9 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
-        backdropFilter: 'blur(10px)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
       }}
     >
@@ -75,7 +74,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
             style={{
               padding: '2px 6px',
               borderRadius: '5px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -179,7 +178,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 1: 即時折溢價率 */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(139, 92, 246, 0.15)',
@@ -213,7 +212,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 2: 總費用率 */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(59, 130, 246, 0.15)',
@@ -228,7 +227,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 3: 年化配息率 */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(16, 185, 129, 0.15)',
@@ -246,7 +245,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 1: 市銷率 (PS) */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(245, 158, 11, 0.25)',
@@ -266,7 +265,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 2: 股價淨值比 PB */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(59, 130, 246, 0.15)',
@@ -281,7 +280,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 3: 年化現金殖利率 (美股虧損股仍須保留 30% 稅後殖利率) */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(16, 185, 129, 0.15)',
@@ -314,7 +313,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 1: 本益比 (Forward PE 優先或 PE) */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(139, 92, 246, 0.15)',
@@ -333,7 +332,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 2: 股價淨值比 PB */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(59, 130, 246, 0.15)',
@@ -348,7 +347,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 3: 扣除 30% IRS 稅後殖利率 */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(16, 185, 129, 0.15)',
@@ -373,7 +372,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 1: 本益比 PE */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(139, 92, 246, 0.15)',
@@ -388,7 +387,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 2: 股價淨值比 PB */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(59, 130, 246, 0.15)',
@@ -403,7 +402,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     {/* 格 3: 年化現金殖利率 */}
                     <div
                       style={{
-                        background: 'rgba(15, 23, 42, 0.55)',
+                        background: 'rgba(17, 17, 20, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '8px',
                         border: '1px solid rgba(16, 185, 129, 0.15)',
@@ -428,7 +427,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     justifyContent: 'space-between',
                     padding: '4px 8px',
                     borderRadius: '6px',
-                    background: 'rgba(30, 41, 59, 0.45)',
+                    background: 'rgba(24, 24, 27, 0.45)',
                     border: '1px solid rgba(255, 255, 255, 0.05)',
                     fontSize: '0.78rem',
                     marginBottom: '8px',
@@ -479,7 +478,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     height: '8px',
                     width: '100%',
                     borderRadius: '999px',
-                    background: 'rgba(30, 41, 59, 0.8)',
+                    background: 'rgba(24, 24, 27, 0.8)',
                     gap: '2px',
                   }}
                 >
@@ -571,7 +570,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     gap: '8px',
                     padding: '10px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(15, 23, 42, 0.55)',
+                    background: 'rgba(17, 17, 20, 0.55)',
                     border: '1px solid rgba(56, 189, 248, 0.16)',
                     marginBottom: '10px',
                     fontSize: '0.78rem',
@@ -591,7 +590,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
                     <div
                       style={{
-                        background: 'rgba(30, 41, 59, 0.55)',
+                        background: 'rgba(24, 24, 27, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '6px',
                         textAlign: 'center',
@@ -606,7 +605,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     </div>
                     <div
                       style={{
-                        background: 'rgba(30, 41, 59, 0.55)',
+                        background: 'rgba(24, 24, 27, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '6px',
                         textAlign: 'center',
@@ -621,7 +620,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     </div>
                     <div
                       style={{
-                        background: 'rgba(30, 41, 59, 0.55)',
+                        background: 'rgba(24, 24, 27, 0.55)',
                         padding: '6px 8px',
                         borderRadius: '6px',
                         textAlign: 'center',
@@ -697,7 +696,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     gap: '6px',
                     padding: '5px 8px',
                     borderRadius: '6px',
-                    background: 'rgba(15, 23, 42, 0.55)',
+                    background: 'rgba(17, 17, 20, 0.55)',
                     border: '1px solid rgba(255, 255, 255, 0.08)',
                     fontSize: '0.78rem',
                     marginBottom: '8px',

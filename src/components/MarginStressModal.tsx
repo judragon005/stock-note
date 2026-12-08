@@ -97,7 +97,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
       maxWidth="840px"
       ariaLabel="質押維持率極端壓力測試與黑天鵝模擬"
       contentStyle={{
-        backgroundColor: 'var(--bg-card, #1e293b)',
+        backgroundColor: 'var(--bg-card, #18181b)',
         border: '1px solid var(--border-color, rgba(255,255,255,0.1))',
         borderRadius: '16px',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
@@ -111,7 +111,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(17, 17, 20, 0.6)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -162,7 +162,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
               style={{
                 textAlign: 'center',
                 padding: '40px 20px',
-                backgroundColor: 'rgba(30, 41, 59, 0.5)',
+                backgroundColor: 'rgba(24, 24, 27, 0.5)',
                 borderRadius: '12px',
                 border: '1px dashed var(--border-color, rgba(255,255,255,0.15))',
               }}
@@ -188,7 +188,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                 {/* 1. 當前靜態維持率 */}
                 <div
                   style={{
-                    backgroundColor: 'rgba(30, 41, 59, 0.7)',
+                    backgroundColor: 'rgba(24, 24, 27, 0.7)',
                     padding: '16px',
                     borderRadius: '12px',
                     border: '1px solid rgba(255,255,255,0.08)',
@@ -200,7 +200,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                     </span>
                     <span
                       style={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.75rem',
                         padding: '2px 8px',
                         borderRadius: '6px',
                         border: '1px solid',
@@ -221,7 +221,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                 {/* 2. 模擬壓力後維持率 */}
                 <div
                   style={{
-                    backgroundColor: 'rgba(30, 41, 59, 0.7)',
+                    backgroundColor: 'rgba(24, 24, 27, 0.7)',
                     padding: '16px',
                     borderRadius: '12px',
                     border: `1px solid ${stressedMaintenanceRatio < 130 ? 'rgba(239, 68, 68, 0.5)' : 'rgba(255,255,255,0.08)'}`,
@@ -233,7 +233,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                     </span>
                     <span
                       style={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.75rem',
                         padding: '2px 8px',
                         borderRadius: '6px',
                         border: '1px solid',
@@ -261,7 +261,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                 {/* 3. 最大耐受跌幅 */}
                 <div
                   style={{
-                    backgroundColor: 'rgba(30, 41, 59, 0.7)',
+                    backgroundColor: 'rgba(24, 24, 27, 0.7)',
                     padding: '16px',
                     borderRadius: '12px',
                     border: '1px solid rgba(255,255,255,0.08)',
@@ -311,7 +311,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                         style={{
                           padding: '10px',
                           borderRadius: '10px',
-                          backgroundColor: isSelected ? 'rgba(239, 68, 68, 0.2)' : 'rgba(30, 41, 59, 0.6)',
+                          backgroundColor: isSelected ? 'rgba(239, 68, 68, 0.2)' : 'rgba(24, 24, 27, 0.6)',
                           border: `1px solid ${isSelected ? '#ef4444' : 'rgba(255, 255, 255, 0.1)'}`,
                           color: '#f8fafc',
                           textAlign: 'left',
@@ -329,7 +329,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                           <span className="mono" style={{ fontSize: '1.05rem', fontWeight: 800, color: r.stressedMaintenanceRatio < 130 ? '#f43f5e' : r.stressedMaintenanceRatio < 160 ? '#fbbf24' : '#38bdf8' }}>
                             {r.stressedMaintenanceRatio.toFixed(1)}%
                           </span>
-                          <span style={{ fontSize: '0.65rem', color: '#94a3b8' }}>
+                          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                             {r.statusInfo.label.split(' ')[0]}
                           </span>
                         </div>
@@ -342,7 +342,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
               {/* 動態壓力模擬滑桿控制區 */}
               <div
                 style={{
-                  backgroundColor: 'rgba(15, 23, 42, 0.6)',
+                  backgroundColor: 'rgba(17, 17, 20, 0.6)',
                   padding: '20px',
                   borderRadius: '12px',
                   border: '1px solid rgba(255,255,255,0.08)',
@@ -528,7 +528,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
               {/* Spec 0183: 股票解質領回變現試算 (Unpledge & Liquidation Calculator) */}
               <div
                 style={{
-                  backgroundColor: 'rgba(30, 41, 59, 0.7)',
+                  backgroundColor: 'rgba(24, 24, 27, 0.7)',
                   padding: '16px 20px',
                   borderRadius: '12px',
                   border: '1px solid rgba(56, 189, 248, 0.25)',
@@ -558,7 +558,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                         padding: '6px 10px',
                         borderRadius: '6px',
                         border: '1px solid var(--border-color)',
-                        backgroundColor: 'var(--bg-input, #0f172a)',
+                        backgroundColor: 'var(--bg-input, #111114)',
                         color: '#f8fafc',
                         width: '130px',
                         fontSize: '0.85rem',
@@ -607,7 +607,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                   <div style={{ borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                       <thead>
-                        <tr style={{ backgroundColor: 'rgba(15, 23, 42, 0.8)', color: '#94a3b8', textAlign: 'left' }}>
+                        <tr style={{ backgroundColor: 'rgba(17, 17, 20, 0.8)', color: '#94a3b8', textAlign: 'left' }}>
                           <th style={{ padding: '8px 12px' }}>擔保標的</th>
                           <th style={{ padding: '8px 12px' }}>當前現價</th>
                           <th style={{ padding: '8px 12px' }}>佔擔保比重</th>
@@ -623,7 +623,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                             key={item.symbol}
                             style={{
                               borderTop: '1px solid rgba(255,255,255,0.05)',
-                              backgroundColor: 'rgba(30, 41, 59, 0.4)',
+                              backgroundColor: 'rgba(24, 24, 27, 0.4)',
                             }}
                           >
                             <td style={{ padding: '8px 12px', fontWeight: 600, color: '#f8fafc' }}>
@@ -670,14 +670,14 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                       <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ef4444', marginTop: '2px' }}>
                         NT$ {matrixResult.escapePlanFor166.repayPrincipalCashTWD.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px' }}>最省現金，直接縮減債務</div>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>最省現金，直接縮減債務</div>
                     </div>
                     <div style={{ backgroundColor: 'rgba(0,0,0,0.3)', padding: '12px', borderRadius: '8px' }}>
                       <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>方案 B: 補充現金擔保品 (增加分子)</div>
                       <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#38bdf8', marginTop: '2px' }}>
                         NT$ {matrixResult.escapePlanFor166.depositCashCollateralTWD.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px' }}>匯入擔保品專戶，本金不變</div>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>匯入擔保品專戶，本金不變</div>
                     </div>
                     {matrixResult.escapePlanFor166.additionalSharesRequired.length > 0 && (
                       <div style={{ backgroundColor: 'rgba(0,0,0,0.3)', padding: '12px', borderRadius: '8px' }}>
@@ -685,7 +685,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                         <div className="mono" style={{ fontSize: '1.1rem', fontWeight: 800, color: '#a78bfa', marginTop: '2px' }}>
                           加質 {matrixResult.escapePlanFor166.additionalSharesRequired[0].name} {matrixResult.escapePlanFor166.additionalSharesRequired[0].shares.toLocaleString()} 股
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px' }}>以在庫現股辦理質權設定</div>
+                        <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>以在庫現股辦理質權設定</div>
                       </div>
                     )}
                   </div>
@@ -707,7 +707,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                   >
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                       <thead>
-                        <tr style={{ backgroundColor: 'rgba(15, 23, 42, 0.8)', color: '#94a3b8', textAlign: 'left' }}>
+                        <tr style={{ backgroundColor: 'rgba(17, 17, 20, 0.8)', color: '#94a3b8', textAlign: 'left' }}>
                           <th style={{ padding: '8px 12px' }}>標的代碼/名稱</th>
                           <th style={{ padding: '8px 12px' }}>質押股數</th>
                           <th style={{ padding: '8px 12px' }}>當前現價</th>
@@ -722,7 +722,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                             key={item.symbol}
                             style={{
                               borderTop: '1px solid rgba(255,255,255,0.05)',
-                              backgroundColor: 'rgba(30, 41, 59, 0.4)',
+                              backgroundColor: 'rgba(24, 24, 27, 0.4)',
                             }}
                           >
                             <td style={{ padding: '8px 12px', fontWeight: 600, color: '#f8fafc' }}>
@@ -778,7 +778,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
             borderTop: '1px solid var(--border-color, rgba(255,255,255,0.1))',
             display: 'flex',
             justifyContent: 'flex-end',
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(17, 17, 20, 0.6)',
           }}
         >
           <button

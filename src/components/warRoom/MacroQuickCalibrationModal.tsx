@@ -193,7 +193,7 @@ export const MacroQuickCalibrationModal: React.FC<MacroQuickCalibrationModalProp
     padding: '8px 12px',
     borderRadius: '8px',
     border: '1px solid rgba(148, 163, 184, 0.25)',
-    background: 'var(--bg-primary, #0f172a)',
+    background: 'var(--bg-primary, #111114)',
     color: 'var(--text-primary)',
     fontSize: '0.85rem',
   };
@@ -208,7 +208,7 @@ export const MacroQuickCalibrationModal: React.FC<MacroQuickCalibrationModalProp
       padding="0"
       ariaLabel="宏觀指標快速校準"
       contentStyle={{
-        background: 'var(--bg-secondary, #1e293b)',
+        background: 'var(--bg-secondary, #18181b)',
         borderRadius: '16px',
         border: '1px solid rgba(148, 163, 184, 0.2)',
         boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
@@ -428,7 +428,7 @@ export const MacroQuickCalibrationModal: React.FC<MacroQuickCalibrationModalProp
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '10px', marginBottom: '18px' }}>
             {EXTRA_CALIBRATION_FIELDS.map((f) => (
               <div key={f.key}>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
                   {f.label}
                 </label>
                 <input

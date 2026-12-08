@@ -473,10 +473,9 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(20, 30, 50, 0.8) 100%)',
+        background: 'var(--bg-card)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
-        backdropFilter: 'blur(10px)',
         boxShadow: '0 4px 18px rgba(0, 0, 0, 0.35)',
         position: 'relative',
       }}
@@ -532,7 +531,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              background: 'rgba(30, 41, 59, 0.8)',
+              background: 'rgba(24, 24, 27, 0.8)',
               padding: '2px 4px',
               borderRadius: '6px',
               border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -575,7 +574,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              background: 'rgba(30, 41, 59, 0.8)',
+              background: 'rgba(24, 24, 27, 0.8)',
               padding: '2px 4px',
               borderRadius: '6px',
               border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -644,7 +643,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              background: 'rgba(30, 41, 59, 0.8)',
+              background: 'rgba(24, 24, 27, 0.8)',
               padding: '2px 4px',
               borderRadius: '6px',
               border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -712,7 +711,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                   top: '100%',
                   right: 0,
                   marginTop: '4px',
-                  background: 'rgba(15, 23, 42, 0.95)',
+                  background: 'rgba(17, 17, 20, 0.95)',
                   border: '1px solid rgba(59, 130, 246, 0.35)',
                   borderRadius: '8px',
                   boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
@@ -722,7 +721,6 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                   flexDirection: 'column',
                   gap: '4px',
                   minWidth: '150px',
-                  backdropFilter: 'blur(10px)',
                 }}
               >
                 <button
@@ -789,7 +787,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             gap: '10px',
             fontSize: '0.75rem',
             padding: '4px 8px',
-            background: isHovering ? 'rgba(30, 41, 59, 0.9)' : 'rgba(30, 41, 59, 0.5)',
+            background: isHovering ? 'rgba(24, 24, 27, 0.9)' : 'rgba(24, 24, 27, 0.5)',
             borderRadius: '6px',
             marginBottom: '6px',
             border: isHovering
@@ -865,7 +863,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             justifyContent: 'center',
             minHeight: '260px',
             width: '100%',
-            background: 'rgba(15, 23, 42, 0.45)',
+            background: 'rgba(17, 17, 20, 0.45)',
             borderRadius: '10px',
             border: '1px dashed rgba(59, 130, 246, 0.25)',
             gap: '10px',

@@ -175,10 +175,9 @@ export const HealthSummaryCard: React.FC<HealthSummaryCardProps> = ({ data, mark
         flexDirection: 'column',
         height: '100%',
         padding: '10px 12px',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(20, 30, 52, 0.78) 100%)',
+        background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.82) 0%, rgba(20, 30, 52, 0.78) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(59, 130, 246, 0.25)',
-        backdropFilter: 'blur(10px)',
         boxShadow: '0 4px 18px rgba(0, 0, 0, 0.35)',
       }}
     >

@@ -314,10 +314,9 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
           flexDirection: 'column',
           height: '100%',
           padding: '16px',
-          background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(20, 30, 52, 0.78) 100%)',
+          background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.82) 0%, rgba(20, 30, 52, 0.78) 100%)',
           borderRadius: '14px',
           border: '1px solid rgba(59, 130, 246, 0.25)',
-          backdropFilter: 'blur(10px)',
           boxShadow: '0 4px 18px rgba(0, 0, 0, 0.35)',
         }}
       >
@@ -378,7 +377,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
         >
           <div
             style={{
-              background: 'rgba(15, 23, 42, 0.55)',
+              background: 'rgba(17, 17, 20, 0.55)',
               padding: '8px 10px',
               borderRadius: '8px',
               border: '1px solid rgba(59, 130, 246, 0.2)',
@@ -392,7 +391,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
 
           <div
             style={{
-              background: 'rgba(15, 23, 42, 0.55)',
+              background: 'rgba(17, 17, 20, 0.55)',
               padding: '8px 10px',
               borderRadius: '8px',
               border: '1px solid rgba(56, 189, 248, 0.2)',
@@ -406,7 +405,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
 
           <div
             style={{
-              background: 'rgba(15, 23, 42, 0.55)',
+              background: 'rgba(17, 17, 20, 0.55)',
               padding: '8px 10px',
               borderRadius: '8px',
               border: '1px solid rgba(148, 163, 184, 0.2)',
@@ -428,7 +427,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             justifyContent: 'center',
             padding: '10px 12px',
             borderRadius: '8px',
-            background: 'rgba(30, 41, 59, 0.5)',
+            background: 'rgba(24, 24, 27, 0.5)',
             border: '1px solid rgba(255, 255, 255, 0.05)',
             gap: '4px',
           }}
@@ -469,10 +468,9 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
-        backdropFilter: 'blur(10px)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
       }}
     >
@@ -492,7 +490,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             style={{
               padding: '2px 6px',
               borderRadius: '5px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -541,7 +539,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            background: 'rgba(15, 23, 42, 0.45)',
+            background: 'rgba(17, 17, 20, 0.45)',
             borderRadius: '10px',
             border: '1px dashed rgba(148, 163, 184, 0.25)',
             color: '#94a3b8',
@@ -652,7 +650,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
                 cy={projectCumulativeToY(history[0].cumulativeTotalShares, scales, chartHeight, padding)}
                 r="4"
                 fill="#fbbf24"
-                stroke="#0f172a"
+                stroke="#111114"
                 strokeWidth="1.5"
               />
             )}
@@ -665,7 +663,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             display: 'flex',
             flexDirection: 'column',
             overflowX: 'auto',
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: 'rgba(17, 17, 20, 0.55)',
             borderRadius: '8px',
             padding: '6px 8px',
             border: '1px solid rgba(255, 255, 255, 0.06)',
@@ -733,7 +731,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
           marginTop: '10px',
           padding: '6px 10px',
           borderRadius: '8px',
-          background: 'rgba(30, 41, 59, 0.45)',
+          background: 'rgba(24, 24, 27, 0.45)',
           border: '1px solid rgba(59, 130, 246, 0.15)',
         }}
       >

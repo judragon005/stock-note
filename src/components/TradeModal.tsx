@@ -603,7 +603,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 {accounts
                   .filter((acc) => acc.market === market)
                   .map((acc) => (
-                    <option key={acc.id} value={acc.id} style={{ background: '#1e293b', color: '#ffffff' }}>
+                    <option key={acc.id} value={acc.id} style={{ background: '#18181b', color: '#ffffff' }}>
                       {acc.name}
                     </option>
                   ))}
@@ -659,7 +659,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 <label style={{ fontSize: '0.78rem', color: '#38bdf8', fontWeight: 700, margin: 0 }}>
                   🎯 交易初衷（用以啟動紀律防護與凹單攔截）
                 </label>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                   {intent === 'SWING' ? '超過 60 天虧損 >15% 將啟動凹單警報' : intent === 'DIVIDEND' ? '長期存股領息，豁免凹單警示' : '短線當沖快進出'}
                 </span>
               </div>
@@ -678,7 +678,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                       padding: '6px 8px',
                       borderRadius: '8px',
                       border: '1px solid ' + (intent === item.key ? 'rgba(255,255,255,0.4)' : 'transparent'),
-                      background: intent === item.key ? item.activeBg : 'rgba(15, 23, 42, 0.6)',
+                      background: intent === item.key ? item.activeBg : 'rgba(17, 17, 20, 0.6)',
                       color: intent === item.key ? '#fff' : 'var(--text-secondary)',
                       fontSize: '0.78rem',
                       fontWeight: intent === item.key ? 700 : 500,
@@ -694,7 +694,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
           )}
 
           {/* Corporate Actions Tabs */}
-          <div style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', marginBottom: '8px' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.4)', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color)', marginBottom: '8px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
                 🏢 常規公司行動 (Standard Actions)
@@ -715,7 +715,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     padding: '6px 4px',
                     borderRadius: '6px',
                     border: '1px solid var(--border-color)',
-                    background: type === item.key ? '#6366f1' : 'rgba(15, 23, 42, 0.6)',
+                    background: type === item.key ? '#6366f1' : 'rgba(17, 17, 20, 0.6)',
                     color: type === item.key ? '#fff' : 'var(--text-secondary)',
                     fontSize: '0.75rem',
                     fontWeight: 600,
@@ -729,7 +729,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
           </div>
 
           {/* Special Corporate Actions Tabs */}
-          <div style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.4)', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#ec4899' }}>
                 ⚡ 特殊公司行動 (Special Events)
@@ -751,9 +751,9 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     padding: '6px 4px',
                     borderRadius: '6px',
                     border: '1px solid var(--border-color)',
-                    background: type === item.key ? '#db2777' : 'rgba(15, 23, 42, 0.6)',
+                    background: type === item.key ? '#db2777' : 'rgba(17, 17, 20, 0.6)',
                     color: type === item.key ? '#fff' : 'var(--text-secondary)',
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -794,7 +794,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                 標的代碼 (Ticker)
               </label>
-              <span style={{ fontSize: '0.7rem', color: 'var(--primary-color)', display: 'flex', alignItems: 'center', gap: '2px' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--primary-color)', display: 'flex', alignItems: 'center', gap: '2px' }}>
                 <Sparkles size={11} /> 智慧建議
               </span>
             </div>
@@ -827,8 +827,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   left: 0,
                   right: 0,
                   marginTop: '4px',
-                  background: 'rgba(15, 23, 42, 0.95)',
-                  backdropFilter: 'blur(12px)',
+                  background: 'rgba(17, 17, 20, 0.95)',
                   border: '1px solid var(--border-color)',
                   borderRadius: '8px',
                   boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
@@ -861,7 +860,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                         {item.name}
                       </span>
                     </div>
-                    <span className={`badge ${item.market === 'TW' ? 'badge-tw' : 'badge-us'}`} style={{ fontSize: '0.65rem' }}>
+                    <span className={`badge ${item.market === 'TW' ? 'badge-tw' : 'badge-us'}`} style={{ fontSize: '0.75rem' }}>
                       {item.market}
                     </span>
                   </div>
@@ -893,7 +892,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               </span>
             </div>
             {asOfShares === 0 && (
-              <span style={{ color: '#f59e0b', fontSize: '0.72rem' }}>⚠️ 該日期前尚無買入持股</span>
+              <span style={{ color: '#f59e0b', fontSize: '0.75rem' }}>⚠️ 該日期前尚無買入持股</span>
             )}
           </div>
         )}
@@ -980,7 +979,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               marginBottom: '16px',
               borderRadius: '10px',
               border: '1px solid rgba(59, 130, 246, 0.25)',
-              background: 'rgba(15, 23, 42, 0.6)',
+              background: 'rgba(17, 17, 20, 0.6)',
               overflow: 'hidden',
             }}
           >
@@ -1008,7 +1007,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 {(stopLossPrice || takeProfitPrice || entryReason) && (
                   <span
                     style={{
-                      fontSize: '0.7rem',
+                      fontSize: '0.75rem',
                       background: 'rgba(16, 185, 129, 0.2)',
                       color: '#34d399',
                       padding: '2px 6px',
@@ -1097,7 +1096,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     {parseFloat(price) > 0 && parseFloat(stopLossPrice) > 0 && (
                       <div
                         style={{
-                          fontSize: '0.72rem',
+                          fontSize: '0.75rem',
                           color: '#f87171',
                           marginTop: '4px',
                           textAlign: 'right',
@@ -1148,7 +1147,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     {parseFloat(price) > 0 && parseFloat(takeProfitPrice) > 0 && (
                       <div
                         style={{
-                          fontSize: '0.72rem',
+                          fontSize: '0.75rem',
                           color: '#34d399',
                           marginTop: '4px',
                           textAlign: 'right',
@@ -1921,7 +1920,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
         {(type === 'BUY' || type === 'SELL' || type === 'CAPITAL_INCREASE') && (
           <div
             style={{
-              background: 'rgba(30, 41, 59, 0.4)',
+              background: 'rgba(24, 24, 27, 0.4)',
               padding: '14px',
               borderRadius: '8px',
               border: '1px solid var(--border-color)',
@@ -1977,7 +1976,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     />
                   )}
 
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.7rem', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.75rem', color: 'var(--text-muted)', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={hasMinFee}
@@ -1992,7 +1991,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 type="button"
                 className="btn btn-sm btn-secondary"
                 onClick={autoCalculateFees}
-                style={{ padding: '3px 8px', fontSize: '0.7rem' }}
+                style={{ padding: '3px 8px', fontSize: '0.75rem' }}
               >
                 <Calculator size={12} /> 自動試算
               </button>

@@ -250,7 +250,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
             style={{
               padding: '2px 6px',
               borderRadius: '5px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -346,7 +346,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
           >
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(139, 92, 246, 0.2)',
@@ -362,7 +362,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: `1px solid ${
@@ -390,7 +390,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(148, 163, 184, 0.2)',
@@ -416,7 +416,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 style={{
                   padding: '8px 10px',
                   borderRadius: '6px',
-                  background: 'rgba(30, 41, 59, 0.45)',
+                  background: 'rgba(24, 24, 27, 0.45)',
                   border: '1px dashed rgba(148, 163, 184, 0.25)',
                   fontSize: '0.75rem',
                   color: '#94a3b8',
@@ -433,7 +433,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                   width: '100%',
                   borderRadius: '6px',
                   overflow: 'hidden',
-                  background: 'rgba(30, 41, 59, 0.6)',
+                  background: 'rgba(24, 24, 27, 0.6)',
                 }}
               >
                 {usOwnership.instWidth > 0 && (
@@ -541,7 +541,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
           >
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(139, 92, 246, 0.15)',
@@ -555,7 +555,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(59, 130, 246, 0.15)',
@@ -586,7 +586,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(148, 163, 184, 0.15)',
@@ -603,7 +603,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
             {data.latestUnder10Ratio !== undefined && (
               <div
                 style={{
-                  background: 'rgba(15, 23, 42, 0.55)',
+                  background: 'rgba(17, 17, 20, 0.55)',
                   padding: '8px 10px',
                   borderRadius: '8px',
                   border: '1px solid rgba(245, 158, 11, 0.15)',
@@ -758,7 +758,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                     cy={y}
                     r={isSingle ? '5' : '3.5'}
                     fill="#a855f7"
-                    stroke="#0f172a"
+                    stroke="#111114"
                     strokeWidth="1.5"
                   />
                 );

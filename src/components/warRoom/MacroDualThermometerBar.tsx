@@ -75,7 +75,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px',
-          background: 'rgba(15, 23, 42, 0.65)',
+          background: 'rgba(17, 17, 20, 0.65)',
           border: '1px solid rgba(148, 163, 184, 0.18)',
         }}
       >
@@ -85,7 +85,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
             style={{
               background: twSession.isOpen ? 'rgba(16, 185, 129, 0.18)' : 'rgba(148, 163, 184, 0.15)',
               color: twSession.isOpen ? '#34d399' : 'var(--text-secondary)',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               padding: '4px 10px',
             }}
           >
@@ -96,7 +96,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
             style={{
               background: usSession.isOpen ? 'rgba(16, 185, 129, 0.18)' : 'rgba(148, 163, 184, 0.15)',
               color: usSession.isOpen ? '#34d399' : 'var(--text-secondary)',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               padding: '4px 10px',
             }}
           >
@@ -107,7 +107,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
             style={{
               background: sourceBadge.bg,
               color: sourceBadge.color,
-              fontSize: '0.73rem',
+              fontSize: '0.75rem',
               padding: '4px 10px',
             }}
           >
@@ -122,7 +122,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
           style={{
             display: 'flex',
             gap: '6px',
-            background: 'rgba(15, 23, 42, 0.85)',
+            background: 'rgba(17, 17, 20, 0.85)',
             padding: '4px',
             borderRadius: '10px',
             border: '1px solid rgba(148, 163, 184, 0.2)',
@@ -268,7 +268,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
                 style={{
                   background: 'rgba(245, 158, 11, 0.2)',
                   color: '#fbbf24',
-                  fontSize: '0.74rem',
+                  fontSize: '0.75rem',
                   fontWeight: 700,
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
@@ -302,7 +302,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
             <span
               className="badge"
               style={{
-                fontSize: '0.68rem',
+                fontSize: '0.75rem',
                 background: macroSnapshot.soxAbove20Ma !== false ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
                 color: macroSnapshot.soxAbove20Ma !== false ? 'var(--gain-color)' : 'var(--loss-color)',
               }}
@@ -325,7 +325,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
               {formatSignedPct(macroSnapshot.soxChangePercent ?? 0)}
             </span>
           </div>
-          <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
             20MA 乖離率：<strong className="mono">{formatSignedPct(macroSnapshot.soxBias20Ma ?? 0)}</strong> · 60MA 季線：{macroSnapshot.soxAbove60Ma !== false ? '多頭支撐' : '季線下彎'}
           </div>
         </div>
@@ -337,7 +337,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
               <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                 🇺🇸 S&amp;P 500 (^GSPC)
               </span>
-              <span className="badge" style={{ fontSize: '0.68rem', background: 'rgba(59, 130, 246, 0.15)', color: '#38bdf8' }}>
+              <span className="badge" style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.15)', color: '#38bdf8' }}>
                 美股大盤基準
               </span>
             </div>
@@ -349,7 +349,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
                 {formatSignedPct(macroSnapshot.sp500ChangePercent)}
               </span>
             </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
               20MA 乖離率：<strong className="mono">{formatSignedPct(macroSnapshot.sp500Bias20Ma)}</strong>
             </div>
           </div>
@@ -362,7 +362,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
               <span
                 className="badge"
                 style={{
-                  fontSize: '0.68rem',
+                  fontSize: '0.75rem',
                   background: 'rgba(59, 130, 246, 0.15)',
                   color: getDeltaColor(macroSnapshot.tsmAdrPremiumPercent),
                 }}
@@ -385,7 +385,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
                 折合 NT${macroSnapshot.tsmAdrConvertedTwd ?? Math.round(((macroSnapshot.tsmAdrPrice ?? 195) * macroSnapshot.usdToTwd) / 5)}
               </span>
             </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
               TSM: <strong className="mono">${macroSnapshot.tsmAdrPrice ?? 195}</strong> vs 2330: <strong className="mono">NT${macroSnapshot.tsmTwPrice ?? 1050}</strong>
             </div>
           </div>
@@ -398,7 +398,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
               <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                 💻 Nasdaq (^IXIC)
               </span>
-              <span className="badge" style={{ fontSize: '0.68rem', background: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa' }}>
+              <span className="badge" style={{ fontSize: '0.75rem', background: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa' }}>
                 科技成長風向
               </span>
             </div>
@@ -410,7 +410,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
                 {formatSignedPct(macroSnapshot.nasdaqChangePercent)}
               </span>
             </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
               20MA 乖離率：<strong className="mono">{formatSignedPct(macroSnapshot.nasdaqBias20Ma)}</strong>
             </div>
           </div>
@@ -423,7 +423,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
               <span
                 className="badge"
                 style={{
-                  fontSize: '0.68rem',
+                  fontSize: '0.75rem',
                   background: 'rgba(148, 163, 184, 0.15)',
                   color: 'var(--text-primary)',
                 }}
@@ -446,7 +446,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
                 {formatSignedPct(macroSnapshot.taiexChangePercent ?? 0)}
               </span>
             </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
               {breadth
                 ? `漲 ${breadth.advancingCount} / 跌 ${breadth.decliningCount} 家`
                 : `20MA 乖離 ${formatSignedPct(macroSnapshot.taiexBias20Ma ?? 0)}`}
@@ -478,7 +478,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
                 TSM ${macroSnapshot.tsmAdrPrice ?? 195}
               </span>
             </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
               折合台股 NT${macroSnapshot.tsmAdrConvertedTwd ?? Math.round(((macroSnapshot.tsmAdrPrice ?? 195) * macroSnapshot.usdToTwd) / 5)}
             </div>
           </div>
@@ -509,7 +509,7 @@ export const MacroDualThermometerBar: React.FC<MacroDualThermometerBarProps> = (
                 </span>
               )}
             </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
               外資期貨淨部位：<strong className="mono" style={{ color: getDeltaColor(macroSnapshot.twFuturesNetOi) }}>{(macroSnapshot.twFuturesNetOi ?? 0).toLocaleString()} 口</strong>
               {typeof spot?.trustNetTwdBillions === 'number' && ` · 投信 ${spot.trustNetTwdBillions >= 0 ? '+' : ''}${spot.trustNetTwdBillions.toFixed(1)} 億`}
             </div>

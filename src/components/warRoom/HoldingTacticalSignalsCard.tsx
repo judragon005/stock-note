@@ -121,7 +121,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
               type="button"
               onClick={onResetMarketTab}
               className="btn btn-sm btn-ghost"
-              style={{ fontSize: '0.72rem', padding: '3px 8px', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}
+              style={{ fontSize: '0.75rem', padding: '3px 8px', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}
             >
               僅顯示 {activeMarketTab} · 切回全市場 ✕
             </button>
@@ -226,7 +226,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                             style={{
                               background: 'rgba(239, 68, 68, 0.25)',
                               color: 'var(--loss-color)',
-                              fontSize: '0.68rem',
+                              fontSize: '0.75rem',
                               fontWeight: 700,
                             }}
                           >
@@ -239,7 +239,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                             style={{
                               background: 'rgba(245, 158, 11, 0.22)',
                               color: '#fbbf24',
-                              fontSize: '0.68rem',
+                              fontSize: '0.75rem',
                               fontWeight: 700,
                             }}
                           >
@@ -252,7 +252,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                       <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                         {s.weightPercent ?? 0}%
                       </div>
-                      <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                         {privacyMode
                           ? `$${(s.currentPrice ?? 0).toFixed(2)}`
                           : `$${(s.currentPrice ?? 0).toFixed(2)} (NT$ ${Math.round(s.marketValueTWD ?? 0).toLocaleString()})`}
@@ -283,7 +283,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                           style={{
                             background: actionBadge.bg,
                             color: actionBadge.color,
-                            fontSize: '0.72rem',
+                            fontSize: '0.75rem',
                             fontWeight: 700,
                           }}
                         >
@@ -295,7 +295,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                             style={{
                               background: planBadge.bg,
                               color: planBadge.color,
-                              fontSize: '0.7rem',
+                              fontSize: '0.75rem',
                               fontWeight: 700,
                             }}
                           >
@@ -308,7 +308,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                             style={{
                               background: s.bias20MA > BIAS_OVERHEAT_THRESHOLD_PERCENT ? 'rgba(245, 158, 11, 0.22)' : 'rgba(51, 65, 85, 0.4)',
                               color: s.bias20MA > BIAS_OVERHEAT_THRESHOLD_PERCENT ? '#fbbf24' : 'var(--text-secondary)',
-                              fontSize: '0.7rem',
+                              fontSize: '0.75rem',
                               fontWeight: s.bias20MA > BIAS_OVERHEAT_THRESHOLD_PERCENT ? 700 : 500,
                               border: s.bias20MA > BIAS_OVERHEAT_THRESHOLD_PERCENT ? '1px solid rgba(245, 158, 11, 0.4)' : undefined,
                             }}
@@ -327,7 +327,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                             type="button"
                             className="btn btn-secondary btn-sm"
                             onClick={() => onInspectTechnical(s.symbol)}
-                            style={{ fontSize: '0.72rem', padding: '3px 8px' }}
+                            style={{ fontSize: '0.75rem', padding: '3px 8px' }}
                             title={`開啟 ${s.symbol} 全息技術面診斷`}
                           >
                             📈 技術面
@@ -338,7 +338,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                             type="button"
                             className="btn btn-secondary btn-sm"
                             onClick={() => onOpenAiForce(s.symbol)}
-                            style={{ fontSize: '0.72rem', padding: '3px 8px' }}
+                            style={{ fontSize: '0.75rem', padding: '3px 8px' }}
                             title={`跳轉 ${s.symbol} 個股 AI 主力戰情室`}
                           >
                             🤖 AI戰情
@@ -349,7 +349,7 @@ export const HoldingTacticalSignalsCard: React.FC<HoldingTacticalSignalsCardProp
                             type="button"
                             className="btn btn-primary btn-sm"
                             onClick={() => onOpenTradeModal(s.symbol, s.market)}
-                            style={{ fontSize: '0.72rem', padding: '3px 8px' }}
+                            style={{ fontSize: '0.75rem', padding: '3px 8px' }}
                             title={`快速新增 ${s.symbol} 買賣交易紀錄`}
                           >
                             ⚡ 下單紀錄

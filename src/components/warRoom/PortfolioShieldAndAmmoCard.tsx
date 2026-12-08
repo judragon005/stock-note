@@ -47,7 +47,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
         padding: '16px 18px',
         marginBottom: '18px',
         border: '1px solid rgba(56, 189, 248, 0.22)',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.75))',
+        background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.85), rgba(24, 24, 27, 0.75))',
       }}
     >
       <div
@@ -80,7 +80,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
               type="button"
               onClick={onOpenMarginStressModal}
               className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.74rem', padding: '4px 10px', cursor: 'pointer' }}
+              style={{ fontSize: '0.75rem', padding: '4px 10px', cursor: 'pointer' }}
             >
               質押黑天鵝壓力測試 ➔
             </button>
@@ -118,7 +118,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
           style={{
             padding: '12px',
             borderRadius: '10px',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: 'rgba(17, 17, 20, 0.6)',
             border: '1px solid rgba(148, 163, 184, 0.16)',
           }}
         >
@@ -136,7 +136,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
           >
             {maskMoney(freeAmmo)}
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px', lineHeight: 1.4 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', lineHeight: 1.4 }}>
             帳面已交割：{maskMoney(shield.cashBalanceTWD)} ({shield.cashRatioPercent}%)
             {(pendingOutflow > 0 || dcaCommitment > 0) && (
               <div>
@@ -151,7 +151,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
           style={{
             padding: '12px',
             borderRadius: '10px',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: 'rgba(17, 17, 20, 0.6)',
             border: '1px solid rgba(148, 163, 184, 0.16)',
           }}
         >
@@ -166,7 +166,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
               (台積電 {(shield.tsmcLookThroughWeightPercent ?? 0).toFixed(1)}%)
             </span>
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
             費半 (^SOX) 波動 ±3% 敏感度：
             <strong className="mono" style={{ color: 'var(--text-primary)', marginLeft: '4px' }}>
               ±{maskMoney(shield.soxStressImpact3PctTWD ?? 0)}
@@ -181,7 +181,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
               border: 'none',
               padding: 0,
               color: '#38bdf8',
-              fontSize: '0.72rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -195,7 +195,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
           style={{
             padding: '12px',
             borderRadius: '10px',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: 'rgba(17, 17, 20, 0.6)',
             border: '1px solid rgba(148, 163, 184, 0.16)',
           }}
         >
@@ -214,7 +214,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
               >
                 無質押負債 (零槓桿)
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 100% 自有資金持倉，免疫斷頭追繳風險
               </div>
             </>
@@ -236,7 +236,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
               >
                 維持率 {shield.marginMaintenanceRatio}%
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 距 130% 追繳安全耐受跌幅：
                 <strong className="mono" style={{ marginLeft: '4px' }}>
                   {shield.maxDropToleranceTo130Percent !== undefined
@@ -253,7 +253,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
           style={{
             padding: '12px',
             borderRadius: '10px',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: 'rgba(17, 17, 20, 0.6)',
             border: '1px solid rgba(148, 163, 184, 0.16)',
           }}
         >
@@ -268,7 +268,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
               95% VaR: {maskMoney(shield.valueAtRisk95TWD ?? 0)}
             </span>
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
             {shield.usWeightedCostFxRate && shield.usWeightedCostFxRate > 0 ? (
               <>
                 美股成本匯率 <strong className="mono">{(shield.usWeightedCostFxRate ?? 32).toFixed(2)}</strong> vs 現價{' '}
@@ -334,11 +334,11 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
             marginTop: '10px',
             padding: '10px 12px',
             borderRadius: '8px',
-            background: 'rgba(15, 23, 42, 0.72)',
+            background: 'rgba(17, 17, 20, 0.72)',
             border: '1px solid rgba(56, 189, 248, 0.22)',
           }}
         >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
             穿透前五大個股曝險明細（直接 + ETF 間接加總）
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
@@ -348,8 +348,8 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
                 style={{
                   padding: '6px 8px',
                   borderRadius: '6px',
-                  background: 'rgba(30, 41, 59, 0.6)',
-                  fontSize: '0.72rem',
+                  background: 'rgba(24, 24, 27, 0.6)',
+                  fontSize: '0.75rem',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
@@ -375,7 +375,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
               marginTop: '12px',
               padding: '10px 12px',
               borderRadius: '8px',
-              background: 'rgba(30, 41, 59, 0.55)',
+              background: 'rgba(24, 24, 27, 0.55)',
               border: '1px solid rgba(148, 163, 184, 0.16)',
               display: 'flex',
               flexWrap: 'wrap',
@@ -391,7 +391,7 @@ export const PortfolioShieldAndAmmoCard: React.FC<PortfolioShieldAndAmmoCardProp
                   type="button"
                   onClick={() => setActiveStressDrop(drop)}
                   className={`btn btn-sm ${activeStressDrop === drop ? 'btn-primary' : 'btn-ghost'}`}
-                  style={{ fontSize: '0.72rem', padding: '3px 8px' }}
+                  style={{ fontSize: '0.75rem', padding: '3px 8px' }}
                 >
                   {drop === -10 ? '-10% 震盪' : drop === -20 ? '-20% 回檔' : '-30% 崩盤'}
                 </button>

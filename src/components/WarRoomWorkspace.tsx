@@ -390,7 +390,7 @@ export const WarRoomWorkspace: React.FC<WarRoomWorkspaceProps> = ({
   return (
     <div className="warroom-container animate-fade-in">
       {/* 頂部戰情室標題與狀態 */}
-      <div className="card" style={{ padding: '20px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.8) 100%)' }}>
+      <div className="card" style={{ padding: '20px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', background: 'var(--bg-card)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ padding: '12px', background: 'rgba(245, 158, 11, 0.15)', color: 'var(--accent-amber)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
             <Compass size={28} />
@@ -442,7 +442,7 @@ export const WarRoomWorkspace: React.FC<WarRoomWorkspaceProps> = ({
               gap: '6px',
               cursor: 'pointer',
               fontSize: '0.78rem',
-              background: 'rgba(30, 41, 59, 0.6)',
+              background: 'rgba(24, 24, 27, 0.6)',
               border: '1px solid rgba(148, 163, 184, 0.3)',
             }}
             title="隱私遮蔽總淨值與金額，僅保留權重%與損益%，安心複製給外部 AI"

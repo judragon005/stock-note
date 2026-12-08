@@ -91,18 +91,17 @@ flowchart TD
 
 ## 🧭 模型戰力矩陣與閉環算力路由規範 (Model Routing Matrix)
 
-本專案支援多款主力 AI 模型與思考深度（Effort）。為避免單一模型自寫自審造成的同質性盲區，並兼顧配額週期（7 天長週期 vs 當日快速重置），各閉環階段強制遵守以下模型適配與對抗式審查規範：
+依據 Google Antigravity（**Google AI Pro** 方案）官方架構與本專案實機選單，已剔除配額受限之 Claude 家族（`Opus 5.5` / `Sonnet 5.5`）與 `GPT-OSS 120B`，全面收斂為現行可用的 **4 款 Gemini 4 實戰入口**（`Carbon`、`Orchestrator (Neon High)`、`Neon`、`Hydrogen`）。在共享**滾動 5 小時視窗 + 週配額池**約束下，**模型倍率（`Carbon` 約 3× vs `Neon`/`Hydrogen` 約 1×）與思考深度（Effort）直接決定配額消耗速率**，各閉環階段強制遵守以下分工規範：
 
-### 1. 核心模型家族定位清單
+### 1. 核心模型定位清單（對齊 Google AI Pro 實機選單）
 
-| 模型家族與檔位 | 核心能力特質 | 配額週期特性 | 開發定位與適用場景 |
+| 模型與檔位 | 核心能力特質 | 配額與消耗特性 | 開發定位與適用場景 |
 | :--- | :--- | :--- | :--- |
-| **`Gemini 4 Argon (Medium / High)`**<br>`Orchestrator (Argon)` | **全域長上下文與架構統籌之王**：超大上下文窗口、跨檔案 ADR/Spec 衝突偵測、複雜系統重構設計。 | 7 天長週期<br>*(稀缺戰略資源)* | **總架構師 / 協調者**<br>專用於 `/grill-with-docs` 大架構設計，嚴禁用於跑腿讀檔或樣板測試。 |
-| **`Claude Opus 5.5 (Medium / High)`** | **極致邏輯嚴謹與邊界防禦之王**：嚴格 TypeScript 型別推導、狀態機不變量守護、複雜 Diff 手術。 | 當日快速重置<br>*(高配額重武器)* | **核心引擎實作 / 終極審查官**<br>核心計算、演算法、併發/資安與重大 Bug 排查首選。 |
-| **`Claude Sonnet 5.5 (Medium / High)`** | **日常寫碼性價比與速度平衡點**：指令遵從度高、最小 Diff 精準、React/TSX 元件拆解流暢。 | 當日快速重置<br>*(高頻主力工作馬)* | **UI 與一般切片實作主力**<br>日常 80% Ticket 實作、Ticket 拆解與分支管理首選。 |
-| **`Gemini 4 Hydrogen (Low ~ XHigh)`** | **高速推理與大容量脈絡推演**：支援 `XHigh` 超深思考檔位，結構化歸納極強。 | 當日快速重置<br>*(高頻主力對照)* | **規格起草 / 異質審查官**<br>`/to-spec` 規格化、Claude 寫碼後的異質 Code Review。 |
-| **`Gemini 3.8 Flash (Low ~ High)`** | **極速低延遲 I/O 引擎**：超快吞吐與低延遲，適合海量檢索與模板填充。 | 當日快速重置<br>*(卸載首選)* | **子代理探勘 / 收尾歸檔**<br>`invoke_subagent` 讀檔卸載、`/handoff` 歸檔清理。 |
-| **`GPT-OSS 120B (Medium)`** | **開源獨立第三視角**：跳脫 Gemini / Claude 雙體系的獨立推導。 | 當日重置 | **第三方算法驗算 / 備援** |
+| **`Gemini 4 Carbon (Low / Medium / High)`** | **旗艦級超深推理與長程架構之王**：擅長高複雜度系統設計、跨檔案假說驗證、資安邊界與最棘手 Bug 根因追查；預設 `Medium`，可上調 `High`。 | 共享 Pro 5 小時 + 週配額池，**消耗倍率最高（約 3× 等效權重，稀缺戰略重武器）**，嚴禁用於跑腿讀檔或一般樣板。 | **總架構師 / 疑難攻堅 / 高風險終審**<br>`/grill-with-docs` 跨系統大架構、核心金融與資安引擎 `/tdd`、高風險變更 `/code-review`。 |
+| **`Orchestrator (Gemini 4 Neon High)`** | **官方動態多模型編排模式（腦×手協同）**：由 `Neon High` 任規劃與審查者、自動動態派發 `Hydrogen` 執行細部編輯與跑測；遇錯自動交回 `Neon` 重規劃。 | **官方實測較純重型推理省 ~24% 配額且快 ~19%**，由系統自動管控思考預算。 | **多切片連續交付 / 跨檔重構首選**<br>單一 Wave 多張 Ticket 連續 `/tdd` + `/implement`（如跨元件 UI 遷移、批量測試收斂）。 |
+| **`Gemini 4 Neon (Low ~ XHigh)`** | **中階前沿主力與精準寫碼甜蜜點**：源自 Carbon 技術線並兼顧效率，支援 `Low` / `Medium` / `High` / `XHigh` 四階思考深度，適合精準最小 Diff 與規格收斂。 | 共享 Pro 配額池（約 1× 權重）；**調降 Effort 至 `Medium` 可大幅延長 5 小時視窗續航**。 | **規格起草 / 精準實作 / 主力審查官**<br>`/to-spec`、單一核心切片 `/tdd`、以及 Hydrogen 寫碼後的 `/code-review`。 |
+| **`Gemini 4 Hydrogen (Low ~ XHigh)`** | **高速輕量代理執行引擎**：多步驟工具呼叫速度達前代 2.5 倍、幻覺率低、回應極快；支援 `Low` ~ `XHigh` 四階思考深度。 | 共享 Pro 配額池（約 1× 權重）；**同等任務延遲最低、日常 `Low`/`Med` 續航最佳**。 | **日常高速主力 / 拆票 / 收尾歸檔**<br>日常 80% 單檔 UI/CRUD、`/to-tickets`、`/triage`、`/handoff` 與異模型互審對照。 |
+| **`invoke_subagent` 輕量卸載 (`flash` / `flash_lite`)** | **背景唯讀探勘與平行審查執行單元**：隔離主對話上下文膨脹，專責海量檢索與雙軸平行審查。 | 由子代理參數 (`Model`) 調度，不消耗主視窗長上下文推演。 | **讀碼卸載與雙軸隔離**<br>調研探勘（`flash`）、局部查閱（`flash_lite`）、`/code-review` 平行雙子代理（`inherit`）。 |
 
 ---
 
@@ -110,30 +109,29 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    G[1. Grill / 對齊<br>Argon High / Hydrogen High] --> S[2. Spec / 規格<br>Hydrogen High / Opus 5.5]
-    S --> T[3. Tickets / 拆票<br>Sonnet 5.5 / Hydrogen Med]
-    T --> I[4. TDD / 實作<br>Sonnet 5.5 / Opus 5.5]
-    I -->|跨家族互審| CR[5. Code Review / 門禁<br>Gemini 審 Claude / Claude 審 Gemini]
-    CR --> H[6. Handoff / 交付<br>Sonnet 5.5 Low / 3.8 Flash]
+    G[1. Grill / 對齊<br>Carbon Med-High / Neon High] --> S[2. Spec / 規格<br>Neon Med-High]
+    S --> T[3. Tickets / 拆票<br>Hydrogen Med]
+    T --> I[4. TDD / 實作<br>多檔 Orchestrator Neon High<br>核心 Carbon Med / 日常 Hydrogen Med]
+    I -->|異模型 + 雙子代理互審| CR[5. Code Review / 門禁<br>Carbon-Neon 審 Hydrogen<br>Hydrogen-Carbon 審 Neon]
+    CR --> H[6. Handoff / 交付<br>Hydrogen Low-Med]
 ```
 
-| 閉環階段 | 觸發指令 | 推薦主視窗模型 | 子代理 (`Model`) 配置 | 核心選用理由與策略 |
+| 閉環階段 | 觸發指令 | 推薦主視窗模型 | 子代理 (`Model`) 配置 | 核心選用理由與配額策略 |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. 初始化配置** | `/setup-matt-pocock-skills` | **`Gemini 3.8 Flash (Med)`** 或 **`Claude Sonnet 5.5 (Low)`** | — | 純結構檢查與樣板寫入，零消耗高階配額。 |
-| **2. 需求壓力測試** | `/grill-with-docs`<br>`/grill-me` | **`Gemini 4 Argon (High)`** 或 **`Gemini 4 Hydrogen (High)`** | 平行調研強制配 **`flash`** | 需要一次吞入全域文檔與業務理論。以 `flash` 子代理讀碼回傳結構化摘要，主視窗專注攻克決策樹。 |
-| **3. 產出需求規格** | `/to-spec` | **`Gemini 4 Hydrogen (High)`** 或 **`Claude Opus 5.5 (Med)`** | — | 將決策收斂為嚴謹 PRD 與 Test Seams，`Hydrogen (High)` 歸納力強且當日快速回復。 |
-| **4. 票券任務拆解** | `/to-tickets`<br>`/triage` | **`Claude Sonnet 5.5 (Med)`** 或 **`Gemini 4 Hydrogen (Med)`** | — | 垂直切片拆解與 DAG 拓撲計算，Medium 檔位最精確且不拖泥帶水。 |
-| **5a. 核心實作**<br>*(計算/算法/安全/狀態機)* | `/tdd` + `/implement` | **`Claude Opus 5.5 (Med / High)`** 或 **`Gemini 4 Hydrogen (XHigh)`** | 局部查閱用 **`flash_lite`** | 金融級計算精度與核心引擎零容錯，先紅後綠一次命中。 |
-| **5b. UI 與一般實作**<br>*(元件拆分/樣式/CRUD)* | `/tdd` + `/implement` | **`Claude Sonnet 5.5 (Med)`** 或 **`Gemini 4 Hydrogen (Med)`** | — | 本專案日常 80% 的 Ticket 類型，速度快、代碼簡潔、嚴格控制 Diff。 |
-| **6. 雙軸程式碼審查** | `/code-review` | **【強制跨家族對抗式切換】**<br>• 若實作採用 **Claude** ➔ 切 **`Gemini 4 Argon / Hydrogen (High)`** 審<br>• 若實作採用 **Gemini** ➔ 切 **`Claude Opus 5.5 (Med)`** 審 | 雙軸平行審查 (`Standards` + `Spec`) | **打破同源盲區核心機制**：跨家族對邊界條件與隱性假設的敏感度互補，抓出隱蔽 Bug。 |
-| **7. 上下文交接與歸檔** | `/handoff` | **`Claude Sonnet 5.5 (Low / Med)`** 或 **`Gemini 3.8 Flash (High)`** | 工作區清理與暫存檢查 | 標準化分支合併、ADR 自動補全與工作區清理，低耗能快速完成。 |
+| **1. 初始化配置** | `/setup-matt-pocock-skills` | **`Gemini 4 Hydrogen (Low / Med)`** | — | 純結構檢查與樣板寫入，最低延遲與最小配額消耗。 |
+| **2. 需求壓力測試** | `/grill-with-docs`<br>`/grill-me` | **`Gemini 4 Carbon (Med / High)`** 或 **`Gemini 4 Neon (High)`** | 平行調研強制配 **`flash`** | 跨檔案 ADR/Spec 衝突偵測與決策樹攻防；重大架構用 `Carbon (Med)`，一般功能用 `Neon (High)` 省配額。 |
+| **3. 產出需求規格** | `/to-spec` | **`Gemini 4 Neon (Med / High)`** | — | 將決策收斂為嚴謹 PRD 與 Highest Test Seams，兼具歸納精度與 1× 配額效率。 |
+| **4. 票券任務拆解** | `/to-tickets`<br>`/triage` | **`Gemini 4 Hydrogen (Med)`** | — | 垂直切片拆解與 DAG 依賴追蹤，速度最快且指令遵從度穩定。 |
+| **5a. 核心實作**<br>*(計算/算法/安全/狀態機)* | `/tdd` + `/implement` | **`Gemini 4 Carbon (Med)`** 或 **`Gemini 4 Neon (High / XHigh)`** | 局部查閱用 **`flash_lite`** | 金融精度、資料庫事務與資安邊界零容錯；避免低檔反覆試錯反而更耗配額。 |
+| **5b. 多檔連續切片**<br>*(整波 Wave / 跨元件重構)* | `/tdd` + `/implement` | **`Orchestrator (Gemini 4 Neon High)`** | 系統自動編排 `Neon × Hydrogen` | 官方多模型協同（省 ~24% 配額、快 ~19%），適合如 Wave 1–3 多檔連續遷移與測試收斂。 |
+| **5c. 單檔 UI 與一般實作**<br>*(元件微調/樣式/CRUD)* | `/tdd` + `/implement` | **`Gemini 4 Hydrogen (Med)`** 或 **`Gemini 4 Neon (Med)`** | — | 涵蓋日常輕量切片任務，工具呼叫極快且最大化拉長 Pro 5 小時視窗續航。 |
+| **6. 雙軸程式碼審查** | `/code-review` | **【異模型 + 雙隔離子代理互審】**<br>• **Hydrogen / Orchestrator 實作** ➔ 切 **`Neon (High)`** 或 **`Carbon (Med)`** 審<br>• **Neon / Carbon 實作** ➔ 切 **`Hydrogen (High)`** 或 **`Carbon (Med)`** 審 | 雙軸平行審查 (`Standards` + `Spec`，`inherit`) | **打破單一視窗與同模型盲區**：對調主模型並以無前文污染的雙子代理平行檢驗 Standards 與 Spec。 |
+| **7. 上下文交接與歸檔** | `/handoff` | **`Gemini 4 Hydrogen (Low / Med)`** | 工作區清理與暫存檢查 | PR Squash & Merge、分支 pruning 與交接歸檔，低耗能快速收尾。 |
 
 ---
 
-### 3. 日常開發 3 條黃金調度守則
+### 3. Google AI Pro 日常開發 3 條黃金調度守則
 
-1. **日常主視窗常駐檔位**：預設使用 **`Claude Sonnet 5.5 (Medium)`** 或 **`Gemini 4 Hydrogen (Medium)`**（當日快速重置池），足以平穩執行 80% 的日常切片實作與交付。
-2. **高槓桿節點手動升檔**：
-   - 跨系統大架構規劃 (`/grill-with-docs`) ➔ 切 **`Gemini 4 Argon (High)`**（將 7 天稀缺配額用在刀口上）。
-   - 核心計量引擎與複雜演算法 (`/tdd`) ➔ 切 **`Claude Opus 5.5 (Medium/High)`** 或 **`Gemini 4 Hydrogen (XHigh)`**。
-3. **門禁審查強制跨家族**：執行 `/code-review` 前，務必手動切換至「與撰寫者不同家族」的模型，實現真正的對抗式交叉審查。
+1. **三級階梯控管配額（`Hydrogen` ➔ `Orchestrator / Neon` ➔ `Carbon`）**：單檔日常、拆票與 `/handoff` 常駐 **`Hydrogen (Med)`**；多檔連續實作優先開 **`Orchestrator (Gemini 4 Neon High)`**；**`Carbon`** 僅保留給跨系統 `/grill-with-docs`、核心金融/資安難題與高風險終審（避免 3× 倍率提前燒乾 5 小時視窗）。
+2. **先調 Effort（思考深度），再升級模型**：面對中等複雜度任務，維持 **`Neon (Medium)`** 通常比盲目切 `Carbon` 更省配額，且比低檔反覆重試更準確；切 `High` / `XHigh` 解決硬骨頭後立即調回 `Medium`。
+3. **強制脈絡隔離與模型對調審查**：執行 `/code-review` 前，務必切換至不同於實作者的模型（如 `Hydrogen`/`Orchestrator` 寫 ➔ `Neon (High)`/`Carbon (Med)` 審），搭配雙平行子代理獨立把關 Standards 與 Spec。

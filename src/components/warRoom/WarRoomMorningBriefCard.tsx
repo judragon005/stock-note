@@ -41,7 +41,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
         padding: '18px 22px',
         marginBottom: '18px',
         border: `1px solid ${morningBrief.tone === 'DEFENSIVE' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(56, 189, 248, 0.22)'}`,
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.72))',
+        background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.85), rgba(24, 24, 27, 0.72))',
       }}
     >
       <div
@@ -60,7 +60,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
             style={{
               background: 'rgba(245, 158, 11, 0.16)',
               color: 'var(--accent-amber)',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
               display: 'inline-flex',
               alignItems: 'center',
@@ -80,7 +80,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
             type="button"
             onClick={() => setShowDetailedDiagnosis((v) => !v)}
             className="btn btn-ghost btn-sm"
-            style={{ fontSize: '0.74rem', padding: '4px 10px', border: '1px solid rgba(148, 163, 184, 0.25)' }}
+            style={{ fontSize: '0.75rem', padding: '4px 10px', border: '1px solid rgba(148, 163, 184, 0.25)' }}
           >
             {showDetailedDiagnosis ? '▲ 收合詳細診斷文字' : '▼ 展開詳細診斷文字'}
           </button>
@@ -93,7 +93,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
       {/* 核心方針 */}
       <div
         style={{
-          background: 'rgba(15, 23, 42, 0.65)',
+          background: 'rgba(17, 17, 20, 0.65)',
           border: '1px solid rgba(51, 65, 85, 0.55)',
           borderRadius: 'var(--radius-md)',
           padding: '12px 16px',
@@ -110,7 +110,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
       {/* 預設收合的長篇宏觀 / 防護盾診斷文字 */}
       {showDetailedDiagnosis && (
         <div className="warroom-grid-2" style={{ marginBottom: '14px' }}>
-          <div style={{ background: 'rgba(30, 41, 59, 0.4)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.4)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
             <h4 style={{ margin: '0 0 6px 0', fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent-amber)', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Activity size={14} />
               宏觀環境診斷
@@ -119,7 +119,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
               {morningBrief.macroDiagnosis}
             </p>
           </div>
-          <div style={{ background: 'rgba(30, 41, 59, 0.4)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.4)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
             <h4 style={{ margin: '0 0 6px 0', fontSize: '0.78rem', fontWeight: 700, color: '#818cf8', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <ShieldCheck size={14} />
               個人防護盾體質診斷
@@ -147,7 +147,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
               <div
                 key={idx}
                 style={{
-                  background: isSell ? 'rgba(239, 68, 68, 0.08)' : isBuy ? 'rgba(16, 185, 129, 0.08)' : 'rgba(15, 23, 42, 0.6)',
+                  background: isSell ? 'rgba(239, 68, 68, 0.08)' : isBuy ? 'rgba(16, 185, 129, 0.08)' : 'rgba(17, 17, 20, 0.6)',
                   border: `1px solid ${isSell ? 'rgba(239, 68, 68, 0.35)' : isBuy ? 'rgba(16, 185, 129, 0.35)' : 'rgba(51, 65, 85, 0.45)'}`,
                   borderRadius: 'var(--radius-md)',
                   padding: '10px 12px',
@@ -169,7 +169,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
                         type="button"
                         onClick={() => onInspectTechnical(primaryTarget.symbol, primaryTarget.market)}
                         className="btn btn-ghost btn-sm"
-                        style={{ fontSize: '0.7rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}
+                        style={{ fontSize: '0.75rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}
                       >
                         📈 技術面 ({primaryTarget.symbol})
                       </button>
@@ -179,7 +179,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
                         type="button"
                         onClick={() => onOpenTradeModal(primaryTarget.symbol, primaryTarget.market)}
                         className="btn btn-ghost btn-sm"
-                        style={{ fontSize: '0.7rem', padding: '2px 8px', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24' }}
+                        style={{ fontSize: '0.75rem', padding: '2px 8px', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24' }}
                       >
                         ⚡ 下單
                       </button>

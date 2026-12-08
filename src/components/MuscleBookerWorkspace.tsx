@@ -671,9 +671,8 @@ export const MuscleBookerWorkspace: React.FC<MuscleBookerWorkspaceProps> = ({
             display: 'inline-flex',
             padding: '4px',
             borderRadius: '12px',
-            background: 'rgba(30, 41, 59, 0.75)',
+            background: 'rgba(24, 24, 27, 0.75)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
-            backdropFilter: 'blur(12px)',
             gap: '4px',
           }}
         >
@@ -709,7 +708,7 @@ export const MuscleBookerWorkspace: React.FC<MuscleBookerWorkspaceProps> = ({
                 <span>{tab.label}</span>
                 <span
                   style={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     padding: '1px 6px',
                     borderRadius: '10px',
                     background: isActive ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.06)',

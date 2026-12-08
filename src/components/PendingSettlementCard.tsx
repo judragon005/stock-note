@@ -65,7 +65,7 @@ export const PendingSettlementCard: React.FC<PendingSettlementCardProps> = ({
   return (
     <div
       style={{
-        background: 'rgba(15, 23, 42, 0.65)',
+        background: 'rgba(17, 17, 20, 0.65)',
         border: '1px solid rgba(51, 65, 85, 0.5)',
         borderRadius: '10px',
         padding: '10px 14px',
@@ -86,7 +86,7 @@ export const PendingSettlementCard: React.FC<PendingSettlementCardProps> = ({
         </div>
         <span
           style={{
-            fontSize: '0.68rem',
+            fontSize: '0.75rem',
             padding: '2px 7px',
             borderRadius: '9999px',
             fontWeight: 700,
@@ -100,7 +100,7 @@ export const PendingSettlementCard: React.FC<PendingSettlementCardProps> = ({
         </span>
         <span
           style={{
-            fontSize: '0.7rem',
+            fontSize: '0.75rem',
             padding: '2px 7px',
             borderRadius: '5px',
             fontWeight: 600,
@@ -173,7 +173,7 @@ export const PendingSettlementCard: React.FC<PendingSettlementCardProps> = ({
           onClick={() => onToggleStatus(item.transactionId)}
           style={{
             padding: '4px 10px',
-            fontSize: '0.72rem',
+            fontSize: '0.75rem',
             fontWeight: 600,
             background: 'rgba(16, 185, 129, 0.15)',
             color: '#34d399',

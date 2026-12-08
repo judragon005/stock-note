@@ -129,7 +129,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
       </div>
 
       {/* 三段時序雷達切換 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', margin: '14px 0 6px 0', padding: '10px 14px', background: 'rgba(30, 41, 59, 0.5)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.4)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', margin: '14px 0 6px 0', padding: '10px 14px', background: 'rgba(24, 24, 27, 0.5)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.4)' }}>
         <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
           <Layers size={13} />
           時序雷達：
@@ -151,7 +151,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                 padding: '4px 10px',
                 borderRadius: 'var(--radius-sm)',
                 border: active ? '1px solid var(--accent-purple)' : '1px solid transparent',
-                background: active ? 'rgba(139, 92, 246, 0.25)' : 'rgba(15, 23, 42, 0.5)',
+                background: active ? 'rgba(139, 92, 246, 0.25)' : 'rgba(17, 17, 20, 0.5)',
                 color: active ? '#c084fc' : 'var(--text-secondary)',
                 cursor: 'pointer',
                 fontWeight: active ? 700 : 500,
@@ -184,7 +184,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                 padding: '5px 12px',
                 borderRadius: '20px',
                 border: active ? '1px solid var(--accent-primary, #3b82f6)' : '1px solid rgba(148, 163, 184, 0.2)',
-                background: active ? 'rgba(59, 130, 246, 0.2)' : 'rgba(30, 41, 59, 0.4)',
+                background: active ? 'rgba(59, 130, 246, 0.2)' : 'rgba(24, 24, 27, 0.4)',
                 color: active ? 'var(--accent-primary, #3b82f6)' : 'var(--text-secondary)',
                 cursor: 'pointer',
                 fontWeight: active ? 700 : 500,
@@ -201,7 +201,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
           style={{
             textAlign: 'center',
             padding: '32px 16px',
-            background: 'rgba(15, 23, 42, 0.4)',
+            background: 'rgba(17, 17, 20, 0.4)',
             borderRadius: '12px',
             border: '1px dashed rgba(148, 163, 184, 0.25)',
           }}
@@ -256,7 +256,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                                   : '✏️ 自訂'}
                       </span>
                       {event.impact && (
-                        <span className="badge" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
+                        <span className="badge" style={{ fontSize: '0.75rem', padding: '2px 6px' }}>
                           {event.impact === 'HIGH' ? '🔴 高衝擊' : event.impact === 'MEDIUM' ? '🟡 中度' : '🟢 溫和'}
                         </span>
                       )}
@@ -293,7 +293,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                       type="button"
                       onClick={() => onInspectTechnical(cleanSym, mkt)}
                       className="btn btn-ghost btn-sm"
-                      style={{ marginTop: '8px', fontSize: '0.7rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8' }}
+                      style={{ marginTop: '8px', fontSize: '0.75rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8' }}
                     >
                       📈 技術面 ({cleanSym})
                     </button>
@@ -312,7 +312,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
         padding="24px"
         ariaLabel="新增自訂關鍵財經事件"
         contentStyle={{
-          background: 'var(--bg-secondary, #1e293b)',
+          background: 'var(--bg-secondary, #18181b)',
           border: '1px solid rgba(148, 163, 184, 0.25)',
           borderRadius: '14px',
         }}
@@ -334,7 +334,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                   required
                   value={newCustomName}
                   onChange={(e) => setNewCustomName(e.target.value)}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #0f172a)', color: 'var(--text-primary)' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #111114)', color: 'var(--text-primary)' }}
                 />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
@@ -345,7 +345,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                     required
                     value={newCustomDate}
                     onChange={(e) => setNewCustomDate(e.target.value)}
-                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #0f172a)', color: 'var(--text-primary)' }}
+                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #111114)', color: 'var(--text-primary)' }}
                   />
                 </div>
                 <div>
@@ -353,7 +353,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                   <select
                     value={newCustomImpact}
                     onChange={(e) => setNewCustomImpact(e.target.value as CatalystImpact)}
-                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #0f172a)', color: 'var(--text-primary)' }}
+                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #111114)', color: 'var(--text-primary)' }}
                   >
                     <option value="HIGH">🔴 高衝擊</option>
                     <option value="MEDIUM">🟡 中度</option>
@@ -366,7 +366,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                 <select
                   value={newCustomCategory}
                   onChange={(e) => setNewCustomCategory(e.target.value as CatalystCategory)}
-                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #0f172a)', color: 'var(--text-primary)' }}
+                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #111114)', color: 'var(--text-primary)' }}
                 >
                   <option value="CUSTOM">✏️ 自訂備忘事件</option>
                   <option value="CENTRAL_BANK">🏛️ 央行與利率決議</option>
@@ -382,7 +382,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                   rows={2}
                   value={newCustomDesc}
                   onChange={(e) => setNewCustomDesc(e.target.value)}
-                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #0f172a)', color: 'var(--text-primary)' }}
+                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)', background: 'var(--bg-primary, #111114)', color: 'var(--text-primary)' }}
                 />
               </div>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>

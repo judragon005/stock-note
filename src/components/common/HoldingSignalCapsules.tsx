@@ -134,14 +134,14 @@ export const HoldingSignalCapsules: React.FC<HoldingSignalCapsulesProps> = ({
                 <span style={{ fontWeight: 700, color: headlineColor, fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <Sparkles size={12} /> {directive.headline}
                 </span>
-                <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.1)', color: '#e2e8f0' }}>
+                <span style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.1)', color: '#e2e8f0' }}>
                   量化評分: {directive.score > 0 ? `+${directive.score}` : directive.score}
                 </span>
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#f1f5f9', lineHeight: 1.45, marginBottom: '6px' }}>
+              <div style={{ fontSize: '0.75rem', color: '#f1f5f9', lineHeight: 1.45, marginBottom: '6px' }}>
                 {directive.advice}
               </div>
-              <div style={{ fontSize: '0.65rem', color: '#94a3b8', borderTop: '1px dashed rgba(255,255,255,0.1)', paddingTop: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px dashed rgba(255,255,255,0.1)', paddingTop: '4px' }}>
                 💡 紀律指引：基於日線 MA/KD/MACD 多空專家矩陣量化評估
               </div>
             </div>
@@ -149,7 +149,7 @@ export const HoldingSignalCapsules: React.FC<HoldingSignalCapsulesProps> = ({
         >
           <span
             style={{
-              fontSize: '0.62rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
               padding: '1px 6px',
               borderRadius: '4px',
@@ -178,7 +178,7 @@ export const HoldingSignalCapsules: React.FC<HoldingSignalCapsulesProps> = ({
           <Tooltip key={sig.id} position="top" align="left" content={tooltipText}>
             <span
               style={{
-                fontSize: '0.62rem',
+                fontSize: '0.75rem',
                 fontWeight: 500,
                 padding: '1px 5px',
                 borderRadius: '3px',

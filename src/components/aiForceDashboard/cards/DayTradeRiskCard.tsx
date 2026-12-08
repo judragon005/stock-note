@@ -166,10 +166,9 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
-        backdropFilter: 'blur(10px)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
       }}
     >
@@ -187,7 +186,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
             style={{
               padding: '2px 6px',
               borderRadius: '5px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -255,7 +254,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
                   width: '100%',
                   height: '7px',
                   borderRadius: '4px',
-                  background: 'rgba(30, 41, 59, 0.6)',
+                  background: 'rgba(24, 24, 27, 0.6)',
                   overflow: 'hidden',
                   position: 'relative',
                   border: '1px solid rgba(255, 255, 255, 0.04)',
@@ -286,7 +285,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
           marginTop: 'auto',
           padding: '6px 10px',
           borderRadius: '8px',
-          background: 'rgba(30, 41, 59, 0.55)',
+          background: 'rgba(24, 24, 27, 0.55)',
           border: '1px solid rgba(59, 130, 246, 0.15)',
         }}
       >
@@ -371,7 +370,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
               marginTop: '6px',
               padding: '5px 10px',
               borderRadius: '6px',
-              background: 'rgba(15, 23, 42, 0.5)',
+              background: 'rgba(17, 17, 20, 0.5)',
               border: '1px solid rgba(255, 255, 255, 0.06)',
               fontSize: '0.75rem',
               gap: '8px',
@@ -415,7 +414,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
             marginTop: '6px',
             padding: '5px 10px',
             borderRadius: '6px',
-            background: 'rgba(15, 23, 42, 0.5)',
+            background: 'rgba(17, 17, 20, 0.5)',
             border: '1px solid rgba(255, 255, 255, 0.06)',
             fontSize: '0.75rem',
             gap: '8px',

@@ -105,10 +105,9 @@ export const MarketSentimentCard: React.FC<MarketSentimentCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(20, 30, 52, 0.78) 100%)',
+        background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.82) 0%, rgba(20, 30, 52, 0.78) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(59, 130, 246, 0.25)',
-        backdropFilter: 'blur(10px)',
         boxShadow: '0 4px 18px rgba(0, 0, 0, 0.35)',
       }}
     >
@@ -212,7 +211,7 @@ export const MarketSentimentCard: React.FC<MarketSentimentCardProps> = ({
                     fontSize: '0.75rem',
                     padding: '4px 8px',
                     borderRadius: '6px',
-                    background: 'rgba(15, 23, 42, 0.55)',
+                    background: 'rgba(17, 17, 20, 0.55)',
                     border: '1px solid rgba(255, 255, 255, 0.05)',
                   }}
                 >
@@ -229,7 +228,7 @@ export const MarketSentimentCard: React.FC<MarketSentimentCardProps> = ({
               style={{
                 padding: '10px',
                 borderRadius: '8px',
-                background: 'rgba(15, 23, 42, 0.5)',
+                background: 'rgba(17, 17, 20, 0.5)',
                 border: '1px dashed rgba(148, 163, 184, 0.25)',
                 fontSize: '0.75rem',
                 color: '#94a3b8',
@@ -255,7 +254,7 @@ export const MarketSentimentCard: React.FC<MarketSentimentCardProps> = ({
                   style={{
                     width: '100%',
                     height: '5px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                    backgroundColor: 'rgba(17, 17, 20, 0.8)',
                     borderRadius: '3px',
                     overflow: 'hidden',
                     border: '1px solid rgba(255, 255, 255, 0.05)',

@@ -77,7 +77,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
   const allListItems = [...items];
   if (validCash > 0) {
     allListItems.push({
-      symbol: '💵 現金',
+      symbol: '現金',
       name: 'Cash / 活存與備用金',
       market: 'TW' as const,
       currency: 'TWD',
@@ -86,7 +86,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
   }
   if (validDebt > 0) {
     allListItems.push({
-      symbol: '🏦 借貸負債',
+      symbol: '借貸負債',
       name: 'Loans / 質押與借貸總負債',
       market: 'TW' as const,
       currency: 'TWD',
@@ -106,7 +106,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
         padding: '20px 24px',
         marginBottom: '20px',
         border: '1px solid rgba(51, 65, 85, 0.4)',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+        background: 'var(--bg-card)',
       }}
     >
       <div
@@ -141,7 +141,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
               {attributionSummary && attributionSummary.totalMarketValueTWD > 0 && (
                 <span
                   style={{
-                    fontSize: '0.68rem',
+                    fontSize: '0.75rem',
                     padding: '2px 8px',
                     borderRadius: '6px',
                     background: attributionSummary.hhiLevel === 'CONCENTRATED' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)',
@@ -158,7 +158,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
                 </span>
               )}
             </div>
-            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
               即時權重佔比 · 多市場暴露 · 再平衡模擬
             </p>
           </div>
@@ -382,7 +382,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
                     <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: color, flexShrink: 0 }} />
                     <span className="mono" style={{ fontWeight: 700, color: '#fff', fontSize: '0.85rem' }}>{item.symbol}</span>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                       {item.name}
                     </span>
                   </div>

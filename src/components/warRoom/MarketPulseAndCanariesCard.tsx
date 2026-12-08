@@ -71,7 +71,7 @@ export const MarketPulseAndCanariesCard: React.FC<MarketPulseAndCanariesCardProp
             onClick={() => setShowHistoryTable((v) => !v)}
             className="btn btn-sm"
             style={{
-              background: showHistoryTable ? 'var(--accent-primary)' : 'rgba(30, 41, 59, 0.65)',
+              background: showHistoryTable ? 'var(--accent-primary)' : 'rgba(24, 24, 27, 0.65)',
               color: showHistoryTable ? '#ffffff' : 'var(--text-secondary)',
               border: '1px solid ' + (showHistoryTable ? 'var(--accent-primary)' : 'var(--border-color)'),
               display: 'inline-flex',
@@ -164,7 +164,7 @@ export const MarketPulseAndCanariesCard: React.FC<MarketPulseAndCanariesCardProp
       {/* 台美機構金絲雀雙軌專屬指針 (汰除寫死 CDS 65，接入 CCC / IG / 10Y Breakeven / 去槓桿比率) */}
       <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
         {(marketView === 'US' || marketView === 'GLOBAL') && (
-          <div style={{ background: 'rgba(30, 41, 59, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>🇺🇸 美高收益債 (HY OAS) / 投等債 (IG)</div>
               <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: (macroSnapshot.creditSpreadOAS ?? 3.5) >= 5.0 ? 'var(--loss-color)' : '#38bdf8' }}>
@@ -181,7 +181,7 @@ export const MarketPulseAndCanariesCard: React.FC<MarketPulseAndCanariesCardProp
         )}
 
         {(marketView === 'US' || marketView === 'GLOBAL') && (
-          <div style={{ background: 'rgba(30, 41, 59, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>🇺🇸 CCC 垃圾債利差 / 10Y 平衡通膨</div>
               <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: (macroSnapshot.cccSpreadOAS ?? 0) >= 10 ? 'var(--loss-color)' : '#a78bfa' }}>
@@ -198,7 +198,7 @@ export const MarketPulseAndCanariesCard: React.FC<MarketPulseAndCanariesCardProp
         )}
 
         {(marketView === 'TW' || marketView === 'GLOBAL') && (
-          <div style={{ background: 'rgba(30, 41, 59, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>🇹🇼 外資台指期淨未平倉 / 營收擴散</div>
               <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: (macroSnapshot.twFuturesNetOi ?? 0) <= -30000 ? 'var(--loss-color)' : 'var(--gain-color)' }}>
@@ -217,7 +217,7 @@ export const MarketPulseAndCanariesCard: React.FC<MarketPulseAndCanariesCardProp
         )}
 
         {(marketView === 'TW' || marketView === 'GLOBAL') && (
-          <div style={{ background: 'rgba(30, 41, 59, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ background: 'rgba(24, 24, 27, 0.45)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>🇹🇼 全市場融資維持率 / 去槓桿清洗度</div>
               <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: (macroSnapshot.twMarginMaintenance ?? 165.2) < 140 ? 'var(--loss-color)' : 'var(--gain-color)' }}>
@@ -235,7 +235,7 @@ export const MarketPulseAndCanariesCard: React.FC<MarketPulseAndCanariesCardProp
       </div>
 
       {/* 台/美 20MA · 60MA · 200MA 多週期市場寬度橫條 */}
-      <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'rgba(15, 23, 42, 0.55)', border: '1px solid rgba(51, 65, 85, 0.45)', display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
+      <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'rgba(17, 17, 20, 0.55)', border: '1px solid rgba(51, 65, 85, 0.45)', display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
         <div>
           <strong style={{ color: 'var(--text-primary)' }}>🇹🇼 台股多週期寬度：</strong>
           <span className="mono" style={{ color: 'var(--text-secondary)' }}>
