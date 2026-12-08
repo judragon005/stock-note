@@ -6,6 +6,7 @@ import {
   Building2,
   Coins,
   Compass,
+  Database,
   DollarSign,
   Eye,
   EyeOff,
@@ -46,10 +47,13 @@ import {
 } from '../Header';
 import { MarketSyncStatusBadge } from '../MarketSyncStatusBadge';
 import { RealtimeMarketClock } from '../RealtimeMarketClock';
+import { hasActiveOverlay } from '../common/ModalShell';
+import { resolveDirectionalPalette } from '../../constants/designTokens';
 import {
   WORKSPACE_NAV_CLUSTERS,
   findWorkspaceNavItem,
   normalizeWorkspaceTabKey,
+  type ActionSurfaceId,
   type ActiveWorkspaceTabKey,
 } from './actionSurfaceLedger';
 import {
@@ -73,6 +77,64 @@ const WORKSPACE_ICON_MAP: Record<ActiveWorkspaceTabKey, React.ReactNode> = {
   ledger: <History size={16} aria-hidden={true} />,
   settings: <Settings size={16} aria-hidden={true} />,
 };
+
+export interface OverflowActionMenuItem {
+  id: ActionSurfaceId;
+  label: string;
+  separatorBefore?: boolean;
+  onSelect: () => void;
+}
+
+export function buildOverflowActionItems(params: {
+  isPrivacyMasked: boolean;
+  onTogglePrivacyMask: () => void;
+  onOpenScannerModal: () => void;
+  onOpenImportModal: () => void;
+  onExportJSON: () => void;
+  onExportCSV: () => void;
+  onOpenBrokerAccounts: () => void;
+  onOpenFrictionCenter: () => void;
+}): OverflowActionMenuItem[] {
+  return [
+    {
+      id: 'privacy-mask',
+      label: params.isPrivacyMasked ? '關閉隱私遮罩' : '開啟隱私遮罩',
+      onSelect: params.onTogglePrivacyMask,
+    },
+    {
+      id: 'scanner',
+      label: '智慧掃描公司行動',
+      onSelect: params.onOpenScannerModal,
+    },
+    {
+      id: 'import',
+      label: '智慧匯入 (CSV / JSON)',
+      separatorBefore: true,
+      onSelect: params.onOpenImportModal,
+    },
+    {
+      id: 'export-json',
+      label: '匯出全態 JSON 備份',
+      onSelect: params.onExportJSON,
+    },
+    {
+      id: 'export-csv',
+      label: '匯出 CSV 試算表',
+      onSelect: params.onExportCSV,
+    },
+    {
+      id: 'nav-brokers',
+      label: '券商帳戶與費率設定',
+      separatorBefore: true,
+      onSelect: params.onOpenBrokerAccounts,
+    },
+    {
+      id: 'nav-friction',
+      label: '交易摩擦與稅務合規',
+      onSelect: params.onOpenFrictionCenter,
+    },
+  ];
+}
 
 export interface CarbonAppShellProps {
   activeTab: WorkspaceTabKey;
@@ -110,7 +172,6 @@ export interface CarbonAppShellProps {
   onNavigateToSettings: () => void;
   onOpenBrokerAccounts: () => void;
   onOpenFrictionCenter: () => void;
-  initialOverflowOpen?: boolean;
   children: React.ReactNode;
 }
 
@@ -150,26 +211,31 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
   onNavigateToSettings,
   onOpenBrokerAccounts,
   onOpenFrictionCenter,
-  initialOverflowOpen = false,
   children,
 }) => {
   const [railCollapsed, setRailCollapsed] = useState<boolean>(() => resolveInitialRailCollapsed());
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [overflowOpen, setOverflowOpen] = useState(initialOverflowOpen);
+  const [overflowOpen, setOverflowOpen] = useState(false);
   const overflowRef = useRef<HTMLDivElement | null>(null);
+
+  // 行動版展開抽屜時永遠顯示完整文字與徽章，不受桌機折疊記憶影響
+  const isIconOnly = railCollapsed && !mobileDrawerOpen;
 
   const normalizedActiveTab = normalizeWorkspaceTabKey(activeTab);
   const activeNavItem = findWorkspaceNavItem(activeTab);
 
   useEffect(() => {
-    if (!overflowOpen || typeof document === 'undefined') return;
+    if ((!overflowOpen && !mobileDrawerOpen) || typeof document === 'undefined') return;
     const handleOutsideClick = (e: MouseEvent) => {
-      if (overflowRef.current && !overflowRef.current.contains(e.target as Node)) {
+      if (overflowOpen && overflowRef.current && !overflowRef.current.contains(e.target as Node)) {
         setOverflowOpen(false);
       }
     };
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOverflowOpen(false);
+      if (e.key !== 'Escape') return;
+      if (hasActiveOverlay()) return;
+      if (overflowOpen) setOverflowOpen(false);
+      if (mobileDrawerOpen) setMobileDrawerOpen(false);
     };
     document.addEventListener('mousedown', handleOutsideClick);
     document.addEventListener('keydown', handleEscape);
@@ -177,7 +243,7 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [overflowOpen]);
+  }, [overflowOpen, mobileDrawerOpen]);
 
   const handleToggleCollapse = () => {
     setRailCollapsed((prev) => {
@@ -224,7 +290,39 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
         ? '快取'
         : null;
 
-  const polarityDotColor = colorTheme === 'taiwan' ? '#f43f5e' : '#10b981';
+  const polarityDotColor = resolveDirectionalPalette(colorTheme).upColor;
+
+  const overflowItems = buildOverflowActionItems({
+    isPrivacyMasked,
+    onTogglePrivacyMask,
+    onOpenScannerModal,
+    onOpenImportModal,
+    onExportJSON,
+    onExportCSV,
+    onOpenBrokerAccounts,
+    onOpenFrictionCenter,
+  });
+
+  const renderOverflowIcon = (id: ActionSurfaceId) => {
+    switch (id) {
+      case 'privacy-mask':
+        return isPrivacyMasked ? <EyeOff size={14} aria-hidden={true} /> : <Eye size={14} aria-hidden={true} />;
+      case 'scanner':
+        return <Sparkles size={14} aria-hidden={true} />;
+      case 'import':
+        return <Upload size={14} aria-hidden={true} />;
+      case 'export-json':
+        return <FileJson size={14} aria-hidden={true} />;
+      case 'export-csv':
+        return <FileSpreadsheet size={14} aria-hidden={true} />;
+      case 'nav-brokers':
+        return <Building2 size={14} aria-hidden={true} />;
+      case 'nav-friction':
+        return <Scale size={14} aria-hidden={true} />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="noir-shell" data-ui-shell="v10">
@@ -238,14 +336,14 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
 
       {/* Left Collapsible Carbon Rail */}
       <aside
-        className={`noir-rail${railCollapsed ? ' noir-rail--collapsed' : ''}${
+        className={`noir-rail${isIconOnly ? ' noir-rail--collapsed' : ''}${
           mobileDrawerOpen ? ' noir-rail--mobile-open' : ''
         }`}
         aria-label="全站工作區導覽"
       >
         <div>
           <div className="noir-rail__brand">
-            {!railCollapsed && (
+            {!isIconOnly && (
               <div className="noir-rail__brand-left">
                 <span className="noir-rail__logo">V10</span>
                 <span className="noir-rail__title">股市戰情室 V10</span>
@@ -255,11 +353,11 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
               type="button"
               className="noir-rail__collapse-btn"
               onClick={handleToggleCollapse}
-              title={railCollapsed ? '展開側邊欄' : '收合側邊欄'}
-              aria-label={railCollapsed ? '展開側邊欄' : '收合側邊欄'}
+              title={isIconOnly ? '展開側邊欄' : '收合側邊欄'}
+              aria-label={isIconOnly ? '展開側邊欄' : '收合側邊欄'}
               data-testid="noir-rail-collapse-btn"
             >
-              {railCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+              {isIconOnly ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
             </button>
           </div>
         </div>
@@ -267,7 +365,7 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
         <nav className="noir-rail__nav" aria-label="14 大工作區群組">
           {WORKSPACE_NAV_CLUSTERS.map((cluster) => (
             <div key={cluster.id}>
-              {!railCollapsed && <div className="noir-rail__cluster-title">{cluster.label}</div>}
+              {!isIconOnly && <div className="noir-rail__cluster-title">{cluster.label}</div>}
               <ul className="noir-rail__list">
                 {cluster.items.map((item) => {
                   const isActive = normalizedActiveTab === item.key;
@@ -288,11 +386,11 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
                       >
                         <span className="noir-rail__item-main">
                           <span className="noir-rail__item-icon">{WORKSPACE_ICON_MAP[item.key]}</span>
-                          {!railCollapsed && (
+                          {!isIconOnly && (
                             <span className="noir-rail__item-label">{item.label}</span>
                           )}
                         </span>
-                        {!railCollapsed && badge.text && (
+                        {!isIconOnly && badge.text && (
                           <span
                             className={`noir-rail__badge${
                               badge.signal ? ' noir-rail__badge--signal' : ''
@@ -312,16 +410,28 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
 
         <div className="noir-rail__footer">
           <div data-action-surface="lakehouse-sync">
-            <MarketSyncStatusBadge onNavigateToSettings={onNavigateToSettings} />
+            {isIconOnly ? (
+              <button
+                type="button"
+                className="noir-rail__collapse-btn"
+                onClick={onNavigateToSettings}
+                title="檢視 SQLite 湖倉同步狀態"
+                aria-label="檢視 SQLite 湖倉同步狀態"
+              >
+                <Database size={15} aria-hidden={true} />
+              </button>
+            ) : (
+              <MarketSyncStatusBadge onNavigateToSettings={onNavigateToSettings} />
+            )}
           </div>
           <div className="noir-rail__clock-row" data-action-surface="market-clock">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <span
                 className={`noir-rail__status-dot${isAnyOpen ? ' noir-rail__status-dot--live' : ''}`}
               />
-              {!railCollapsed && <span>{marketStatusLabel}</span>}
+              {!isIconOnly && <span>{marketStatusLabel}</span>}
             </span>
-            {!railCollapsed && <RealtimeMarketClock />}
+            {!isIconOnly && <RealtimeMarketClock />}
           </div>
         </div>
       </aside>
@@ -335,6 +445,7 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
               type="button"
               className="noir-topbar__chip noir-mobile-toggle"
               onClick={() => setMobileDrawerOpen((v) => !v)}
+              aria-expanded={mobileDrawerOpen}
               aria-label="切換行動端選單"
             >
               {mobileDrawerOpen ? <X size={15} /> : <Menu size={15} />}
@@ -363,6 +474,7 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
                 <button
                   key={m}
                   type="button"
+                  aria-pressed={currentMarket === m}
                   className={`noir-segmented__btn${
                     currentMarket === m ? ' noir-segmented__btn--active' : ''
                   }`}
@@ -400,6 +512,7 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
             >
               <button
                 type="button"
+                aria-pressed={accountingView === 'BROKER'}
                 className={`noir-segmented__btn${
                   accountingView === 'BROKER' ? ' noir-segmented__btn--active' : ''
                 }`}
@@ -410,6 +523,7 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
               </button>
               <button
                 type="button"
+                aria-pressed={accountingView === 'TOTAL_RETURN'}
                 className={`noir-segmented__btn${
                   accountingView === 'TOTAL_RETURN' ? ' noir-segmented__btn--active' : ''
                 }`}
@@ -505,121 +619,26 @@ export const CarbonAppShell: React.FC<CarbonAppShellProps> = ({
 
               {overflowOpen && (
                 <div className="noir-overflow__menu" role="menu" data-testid="topbar-actions-menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="noir-overflow__item"
-                    data-action-surface="privacy-mask"
-                    onClick={() => {
-                      onTogglePrivacyMask();
-                      setOverflowOpen(false);
-                    }}
-                  >
-                    <span className="noir-overflow__item-left">
-                      {isPrivacyMasked ? <EyeOff size={14} /> : <Eye size={14} />}
-                      <span>{isPrivacyMasked ? '關閉隱私遮罩' : '開啟隱私遮罩'}</span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="noir-overflow__item"
-                    data-action-surface="scanner"
-                    onClick={() => {
-                      onOpenScannerModal();
-                      setOverflowOpen(false);
-                    }}
-                  >
-                    <span className="noir-overflow__item-left">
-                      <Sparkles size={14} />
-                      <span>智慧掃描公司行動</span>
-                    </span>
-                  </button>
-
-                  <div className="noir-overflow__sep" />
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="noir-overflow__item"
-                    data-action-surface="import"
-                    onClick={() => {
-                      onOpenImportModal();
-                      setOverflowOpen(false);
-                    }}
-                  >
-                    <span className="noir-overflow__item-left">
-                      <Upload size={14} />
-                      <span>智慧匯入 (CSV / JSON)</span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="noir-overflow__item"
-                    data-action-surface="export-json"
-                    onClick={() => {
-                      onExportJSON();
-                      setOverflowOpen(false);
-                    }}
-                  >
-                    <span className="noir-overflow__item-left">
-                      <FileJson size={14} />
-                      <span>匯出全態 JSON 備份</span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="noir-overflow__item"
-                    data-action-surface="export-csv"
-                    onClick={() => {
-                      onExportCSV();
-                      setOverflowOpen(false);
-                    }}
-                  >
-                    <span className="noir-overflow__item-left">
-                      <FileSpreadsheet size={14} />
-                      <span>匯出 CSV 試算表</span>
-                    </span>
-                  </button>
-
-                  <div className="noir-overflow__sep" />
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="noir-overflow__item"
-                    data-action-surface="nav-brokers"
-                    onClick={() => {
-                      onOpenBrokerAccounts();
-                      setOverflowOpen(false);
-                    }}
-                  >
-                    <span className="noir-overflow__item-left">
-                      <Building2 size={14} />
-                      <span>券商帳戶與費率設定</span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="noir-overflow__item"
-                    data-action-surface="nav-friction"
-                    onClick={() => {
-                      onOpenFrictionCenter();
-                      setOverflowOpen(false);
-                    }}
-                  >
-                    <span className="noir-overflow__item-left">
-                      <Scale size={14} />
-                      <span>交易摩擦與稅務合規</span>
-                    </span>
-                  </button>
+                  {overflowItems.map((item) => (
+                    <React.Fragment key={item.id}>
+                      {item.separatorBefore && <div className="noir-overflow__sep" />}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="noir-overflow__item"
+                        data-action-surface={item.id}
+                        onClick={() => {
+                          item.onSelect();
+                          setOverflowOpen(false);
+                        }}
+                      >
+                        <span className="noir-overflow__item-left">
+                          {renderOverflowIcon(item.id)}
+                          <span>{item.label}</span>
+                        </span>
+                      </button>
+                    </React.Fragment>
+                  ))}
                 </div>
               )}
             </div>

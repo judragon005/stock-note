@@ -89,8 +89,8 @@
 }
 
 .settings-status-pill--danger {
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.4);
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, 0.4);
 }
 
 /* ── 220px Left Sticky Rail + Right Canvas ──────────────────────────────── */
@@ -181,8 +181,8 @@
 }
 
 .cockpit-card--danger {
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.06), var(--cockpit-bg-1));
-  border-color: rgba(239, 68, 68, 0.35);
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--cockpit-bg-1));
+  border-color: rgba(244, 63, 94, 0.35);
 }
 
 .cockpit-card__header {
@@ -309,12 +309,12 @@
 
 .cockpit-btn--danger {
   background: var(--cockpit-danger-soft);
-  border-color: rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
 }
 
 .cockpit-btn--danger:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.22);
+  background: rgba(244, 63, 94, 0.22);
 }
 
 .cockpit-btn--ghost {
@@ -367,8 +367,8 @@
 }
 
 .cockpit-banner--danger {
-  border-color: rgba(239, 68, 68, 0.45);
-  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.12);
   color: #fca5a5;
 }
 
@@ -399,7 +399,7 @@
 
 .cockpit-segmented__btn[aria-selected='true'] {
   background: var(--cockpit-bg-2);
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: var(--accent-border, rgba(255, 122, 26, 0.45));
   color: var(--cockpit-text-primary);
 }
 
@@ -454,7 +454,7 @@
 
 .cockpit-progress__bar {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
+  background: linear-gradient(90deg, var(--cockpit-accent, #ff7a1a) 0%, #10b981 100%);
   border-radius: 4px;
   transition: width 0.3s ease;
 }

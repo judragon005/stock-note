@@ -78,7 +78,18 @@ export function resolveInitialRailCollapsed(
         ? window.innerWidth
         : 1440;
 
-  return width >= 901 && width <= 1366;
+  return width >= 1024 && width <= 1366;
+}
+
+export function persistUiShellMode(
+  mode: UiShellMode,
+  storage: StorageLike | null = getDefaultStorage()
+): void {
+  try {
+    storage?.setItem(UI_SHELL_STORAGE_KEY, mode);
+  } catch {
+    // 忽略無痕模式儲存失敗
+  }
 }
 
 export function persistRailCollapsed(

@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CornerDownLeft, Search } from 'lucide-react';
 import { ModalShell } from '../common/ModalShell';
-import type { AccountingView, MarketType } from '../../types/stock';
+import type { AccountingView, BrokerAccount, MarketType } from '../../types/stock';
 import type { SettingsDomainTab } from '../settings/types';
 import type { WorkspaceTabKey } from '../WorkspaceTabs';
-import { getAllWorkspaceNavItems } from './actionSurfaceLedger';
+import { getAllWorkspaceNavItems, type ActionSurfaceId } from './actionSurfaceLedger';
 
 export type CommandCategory = 'workspace' | 'settings' | 'action' | 'holding';
 
@@ -14,6 +14,7 @@ export interface CommandPaletteItem {
   label: string;
   keywords: string[];
   badge?: string;
+  actionSurfaceId?: ActionSurfaceId;
   execute: () => void;
 }
 
@@ -33,6 +34,8 @@ export interface BuildCommandPaletteItemsInput {
   onExportJSON: () => void;
   onExportCSV: () => void;
   onSelectMarket: (market: 'ALL' | MarketType) => void;
+  accounts?: Pick<BrokerAccount, 'id' | 'name' | 'market'>[];
+  onSelectAccount?: (accountId: string) => void;
   onToggleColorTheme: () => void;
   onChangeAccountingView: (view: AccountingView) => void;
   accountingView: AccountingView;
@@ -100,6 +103,12 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'settings',
       label: domain.label,
       badge: '系統治理',
+      actionSurfaceId:
+        domain.id === 'brokers'
+          ? 'nav-brokers'
+          : domain.id === 'lakehouse'
+            ? 'lakehouse-sync'
+            : undefined,
       keywords: domain.keywords,
       execute: () => input.onOpenSettingsDomain(domain.id),
     });
@@ -107,10 +116,20 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
 
   items.push(
     {
+      id: 'action-nav-friction',
+      category: 'settings',
+      label: '交易摩擦成本與稅務合規中心',
+      badge: '系統治理',
+      actionSurfaceId: 'nav-friction',
+      keywords: ['friction', 'tax', 'amt', '摩擦', '稅務', '二代健保'],
+      execute: () => input.onOpenSettingsDomain('brokers'),
+    },
+    {
       id: 'action-new-trade',
       category: 'action',
       label: '新增交易紀錄',
       badge: 'CTA',
+      actionSurfaceId: 'new-trade',
       keywords: ['new', 'trade', 'buy', 'sell', '新增', '買進', '賣出', '交易'],
       execute: input.onOpenTradeModal,
     },
@@ -119,6 +138,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '立即更新全場持股市價',
       badge: '行情',
+      actionSurfaceId: 'refresh-quotes',
       keywords: ['refresh', 'quote', 'price', '市價', '報價', '更新'],
       execute: input.onRefreshAll,
     },
@@ -127,6 +147,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: input.isPrivacyMasked ? '關閉全域隱私金額遮罩' : '開啟全域隱私金額遮罩',
       badge: input.isPrivacyMasked ? '已開啟' : '隱私',
+      actionSurfaceId: 'privacy-mask',
       keywords: ['privacy', 'mask', 'hide', '隱私', '遮罩', '隱藏金額'],
       execute: input.onTogglePrivacyMask,
     },
@@ -135,6 +156,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '智慧掃描公司行動 (除權息／減資／分割)',
       badge: '掃描',
+      actionSurfaceId: 'scanner',
       keywords: ['scanner', 'dividend', 'split', '除權息', '掃描', '公司行動'],
       execute: input.onOpenScannerModal,
     },
@@ -143,6 +165,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '開啟智慧匯入精靈 (CSV / JSON)',
       badge: '匯入',
+      actionSurfaceId: 'import',
       keywords: ['import', 'csv', 'json', '匯入'],
       execute: input.onOpenImportModal,
     },
@@ -151,6 +174,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '匯出系統全態 JSON 備份',
       badge: 'JSON',
+      actionSurfaceId: 'export-json',
       keywords: ['export', 'json', 'backup', '匯出', '備份'],
       execute: input.onExportJSON,
     },
@@ -159,6 +183,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '匯出 CSV 試算表',
       badge: 'CSV',
+      actionSurfaceId: 'export-csv',
       keywords: ['export', 'csv', '匯出', '試算表'],
       execute: input.onExportCSV,
     },
@@ -167,6 +192,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '切換同態市場篩選：全部市場 (ALL)',
       badge: 'ALL',
+      actionSurfaceId: 'market-filter',
       keywords: ['market', 'all', '全部市場', '切換市場'],
       execute: () => input.onSelectMarket('ALL'),
     },
@@ -175,6 +201,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '切換同態市場篩選：台股 (TW)',
       badge: 'TW',
+      actionSurfaceId: 'market-filter',
       keywords: ['market', 'tw', '台股', '切換市場'],
       execute: () => input.onSelectMarket('TW'),
     },
@@ -183,6 +210,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '切換同態市場篩選：美股 (US)',
       badge: 'US',
+      actionSurfaceId: 'market-filter',
       keywords: ['market', 'us', '美股', '切換市場'],
       execute: () => input.onSelectMarket('US'),
     },
@@ -191,6 +219,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
       category: 'action',
       label: '切換台美漲跌色彩極性 (紅漲綠跌 / 綠漲紅跌)',
       badge: '極性',
+      actionSurfaceId: 'color-theme',
       keywords: ['theme', 'color', 'polarity', '紅漲', '綠漲', '配色'],
       execute: input.onToggleColorTheme,
     },
@@ -202,6 +231,7 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
           ? '切換會計視角：總報酬模式 (含息複利)'
           : '切換會計視角：券商核帳模式 (淨清算)',
       badge: '口徑',
+      actionSurfaceId: 'accounting-view',
       keywords: ['accounting', 'broker', 'total', '券商核帳', '總報酬', '會計'],
       execute: () =>
         input.onChangeAccountingView(
@@ -209,6 +239,30 @@ export function buildCommandPaletteItems(input: BuildCommandPaletteItemsInput): 
         ),
     }
   );
+
+  if (input.onSelectAccount) {
+    const selectAccount = input.onSelectAccount;
+    items.push({
+      id: 'action-account-all',
+      category: 'action',
+      label: '篩選券商子帳戶：全部帳戶合併',
+      badge: '帳戶',
+      actionSurfaceId: 'account-filter',
+      keywords: ['account', 'broker', 'all', '全部帳戶', '券商', '篩選'],
+      execute: () => selectAccount('ALL'),
+    });
+    for (const acc of input.accounts ?? []) {
+      items.push({
+        id: `action-account-${acc.id}`,
+        category: 'action',
+        label: `篩選券商子帳戶：${acc.name}`,
+        badge: acc.market,
+        actionSurfaceId: 'account-filter',
+        keywords: ['account', 'broker', acc.name, acc.market, '券商', '子帳戶', '篩選'],
+        execute: () => selectAccount(acc.id),
+      });
+    }
+  }
 
   const seenSymbols = new Set<string>();
   for (const h of input.holdings) {
@@ -265,7 +319,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const filteredItems = useMemo(() => filterCommandPaletteItems(items, query), [items, query]);
 
@@ -276,12 +329,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    if (activeIndex >= filteredItems.length) {
-      setActiveIndex(0);
-    }
-  }, [filteredItems.length, activeIndex]);
-
   const grouped = useMemo(() => {
     return CATEGORY_ORDER.map((category) => ({
       category,
@@ -291,6 +338,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   }, [filteredItems]);
 
   const flatVisible = useMemo(() => grouped.flatMap((g) => g.items), [grouped]);
+  const safeActiveIndex = flatVisible.length > 0 ? Math.min(activeIndex, flatVisible.length - 1) : -1;
+  const activeOptionId =
+    safeActiveIndex >= 0 ? `noir-cmdk-opt-${flatVisible[safeActiveIndex].id}` : undefined;
 
   const executeItem = (item: CommandPaletteItem) => {
     onClose();
@@ -309,9 +359,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       if (flatVisible.length > 0) {
         setActiveIndex((prev) => (prev - 1 + flatVisible.length) % flatVisible.length);
       }
-    } else if (e.key === 'Enter' && flatVisible[activeIndex]) {
+    } else if (e.key === 'Enter' && safeActiveIndex >= 0 && flatVisible[safeActiveIndex]) {
       e.preventDefault();
-      executeItem(flatVisible[activeIndex]);
+      executeItem(flatVisible[safeActiveIndex]);
     }
   };
 
@@ -331,8 +381,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         <div className="noir-cmdk__search">
           <Search size={16} color="var(--text-muted)" aria-hidden={true} />
           <input
-            ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded={true}
+            aria-controls="noir-cmdk-listbox"
+            aria-activedescendant={activeOptionId}
+            aria-autocomplete="list"
             className="noir-cmdk__input"
             value={query}
             onChange={(e) => {
@@ -340,13 +394,13 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               setActiveIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="搜尋工作區、持股代號 (如 2330 / NVDA)、動作或設定..."
+            placeholder="搜尋工作區、持股代號 (如 2330 / NVDA)、帳戶、動作或設定..."
             aria-label="搜尋指令與標的"
           />
           <kbd className="noir-topbar__kbd">ESC</kbd>
         </div>
 
-        <div className="noir-cmdk__list" role="listbox" aria-label="指令檢索結果">
+        <div id="noir-cmdk-listbox" className="noir-cmdk__list" role="listbox" aria-label="指令檢索結果">
           {grouped.length === 0 ? (
             <div style={{ padding: '24px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
               找不到符合「{query}」的指令或標的
@@ -358,10 +412,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 {group.items.map((item) => {
                   runningIndex += 1;
                   const idx = runningIndex;
-                  const isActive = idx === activeIndex;
+                  const isActive = idx === safeActiveIndex;
                   return (
                     <button
                       key={item.id}
+                      id={`noir-cmdk-opt-${item.id}`}
                       type="button"
                       role="option"
                       aria-selected={isActive}

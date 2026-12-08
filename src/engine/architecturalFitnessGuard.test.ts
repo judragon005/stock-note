@@ -523,4 +523,31 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     expect(indexCss).not.toMatch(/backdrop-filter/i);
     expect(shellCss).not.toMatch(/backdrop-filter/i);
   });
+
+  it('不變量 28 (Spec 0253 T01 Visual Token Ratchet): 全站非測試 TSX <12px 微字數受棘輪天花板保護且 V10 Shell 嚴格零微字', () => {
+    const tsxFiles = collectFiles(path.join(ROOT, 'src', 'components'), '.tsx').filter(
+      (f) => !f.endsWith('.test.tsx')
+    );
+    const microFontRegex =
+      /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7[0-4]\d*rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
+
+    let totalMicro = 0;
+    const shellViolations: string[] = [];
+    for (const file of tsxFiles) {
+      const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line: string, idx: number) => {
+        if (microFontRegex.test(line)) {
+          totalMicro += 1;
+          if (rel.startsWith('src/components/shell/')) {
+            shellViolations.push(`${rel}:${idx + 1}`);
+          }
+        }
+      });
+    }
+
+    // Wave 0 基線上限 = 468（隨 Wave 1-3 單調遞減）；新增之 V10 Shell 目錄恆為 0
+    expect(shellViolations).toEqual([]);
+    expect(totalMicro).toBeLessThanOrEqual(468);
+  });
 });

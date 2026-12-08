@@ -1080,9 +1080,9 @@ export const App: React.FC = () => {
     }
   }, [activeTab, isHistoricalSyncing, trades, historicalPrices, handleSyncHistoricalPrices]);
 
-  const commandPaletteItems = useMemo(
-    () =>
-      buildCommandPaletteItems({
+  // 僅於指令面板開啟時建置，避免關閉狀態之多餘配置與過期閉包依賴
+  const commandPaletteItems = isCommandPaletteOpen
+    ? buildCommandPaletteItems({
         onSelectTab: setActiveTab,
         onOpenSettingsDomain: openSettingsDomain,
         onOpenTradeModal: handleOpenNewTrade,
@@ -1092,6 +1092,8 @@ export const App: React.FC = () => {
         onExportJSON: handleExportJSON,
         onExportCSV: handleExportCSV,
         onSelectMarket: setCurrentMarket,
+        accounts,
+        onSelectAccount: setSelectedAccountId,
         onToggleColorTheme: handleToggleColorTheme,
         onChangeAccountingView: setAccountingView,
         accountingView,
@@ -1110,16 +1112,8 @@ export const App: React.FC = () => {
           setAnalysisTargetSymbol(sym);
           setActiveTab('analysis');
         },
-      }),
-    [
-      accountingView,
-      isPrivacyMasked,
-      holdings,
-      refreshAll,
-      handleExportJSON,
-      handleExportCSV,
-    ]
-  );
+      })
+    : [];
 
   const workspaceContent = (
     <>
@@ -1205,6 +1199,7 @@ export const App: React.FC = () => {
       {/* 活頁: 📊 個股深度分析 (全面收編股票健診) */}
       {(activeTab === 'analysis' || activeTab === 'health') && (
         <StockAnalysisWorkspace
+          key={analysisTargetSymbol || 'default'}
           holdings={holdings}
           trades={trades}
           currentPrices={currentPrices}

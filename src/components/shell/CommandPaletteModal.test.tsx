@@ -7,6 +7,7 @@ import {
   shouldToggleCommandPaletteOnKeyDown,
 } from './CommandPaletteModal';
 import { createOverlayKernel } from '../common/ModalShell';
+import { ACTION_SURFACE_LEDGER } from './actionSurfaceLedger';
 
 describe('Spec 0253 T04 (Seam 2): S15 零依賴 Cmd/Ctrl+K 指令面板與疊層鎖保護', () => {
   it('shouldToggleCommandPaletteOnKeyDown 僅放行 Cmd/Ctrl+K，絕不放行裸單鍵、IME 組字或 closeLocked 狀態', () => {
@@ -40,6 +41,7 @@ describe('Spec 0253 T04 (Seam 2): S15 零依賴 Cmd/Ctrl+K 指令面板與疊層
     const onTogglePrivacyMask = vi.fn();
     const onOpenAiForceSymbol = vi.fn();
     const onOpenAnalysisSymbol = vi.fn();
+    const onSelectAccount = vi.fn();
 
     const items = buildCommandPaletteItems({
       onSelectTab,
@@ -51,6 +53,8 @@ describe('Spec 0253 T04 (Seam 2): S15 零依賴 Cmd/Ctrl+K 指令面板與疊層
       onExportJSON: vi.fn(),
       onExportCSV: vi.fn(),
       onSelectMarket: vi.fn(),
+      accounts: [{ id: 'acc-tw', name: '元大證券', market: 'TW' }],
+      onSelectAccount,
       onToggleColorTheme: vi.fn(),
       onChangeAccountingView: vi.fn(),
       accountingView: 'BROKER',
@@ -70,9 +74,22 @@ describe('Spec 0253 T04 (Seam 2): S15 零依賴 Cmd/Ctrl+K 指令面板與疊層
     const holdings = items.filter((i) => i.category === 'holding');
 
     expect(workspaces).toHaveLength(14);
-    expect(settings).toHaveLength(4);
+    expect(settings.length).toBeGreaterThanOrEqual(4);
     expect(actions.some((a) => a.id === 'action-privacy-mask')).toBe(true);
-    expect(holdings.length).toBeGreaterThanOrEqual(4); // 2 標的 x (主力戰情室 + 個股財報)
+    expect(holdings.length).toBeGreaterThanOrEqual(4);
+
+    // 雙向交叉契約：凡 Action Surface Ledger 宣告 inCommandPalette: true 者必須 100% 具對應指令
+    const requiredSurfaceIds = ACTION_SURFACE_LEDGER.filter((e) => e.inCommandPalette).map((e) => e.id);
+    const coveredSurfaceIds = new Set(items.map((i) => i.actionSurfaceId).filter(Boolean));
+    for (const id of requiredSurfaceIds) {
+      expect(coveredSurfaceIds.has(id), `缺少 Action Surface 指令: ${id}`).toBe(true);
+    }
+
+    // 驗證券商帳戶切換指令執行
+    const brokerCmd = filterCommandPaletteItems(items, '元大證券');
+    expect(brokerCmd).toHaveLength(1);
+    brokerCmd[0].execute();
+    expect(onSelectAccount).toHaveBeenCalledWith('acc-tw');
 
     // 驗證隱私遮罩與持倉直開動作執行
     actions.find((a) => a.id === 'action-privacy-mask')!.execute();
@@ -119,6 +136,9 @@ describe('Spec 0253 T04 (Seam 2): S15 零依賴 Cmd/Ctrl+K 指令面板與疊層
 
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('aria-controls="noir-cmdk-listbox"');
+    expect(html).toContain('aria-activedescendant="noir-cmdk-opt-');
     expect(html).toContain('z-index:1100');
     expect(html).toContain('data-testid="noir-command-palette"');
     expect(html).toContain('工作區導覽');

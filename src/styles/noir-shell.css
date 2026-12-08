@@ -596,10 +596,12 @@
   }
 }
 
-/* ── Focus Ring & Reduced Motion ────────────────────────────────────────── */
+/* ── Focus Ring & Reduced Motion (含 Portal 掛載於 document.body 之指令面板) ── */
 .noir-shell button:focus-visible,
 .noir-shell select:focus-visible,
-.noir-shell input:focus-visible {
+.noir-shell input:focus-visible,
+.noir-cmdk button:focus-visible,
+.noir-cmdk input:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px #09090b, 0 0 0 4px #ff7a1a;
 }

@@ -102,6 +102,10 @@ export function hasActiveLockedOverlay(): boolean {
   return defaultOverlayKernel.hasLockedOverlay();
 }
 
+export function hasActiveOverlay(): boolean {
+  return defaultOverlayKernel.size() > 0;
+}
+
 /**
  * 計算原生焦點陷阱 (Focus Trap) 下一個可聚焦元素索引
  */
