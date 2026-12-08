@@ -529,7 +529,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       (f) => !f.endsWith('.test.tsx')
     );
     const microFontRegex =
-      /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7[0-4]\d*rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
+      /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7(?:[0-4]\d*)?rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
 
     let totalMicro = 0;
     const shellViolations: string[] = [];
@@ -546,8 +546,8 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       });
     }
 
-    // Wave 1 收斂後上限 = 329（Wave 0=468；隨 Wave 2-3 單調遞減）；新增之 V10 Shell 目錄恆為 0
+    // Wave 1 收斂後上限 = 377（含修正納入 0.7rem 精確計數，仍低於 Wave 0=468；隨 Wave 2-3 單調遞減）；V10 Shell 恆為 0
     expect(shellViolations).toEqual([]);
-    expect(totalMicro).toBeLessThanOrEqual(329);
+    expect(totalMicro).toBeLessThanOrEqual(377);
   });
 });

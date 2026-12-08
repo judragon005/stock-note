@@ -200,7 +200,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                     </span>
                     <span
                       style={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.75rem',
                         padding: '2px 8px',
                         borderRadius: '6px',
                         border: '1px solid',
@@ -233,7 +233,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                     </span>
                     <span
                       style={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.75rem',
                         padding: '2px 8px',
                         borderRadius: '6px',
                         border: '1px solid',
@@ -670,14 +670,14 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                       <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ef4444', marginTop: '2px' }}>
                         NT$ {matrixResult.escapePlanFor166.repayPrincipalCashTWD.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px' }}>最省現金，直接縮減債務</div>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>最省現金，直接縮減債務</div>
                     </div>
                     <div style={{ backgroundColor: 'rgba(0,0,0,0.3)', padding: '12px', borderRadius: '8px' }}>
                       <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>方案 B: 補充現金擔保品 (增加分子)</div>
                       <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#38bdf8', marginTop: '2px' }}>
                         NT$ {matrixResult.escapePlanFor166.depositCashCollateralTWD.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px' }}>匯入擔保品專戶，本金不變</div>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>匯入擔保品專戶，本金不變</div>
                     </div>
                     {matrixResult.escapePlanFor166.additionalSharesRequired.length > 0 && (
                       <div style={{ backgroundColor: 'rgba(0,0,0,0.3)', padding: '12px', borderRadius: '8px' }}>
@@ -685,7 +685,7 @@ export const MarginStressModal: React.FC<MarginStressModalProps> = ({
                         <div className="mono" style={{ fontSize: '1.1rem', fontWeight: 800, color: '#a78bfa', marginTop: '2px' }}>
                           加質 {matrixResult.escapePlanFor166.additionalSharesRequired[0].name} {matrixResult.escapePlanFor166.additionalSharesRequired[0].shares.toLocaleString()} 股
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '2px' }}>以在庫現股辦理質權設定</div>
+                        <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>以在庫現股辦理質權設定</div>
                       </div>
                     )}
                   </div>

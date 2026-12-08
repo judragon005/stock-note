@@ -374,7 +374,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                 padding: '2px 6px',
                 borderRadius: '9999px',
                 backgroundColor: 'rgba(51, 65, 85, 0.6)',
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
                 color: 'var(--text-primary, #f8fafc)',
               }}
             >
@@ -406,7 +406,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                 padding: '2px 6px',
                 borderRadius: '9999px',
                 backgroundColor: 'rgba(51, 65, 85, 0.6)',
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
                 color: 'var(--text-primary, #f8fafc)',
               }}
             >
@@ -606,7 +606,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                                   gap: '4px',
                                   padding: '2px 8px',
                                   borderRadius: '9999px',
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.75rem',
                                   fontWeight: 600,
                                   backgroundColor: 'rgba(16, 185, 129, 0.15)',
                                   color: '#34d399',
@@ -623,7 +623,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                                   gap: '4px',
                                   padding: '2px 8px',
                                   borderRadius: '9999px',
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.75rem',
                                   fontWeight: 600,
                                   backgroundColor: 'rgba(59, 130, 246, 0.15)',
                                   color: '#60a5fa',
@@ -786,7 +786,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                           {isBest && (
                             <span
                               style={{
-                                fontSize: '0.7rem',
+                                fontSize: '0.75rem',
                                 fontWeight: 700,
                                 padding: '2px 6px',
                                 borderRadius: '9999px',
@@ -801,7 +801,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                           {isCurrent && (
                             <span
                               style={{
-                                fontSize: '0.7rem',
+                                fontSize: '0.75rem',
                                 fontWeight: 600,
                                 padding: '2px 6px',
                                 borderRadius: '9999px',

@@ -100,7 +100,7 @@ export const PendingSettlementCard: React.FC<PendingSettlementCardProps> = ({
         </span>
         <span
           style={{
-            fontSize: '0.7rem',
+            fontSize: '0.75rem',
             padding: '2px 7px',
             borderRadius: '5px',
             fontWeight: 600,

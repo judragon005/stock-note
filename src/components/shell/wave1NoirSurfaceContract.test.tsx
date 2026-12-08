@@ -4,6 +4,8 @@ import { SummaryCards } from '../SummaryCards';
 import { AllocationChart } from '../AllocationChart';
 import { HoldingsTable } from '../HoldingsTable';
 import { TradeModal } from '../TradeModal';
+import { MarginStressModal } from '../MarginStressModal';
+import { LotsBreakdownModal } from '../LotsBreakdownModal';
 import type { HoldingPosition, PortfolioSummary } from '../../types/stock';
 
 declare const require: (id: string) => any;
@@ -15,7 +17,7 @@ const ROOT = path.resolve(__dirname, '../../..');
 const BLUR_RE = /backdropFilter|backdrop-filter/i;
 const SLATE_RE = /#0f172a|#1e293b|#080c14|15,\s*23,\s*42|30,\s*41,\s*59/i;
 const MICRO_FONT_RE =
-  /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7[0-4]\d*rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
+  /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7(?:[0-4]\d*)?rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
 
 function collectRelFiles(relDir: string): string[] {
   const absDir = path.join(ROOT, relDir);
@@ -219,8 +221,8 @@ describe('Spec 0253 Wave 1 — Noir Keynote 表面零債與渲染契約 (T05 / T
       expect(debt.micro).toEqual([]);
     });
 
-    it('TradeModal 在開啟狀態下無拋錯渲染核心表單欄位', () => {
-      const html = renderToStaticMarkup(
+    it('TradeModal、MarginStressModal、LotsBreakdownModal 在開啟狀態下無拋錯渲染', () => {
+      const tradeHtml = renderToStaticMarkup(
         <TradeModal
           isOpen={true}
           onClose={vi.fn()}
@@ -229,7 +231,29 @@ describe('Spec 0253 Wave 1 — Noir Keynote 表面零債與渲染契約 (T05 / T
           initialMarket="TW"
         />
       );
-      expect(html).toContain('2330');
+      expect(tradeHtml).toContain('2330');
+
+      const marginHtml = renderToStaticMarkup(
+        <MarginStressModal
+          isOpen={true}
+          onClose={vi.fn()}
+          holdings={[SAMPLE_HOLDING]}
+          loans={[]}
+          usdToTwdRate={32.5}
+        />
+      );
+      expect(marginHtml.length).toBeGreaterThan(50);
+
+      const lotsHtml = renderToStaticMarkup(
+        <LotsBreakdownModal
+          isOpen={true}
+          onClose={vi.fn()}
+          holding={SAMPLE_HOLDING}
+          trades={[]}
+          currentMethod="FIFO"
+        />
+      );
+      expect(lotsHtml).toContain('2330');
     });
   });
 });

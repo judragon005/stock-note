@@ -322,7 +322,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                       <span style={{ fontSize: '1.05rem', color: '#cbd5e1' }}>{report.name}</span>
                       <span
                         style={{
-                          fontSize: '0.7rem',
+                          fontSize: '0.75rem',
                           padding: '2px 6px',
                           borderRadius: '4px',
                           background: report.market === 'TW' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(16, 185, 129, 0.2)',
@@ -392,7 +392,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                       <Zap size={15} style={{ color: confluenceColor }} />
                       多空共振評分儀
                       {report.confluence.contradictionPenaltyApplied && (
-                        <span style={{ fontSize: '0.7rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.15)', padding: '1px 5px', borderRadius: '4px' }}>
+                        <span style={{ fontSize: '0.75rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.15)', padding: '1px 5px', borderRadius: '4px' }}>
                           矛盾校正
                         </span>
                       )}
@@ -472,7 +472,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                       <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fca5a5' }}>
                         {currencySymbol} {matrix.primaryResistanceZone.price.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {matrix.primaryResistanceZone.label}
                       </div>
                     </div>
@@ -496,7 +496,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                       <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#d8b4fe' }}>
                         {currencySymbol} {matrix.expansionTargetZone.price.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {matrix.expansionTargetZone.label}
                       </div>
                     </div>
@@ -519,7 +519,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                       <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#93c5fd' }}>
                         {currencySymbol} {matrix.shortTermDefenseLine.price.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {matrix.shortTermDefenseLine.label}
                       </div>
                     </div>
@@ -542,7 +542,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                       <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#e2e8f0' }}>
                         {currencySymbol} {matrix.structuralInvalidationLine.price.toLocaleString()}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {matrix.structuralInvalidationLine.label}
                       </div>
                     </div>

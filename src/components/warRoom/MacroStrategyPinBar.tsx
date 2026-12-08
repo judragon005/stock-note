@@ -69,7 +69,7 @@ export const MacroStrategyPinBar: React.FC<MacroStrategyPinBarProps> = ({
               style={{
                 background: 'rgba(168, 85, 247, 0.18)',
                 color: '#c084fc',
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
               }}
             >
               已釘選 {pins.length} 組模型決策

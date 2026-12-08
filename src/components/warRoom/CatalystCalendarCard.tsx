@@ -293,7 +293,7 @@ export const CatalystCalendarCard: React.FC<CatalystCalendarCardProps> = ({
                       type="button"
                       onClick={() => onInspectTechnical(cleanSym, mkt)}
                       className="btn btn-ghost btn-sm"
-                      style={{ marginTop: '8px', fontSize: '0.7rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8' }}
+                      style={{ marginTop: '8px', fontSize: '0.75rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8' }}
                     >
                       📈 技術面 ({cleanSym})
                     </button>

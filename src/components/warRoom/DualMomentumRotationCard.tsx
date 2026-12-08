@@ -249,7 +249,7 @@ export const DualMomentumRotationCard: React.FC<DualMomentumRotationCardProps> =
                           type="button"
                           onClick={() => onInspectTechnical(cleanSym, mkt)}
                           className="btn btn-ghost btn-sm"
-                          style={{ fontSize: '0.7rem', padding: '2px 7px', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8' }}
+                          style={{ fontSize: '0.75rem', padding: '2px 7px', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8' }}
                         >
                           📈 技術面
                         </button>
@@ -259,7 +259,7 @@ export const DualMomentumRotationCard: React.FC<DualMomentumRotationCardProps> =
                           type="button"
                           onClick={() => onOpenTradeModal(cleanSym, mkt)}
                           className="btn btn-ghost btn-sm"
-                          style={{ fontSize: '0.7rem', padding: '2px 7px', border: '1px solid rgba(245, 158, 11, 0.3)', color: '#fbbf24' }}
+                          style={{ fontSize: '0.75rem', padding: '2px 7px', border: '1px solid rgba(245, 158, 11, 0.3)', color: '#fbbf24' }}
                         >
                           ⚡ 下單換倉
                         </button>

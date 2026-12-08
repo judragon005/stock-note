@@ -473,7 +473,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.85) 0%, rgba(20, 30, 50, 0.8) 100%)',
+        background: 'var(--bg-card)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: '0 4px 18px rgba(0, 0, 0, 0.35)',

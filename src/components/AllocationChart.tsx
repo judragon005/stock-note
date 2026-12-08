@@ -77,7 +77,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
   const allListItems = [...items];
   if (validCash > 0) {
     allListItems.push({
-      symbol: '💵 現金',
+      symbol: '現金',
       name: 'Cash / 活存與備用金',
       market: 'TW' as const,
       currency: 'TWD',
@@ -86,7 +86,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({
   }
   if (validDebt > 0) {
     allListItems.push({
-      symbol: '🏦 借貸負債',
+      symbol: '借貸負債',
       name: 'Loans / 質押與借貸總負債',
       market: 'TW' as const,
       currency: 'TWD',

@@ -169,7 +169,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
                         type="button"
                         onClick={() => onInspectTechnical(primaryTarget.symbol, primaryTarget.market)}
                         className="btn btn-ghost btn-sm"
-                        style={{ fontSize: '0.7rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}
+                        style={{ fontSize: '0.75rem', padding: '2px 8px', border: '1px solid rgba(56, 189, 248, 0.35)', color: '#38bdf8' }}
                       >
                         📈 技術面 ({primaryTarget.symbol})
                       </button>
@@ -179,7 +179,7 @@ export const WarRoomMorningBriefCard: React.FC<WarRoomMorningBriefCardProps> = (
                         type="button"
                         onClick={() => onOpenTradeModal(primaryTarget.symbol, primaryTarget.market)}
                         className="btn btn-ghost btn-sm"
-                        style={{ fontSize: '0.7rem', padding: '2px 8px', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24' }}
+                        style={{ fontSize: '0.75rem', padding: '2px 8px', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24' }}
                       >
                         ⚡ 下單
                       </button>

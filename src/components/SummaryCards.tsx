@@ -211,9 +211,13 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#60a5fa', lineHeight: 1.2 }}>
             {winRate.toFixed(1)}% <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)', fontWeight: 500 }}>勝率</span>
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', gap: '8px' }}>
-            <span style={{ color: 'var(--gain-color)', fontWeight: 600 }}>🟢 獲利 {winCount} 檔</span>
-            <span style={{ color: 'var(--loss-color)', fontWeight: 600 }}>🔴 虧損 {loseCount} 檔</span>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <span style={{ color: 'var(--gain-color)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--gain-color)', display: 'inline-block' }} /> 獲利 {winCount} 檔
+            </span>
+            <span style={{ color: 'var(--loss-color)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--loss-color)', display: 'inline-block' }} /> 虧損 {loseCount} 檔
+            </span>
           </div>
         </div>
 
@@ -246,7 +250,9 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.82rem' }}>
             {closedSummary?.bestWinner ? (
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--gain-color)' }}>
-                <span style={{ fontWeight: 600 }}>🏆 {closedSummary.bestWinner.symbol} {closedSummary.bestWinner.name}</span>
+                <span style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <Award size={13} /> {closedSummary.bestWinner.symbol} {closedSummary.bestWinner.name}
+                </span>
                 <span className="mono">+{currencySymbol}{formatNumber(closedSummary.bestWinner.pnl)}</span>
               </div>
             ) : (
@@ -254,7 +260,9 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
             )}
             {closedSummary?.worstLoser && closedSummary.worstLoser.pnl < 0 ? (
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--loss-color)', fontSize: '0.8rem' }}>
-                <span>📉 {closedSummary.worstLoser.symbol} {closedSummary.worstLoser.name}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <TrendingDown size={13} /> {closedSummary.worstLoser.symbol} {closedSummary.worstLoser.name}
+                </span>
                 <span className="mono">{currencySymbol}{formatNumber(closedSummary.worstLoser.pnl)}</span>
               </div>
             ) : null}

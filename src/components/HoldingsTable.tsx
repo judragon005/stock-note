@@ -6,7 +6,7 @@ import { AccountingMethod, ACCOUNTING_METHOD_LABELS } from '../types/lot';
 import { ReceivableDividend } from '../types/dividend';
 import { calculateHoldingFxBreakdown } from '../engine/fxBreakdown';
 import { formatTimelineDividend, formatTimelineReduction } from '../utils/formatters';
-import { Edit2, Check, ChevronDown, ChevronRight, Calendar, Lock, Unlock, RefreshCw, PlusCircle, Layers, Target, Clock, Sparkles, Activity, FileSpreadsheet } from 'lucide-react';
+import { Edit2, Check, ChevronDown, ChevronRight, Calendar, Lock, Unlock, RefreshCw, PlusCircle, Layers, Target, Clock, Sparkles, Activity, FileSpreadsheet, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 import { Tooltip } from './common/Tooltip';
 import { LotsBreakdownModal } from './LotsBreakdownModal';
 import { calculateHoldingPeriodMetrics } from '../engine/holdingPeriodEngine';
@@ -127,20 +127,20 @@ const PriceDisplayView: React.FC<PriceDisplayViewProps> = ({
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', fontSize: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           {isLocked ? (
-            <span className="badge badge-locked" style={{ padding: '0px 4px', fontSize: '0.75rem' }}>
-              🔒 鎖定
+            <span className="badge badge-locked" style={{ padding: '0px 4px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+              <Lock size={10} /> 鎖定
             </span>
           ) : quote?.status === 'DELAYED' || quote?.status === 'REALTIME' ? (
-            <span className="badge badge-realtime" style={{ padding: '0px 4px', fontSize: '0.75rem' }}>
-              🟢 即時
+            <span className="badge badge-realtime" style={{ padding: '0px 4px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }} /> 即時
             </span>
           ) : quote?.status === 'PREVIOUS_CLOSE' ? (
-            <span className="badge badge-prevclose" style={{ padding: '0px 4px', fontSize: '0.75rem' }}>
-              🟡 昨收
+            <span className="badge badge-prevclose" style={{ padding: '0px 4px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} /> 昨收
             </span>
           ) : quote?.status === 'CACHED' ? (
-            <span className="badge badge-cached" style={{ padding: '0px 4px', fontSize: '0.75rem' }}>
-              ⚠️ 快取
+            <span className="badge badge-cached" style={{ padding: '0px 4px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+              <AlertTriangle size={10} /> 快取
             </span>
           ) : null}
 
@@ -343,7 +343,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
               <span>持倉中</span>
               <span
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   padding: '1px 6px',
                   borderRadius: '10px',
                   background: currentFilter === 'ACTIVE' ? 'rgba(255,255,255,0.25)' : 'rgba(51, 65, 85, 0.6)',
@@ -378,7 +378,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
               <span>已平倉</span>
               <span
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   padding: '1px 6px',
                   borderRadius: '10px',
                   background: currentFilter === 'CLOSED' ? 'rgba(255,255,255,0.25)' : 'rgba(51, 65, 85, 0.6)',
@@ -413,7 +413,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
               <span>全部總覽</span>
               <span
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   padding: '1px 6px',
                   borderRadius: '10px',
                   background: currentFilter === 'ALL' ? 'rgba(255,255,255,0.25)' : 'rgba(51, 65, 85, 0.6)',
@@ -492,9 +492,9 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
             style={{
               padding: '4px 10px',
               borderRadius: '8px',
-              border: isPrivacyMasked ? '1px solid #38bdf8' : '1px solid var(--border-color)',
-              background: isPrivacyMasked ? 'rgba(56, 189, 248, 0.2)' : 'rgba(19, 29, 49, 0.8)',
-              color: isPrivacyMasked ? '#38bdf8' : 'var(--text-secondary)',
+              border: isPrivacyMasked ? '1px solid var(--accent-primary)' : '1px solid var(--border-color)',
+              background: isPrivacyMasked ? 'var(--accent-bg)' : 'var(--bg-elevated)',
+              color: isPrivacyMasked ? 'var(--accent-primary)' : 'var(--text-secondary)',
               fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
@@ -504,7 +504,8 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
             }}
             title={isPrivacyMasked ? '已開啟隱私遮罩，點擊還原金額' : '點擊開啟隱私遮罩，隱藏所有敏感財務數據'}
           >
-            <span>{isPrivacyMasked ? '👁️‍🗨️ 隱私已開' : '👁️ 隱私遮罩'}</span>
+            {isPrivacyMasked ? <EyeOff size={13} /> : <Eye size={13} />}
+            <span>{isPrivacyMasked ? '隱私已開' : '隱私遮罩'}</span>
           </button>
           {/* 沖銷會計模式 (AccountingMethod) 切換器 */}
           {onChangeAccountingMethod && (
@@ -513,7 +514,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                background: 'rgba(19, 29, 49, 0.8)',
+                background: 'var(--bg-elevated)',
                 padding: '4px 10px',
                 borderRadius: '8px',
                 border: '1px solid var(--border-color)',
@@ -892,7 +893,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                           <>
                             <div>{item.shares.toLocaleString('en-US', { maximumFractionDigits: item.market === 'TW' ? 0 : 4 })} 股</div>
                             {item.totalStockDividendsShares && item.totalStockDividendsShares > 0 ? (
-                              <div style={{ fontSize: '0.7rem', color: '#c084fc' }}>
+                              <div style={{ fontSize: '0.75rem', color: '#c084fc' }}>
                                 含配股 +{item.totalStockDividendsShares.toLocaleString('en-US', { maximumFractionDigits: item.market === 'TW' ? 0 : 4 })} 股
                               </div>
                             ) : null}
@@ -929,7 +930,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                           </div>
                         )}
                         {item.totalCapitalReturned && item.totalCapitalReturned > 0 ? (
-                          <div style={{ fontSize: '0.7rem', color: '#fb923c', marginTop: '2px' }}>已扣減資退款</div>
+                          <div style={{ fontSize: '0.75rem', color: '#fb923c', marginTop: '2px' }}>已扣減資退款</div>
                         ) : null}
                       </td>
 
@@ -995,7 +996,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                       <td className="mono" style={{ padding: cellPadding, textAlign: 'right', color: 'var(--text-secondary)' }}>
                         <div>{mask(Math.round(item.totalCostBasis).toLocaleString('en-US'))}</div>
                         {item.totalCapitalReturned && item.totalCapitalReturned > 0 ? (
-                          <div style={{ fontSize: '0.7rem', color: '#fb923c' }}>
+                          <div style={{ fontSize: '0.75rem', color: '#fb923c' }}>
                             退還 -{currencyPrefix}{Math.round(item.totalCapitalReturned).toLocaleString()}
                           </div>
                         ) : null}
@@ -1005,7 +1006,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                       <td className="mono" style={{ padding: cellPadding, textAlign: 'right', fontWeight: 600, color: '#ffffff' }}>
                         <div>{isClosed ? '-' : mask(Math.round(item.marketValue).toLocaleString('en-US'))}</div>
                         {!isClosed && (
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400, marginTop: '2px' }}>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 400, marginTop: '2px' }}>
                             {isBroker
                               ? `毛 ${Math.round(item.grossMarketValue).toLocaleString()} (稅費 -${Math.round(item.estimatedSellTax + item.estimatedSellFee)})`
                               : `淨現值 ${Math.round(item.netMarketValue).toLocaleString()}`}
@@ -1480,7 +1481,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({
                                         📝 賽後覆盤與紀律檢討
                                       </span>
                                       {latestSell.review && (
-                                        <span style={{ fontSize: '0.7rem', color: latestSell.review.isPlanFollowed ? '#34d399' : '#f87171', fontWeight: 600 }}>
+                                        <span style={{ fontSize: '0.75rem', color: latestSell.review.isPlanFollowed ? '#34d399' : '#f87171', fontWeight: 600 }}>
                                           {latestSell.review.isPlanFollowed ? '✅ 嚴守紀律' : '⚠️ 違反計畫'} · ⭐ {latestSell.review.disciplineScore} 星
                                         </span>
                                       )}
