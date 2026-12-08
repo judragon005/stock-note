@@ -21,6 +21,8 @@ export interface OverlayKernel {
   unregister: (id: symbol) => void;
   isTop: (id: symbol) => boolean;
   size: () => number;
+  setCloseLocked: (id: symbol, locked: boolean) => void;
+  hasLockedOverlay: () => boolean;
   acquireScrollLock: (id: symbol, targetStyle?: { overflow: string }) => void;
   releaseScrollLock: (id: symbol, targetStyle?: { overflow: string }) => void;
   activeScrollLockCount: () => number;
@@ -30,10 +32,12 @@ export interface OverlayKernel {
  * 建立視口對話層作業系統核心 (OverlayStack + ScrollLockLedger)
  * - 確保巢狀彈窗僅頂層接收 Escape
  * - 確保非 LIFO 卸載順序下，背景捲動鎖定僅於最後一顆彈窗關閉後還原
+ * - 追蹤 closeLocked 狀態供全域指令面板 (Cmd/Ctrl+K) 避讓焦點
  */
 export function createOverlayKernel(): OverlayKernel {
   const stack: symbol[] = [];
   const scrollLocks = new Set<symbol>();
+  const closeLockedSet = new Set<symbol>();
   let savedOverflow: string | null = null;
 
   return {
@@ -47,12 +51,23 @@ export function createOverlayKernel(): OverlayKernel {
       if (idx !== -1) {
         stack.splice(idx, 1);
       }
+      closeLockedSet.delete(id);
     },
     isTop(id: symbol) {
       return stack.length > 0 && stack[stack.length - 1] === id;
     },
     size() {
       return stack.length;
+    },
+    setCloseLocked(id: symbol, locked: boolean) {
+      if (locked) {
+        closeLockedSet.add(id);
+      } else {
+        closeLockedSet.delete(id);
+      }
+    },
+    hasLockedOverlay() {
+      return closeLockedSet.size > 0;
     },
     acquireScrollLock(id: symbol, targetStyle?: { overflow: string }) {
       const style = targetStyle ?? (typeof document !== 'undefined' ? document.body?.style : undefined);
@@ -82,6 +97,14 @@ export function createOverlayKernel(): OverlayKernel {
 }
 
 const defaultOverlayKernel = createOverlayKernel();
+
+export function hasActiveLockedOverlay(): boolean {
+  return defaultOverlayKernel.hasLockedOverlay();
+}
+
+export function hasActiveOverlay(): boolean {
+  return defaultOverlayKernel.size() > 0;
+}
 
 /**
  * 計算原生焦點陷阱 (Focus Trap) 下一個可聚焦元素索引
@@ -205,6 +228,11 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!isOpen || !modalIdRef.current) return;
+    defaultOverlayKernel.setCloseLocked(modalIdRef.current, closeLocked);
+  }, [isOpen, closeLocked]);
+
+  useEffect(() => {
     if (!isOpen) {
       setShowDirtyConfirm(false);
       return;
@@ -215,6 +243,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
     const previousActive = document.activeElement as HTMLElement | null;
 
     defaultOverlayKernel.register(modalId);
+    defaultOverlayKernel.setCloseLocked(modalId, closeLockedRef.current);
     defaultOverlayKernel.acquireScrollLock(modalId);
 
     // 初始焦點定錨至對話框內第一個可聚焦元素（否則聚焦對話框容器）

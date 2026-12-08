@@ -64,7 +64,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     for (const file of tsxFiles) {
       const content = fs.readFileSync(file, 'utf8');
       if (
-        /(?:colorTheme\s*===\s*['"]international['"]|\bisTaiwan\b|\bisInternational\b)\s*\?[^;\n]*['"]#(10b981|ef4444|f87171|34d399|38bdf8)['"]/.test(
+        /(?:colorTheme\s*===\s*['"]international['"]|\bisTaiwan\b|\bisInternational\b)\s*\?[^;\n]*['"]#(10b981|ef4444|f43f5e|fb7185|f87171|34d399|38bdf8)['"]/.test(
           content
         )
       ) {
@@ -451,5 +451,103 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'BrokerAccountsModal.tsx'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'FrictionCenterModal.tsx'))).toBe(false);
     expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'ExportDatabaseModal.tsx'))).toBe(false);
+  });
+
+  it('不變量 24 (Spec 0253 T01 Visual Token Ratchet): 全前端非測試碼之 backdropFilter / backdrop-filter 總數受棘輪天花板保護（單調遞減至 0）', () => {
+    const srcFiles = [
+      ...collectFiles(path.join(ROOT, 'src'), '.ts'),
+      ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
+      ...collectFiles(path.join(ROOT, 'src'), '.css'),
+    ].filter((f) => !/\.test\./.test(f));
+
+    let blurCount = 0;
+    for (const file of srcFiles) {
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        if (/backdropFilter|backdrop-filter/i.test(line)) {
+          blurCount += 1;
+        }
+      }
+    }
+
+    // Wave 0 收斂後上限 = 63（原基線 71；隨 Wave 1-3 單調遞減，Wave 3 終局鎖死 0）
+    expect(blurCount).toBeLessThanOrEqual(63);
+  });
+
+  it('不變量 25 (Spec 0253 T01 Visual Token Ratchet): 全前端非測試碼之硬編碼暗藍底色總數受棘輪天花板保護（單調遞減至 0）', () => {
+    const srcFiles = [
+      ...collectFiles(path.join(ROOT, 'src'), '.ts'),
+      ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
+      ...collectFiles(path.join(ROOT, 'src'), '.css'),
+    ].filter((f) => !/\.test\./.test(f));
+
+    let slateCount = 0;
+    for (const file of srcFiles) {
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        if (/#0f172a|#1e293b|#080c14|15,\s*23,\s*42|30,\s*41,\s*59/i.test(line)) {
+          slateCount += 1;
+        }
+      }
+    }
+
+    // Wave 0 收斂後上限 = 598（原基線 612；隨 Wave 1-3 單調遞減，Wave 3 終局鎖死 0）
+    expect(slateCount).toBeLessThanOrEqual(598);
+  });
+
+  it('不變量 26 (Spec 0253 T01): 嚴禁於 index.html 或 src 原始碼引入 Tailwind CDN 或 Material Symbols 外連圖示', () => {
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    expect(indexHtml).not.toMatch(/cdn\.tailwindcss\.com|Material\+Symbols|material-symbols-outlined/i);
+
+    const srcFiles = [
+      ...collectFiles(path.join(ROOT, 'src'), '.ts'),
+      ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
+      ...collectFiles(path.join(ROOT, 'src'), '.css'),
+    ].filter((f) => !/\.test\./.test(f));
+
+    const offenders: string[] = [];
+    for (const file of srcFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/cdn\.tailwindcss\.com|Material\+Symbols|material-symbols-outlined/i.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('不變量 27 (Spec 0253 T02/T04): Noir 核心樣式表 (index.css / noir-shell.css) 零 backdrop-filter 且維持 WCAG AA --text-muted (#82828b)', () => {
+    const indexCss = fs.readFileSync(path.join(ROOT, 'src', 'index.css'), 'utf8');
+    const shellCss = fs.readFileSync(path.join(ROOT, 'src', 'styles', 'noir-shell.css'), 'utf8');
+    expect(indexCss).toContain('--text-muted: #82828b;');
+    expect(indexCss).not.toMatch(/backdrop-filter/i);
+    expect(shellCss).not.toMatch(/backdrop-filter/i);
+  });
+
+  it('不變量 28 (Spec 0253 T01 Visual Token Ratchet): 全站非測試 TSX <12px 微字數受棘輪天花板保護且 V10 Shell 嚴格零微字', () => {
+    const tsxFiles = collectFiles(path.join(ROOT, 'src', 'components'), '.tsx').filter(
+      (f) => !f.endsWith('.test.tsx')
+    );
+    const microFontRegex =
+      /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7[0-4]\d*rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
+
+    let totalMicro = 0;
+    const shellViolations: string[] = [];
+    for (const file of tsxFiles) {
+      const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line: string, idx: number) => {
+        if (microFontRegex.test(line)) {
+          totalMicro += 1;
+          if (rel.startsWith('src/components/shell/')) {
+            shellViolations.push(`${rel}:${idx + 1}`);
+          }
+        }
+      });
+    }
+
+    // Wave 0 基線上限 = 468（隨 Wave 1-3 單調遞減）；新增之 V10 Shell 目錄恆為 0
+    expect(shellViolations).toEqual([]);
+    expect(totalMicro).toBeLessThanOrEqual(468);
   });
 });

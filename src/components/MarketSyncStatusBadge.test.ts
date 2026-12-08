@@ -59,18 +59,18 @@ describe('MarketSyncStatusBadge - 盤後同步彈窗視窗防溢出與包含塊�
     });
   });
 
-  describe('3. 視覺對比度與高層級防禦規範', () => {
-    it('彈窗卡片背景必須具備高不透明度以避免背景文字干擾閱讀', () => {
+  describe('3. 視覺對比度與高層級防禦規範 (Spec 0253 Noir Carbon 收斂)', () => {
+    it('彈窗卡片背景必須具備純中性炭黑實底以避免背景文字干擾閱讀', () => {
       const { card } = MODAL_VIEWPORT_STYLES;
-      expect(card.background).toContain('rgba(15, 23, 42');
-      expect(card.borderRadius).toBe('16px');
+      expect(card.background).toBe('#111114');
+      expect(card.borderRadius).toBe('10px');
       expect(card.boxShadow).toContain('rgba(0, 0, 0');
     });
 
-    it('遮罩層必須具備半透明黑底與模糊效果 (backdrop-filter: blur)', () => {
+    it('遮罩層必須具備高不透明純黑遮罩且零模糊合成開銷 (Zero Blur)', () => {
       const { overlay } = MODAL_VIEWPORT_STYLES;
       expect(overlay.backgroundColor).toContain('rgba(0, 0, 0');
-      expect(overlay.backdropFilter).toBe('blur(8px)');
+      expect('backdropFilter' in overlay).toBe(false);
     });
   });
 

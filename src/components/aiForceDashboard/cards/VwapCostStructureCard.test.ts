@@ -40,7 +40,7 @@ describe('VwapCostStructureCard - 主力成本結構分佈元件規範 (Ticket 1
     const twPos = formatBiasMetric(7.5, 'taiwan');
     expect(twPos.text).toBe('+7.5%');
     expect(twPos.isPositive).toBe(true);
-    expect(twPos.color).toBe('#ef4444');
+    expect(twPos.color).toBe('#f43f5e');
 
     const twNeg = formatBiasMetric(-3.2, 'taiwan');
     expect(twNeg.text).toBe('-3.2%');
@@ -53,7 +53,7 @@ describe('VwapCostStructureCard - 主力成本結構分佈元件規範 (Ticket 1
 
     const usNeg = formatBiasMetric(-3.2, 'international');
     expect(usNeg.text).toBe('-3.2%');
-    expect(usNeg.color).toBe('#ef4444');
+    expect(usNeg.color).toBe('#f43f5e');
 
     const zero = formatBiasMetric(0);
     expect(zero.text).toBe('0.0%');

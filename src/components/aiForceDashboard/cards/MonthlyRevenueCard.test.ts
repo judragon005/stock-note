@@ -245,7 +245,7 @@ describe('MonthlyRevenueCard - TDD Unit Tests', () => {
 
       expect(html).toContain('450 萬元');
       expect(html).not.toContain('0.0 億');
-      expect(html).toContain('#ef4444');
+      expect(html).toContain('#f43f5e');
     });
   });
 

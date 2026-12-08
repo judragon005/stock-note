@@ -335,9 +335,25 @@ _Avoid_: Fragmented 46 Tabs, Monolithic Clutter
 _Avoid_: Heatmap, Block Chart
 
 **ColorThemeMode (漲跌色彩主題)**:
-控制漲跌顏色邏輯的枚舉型別，分為 `'taiwan'`（紅漲綠跌）與 `'international'`（綠漲紅跌）兩種模式。
+控制漲跌顏色邏輯的枚舉型別，分為 `'taiwan'`（紅漲綠跌：`#f43f5e` / `#10b981`）與 `'international'`（綠漲紅跌：`#10b981` / `#f43f5e`）兩種模式。
 透過 `data-color-theme` HTML 屬性與 CSS 變數 (`--profit-color`, `--loss-color`) 實現全域主題切換，並持久化至 `localStorage`。
 _Avoid_: Theme, Color Mode
+
+**Noir Keynote Carbon Ladder (純中性炭黑三階梯)** _(新增於 Spec 0253)_:
+以純中性炭黑舞台 (`#09090b`)、主卡片 (`#111114`)、浮起層 (`#18181b`) 搭配單一品牌信號橙 (`#ff7a1a`) 與 WCAG AA 靜音灰 (`#82828b`) 所構成的零藍偏、零模糊與零功能性 Emoji 全站視覺表面憲法。
+_Avoid_: Blue-Glassmorphism, Neon Glow Card, Micro-Font Slop
+
+**Action Surface Ledger (動作表面零流失契約)** _(新增於 Spec 0253)_:
+將全站頂部控制、同態市場/帳戶/會計過濾、14 工作區切換與 12 顆視口彈窗納管為可驗證行為清單的合約機制，確保外殼重構過程功能保留率恆等於 100%。
+_Avoid_: Visual-Only Rewrite, Dropped Header Controls
+
+**Zero-Dep Command Palette (零依賴全站指令面板)** _(新增於 Spec 0253)_:
+建構於既有 `ModalShell` 之上、以 `Cmd/Ctrl + K` 觸發之鍵盤優先導航與操作中樞，涵蓋 14 個工作區、4 個設定子域、全域高頻動作（含跨工作區隱私遮罩）與持倉標的快速跳轉。
+_Avoid_: External Cmdk Dependency, Unbounded Single-Key Hotkey
+
+**Visual Token Ratchet (視覺債務單調遞減棘輪)** _(新增於 Spec 0253)_:
+透過架構適應度靜態守門追蹤各波段遺留之 GPU 模糊合成、硬編碼暗藍底色與微字數，強制天花板只降不升直到全站清零的防復發機制。
+_Avoid_: Big-Bang Rewrite, One-Off Visual Lint
 
 ### 費率計算 (Fee Calculation)  _(新增於 V1.1)_
 

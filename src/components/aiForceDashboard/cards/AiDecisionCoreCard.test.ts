@@ -20,8 +20,8 @@ describe('AiDecisionCoreCard - 決策核心邏輯與樣式判定規範 (Ticket 0
 
     it('空頭/偏空應呈現警戒紅/橘色', () => {
       const bear = getTrendBadgeStyle('空頭走勢');
-      expect(bear.color).toBe('#ef4444');
-      expect(bear.bg).toContain('rgba(239, 68, 68');
+      expect(bear.color).toBe('#f43f5e');
+      expect(bear.bg).toContain('rgba(244, 63, 94');
     });
 
     it('中性/區間震盪應呈現溫和琥珀黃或藍色', () => {
@@ -105,9 +105,9 @@ describe('AiDecisionCoreCard - 決策核心邏輯與樣式判定規範 (Ticket 0
 
     it('高風險警戒狀態 (WARNING 或 健康度<50 或 隔日沖>=60) 應呈現紅色警告橫幅', () => {
       const banner = getDecisionBannerStyle('AI WARNING', '偏弱整理', 40, 75);
-      expect(banner.color).toBe('#f87171');
+      expect(banner.color).toBe('#fb7185');
       expect(banner.icon).toBe('⚠️');
-      expect(banner.bg).toContain('rgba(239, 68, 68');
+      expect(banner.bg).toContain('rgba(244, 63, 94');
     });
   });
 

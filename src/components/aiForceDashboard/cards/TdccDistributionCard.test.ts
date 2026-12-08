@@ -288,7 +288,7 @@ describe('TdccDistributionCard - TDD Unit Tests', () => {
       const twHtml = renderToStaticMarkup(
         React.createElement(TdccDistributionCard, { data, colorTheme: 'taiwan' })
       );
-      expect(twHtml).toContain('color:#f87171');
+      expect(twHtml).toContain('color:#fb7185');
       expect(twHtml).not.toContain('color:#34d399');
 
       const intlHtml = renderToStaticMarkup(
