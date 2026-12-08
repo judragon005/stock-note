@@ -138,7 +138,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
             style={{
               padding: '2px 6px',
               borderRadius: '5px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -232,7 +232,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
           >
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(16, 185, 129, 0.2)',
@@ -246,7 +246,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(56, 189, 248, 0.2)',
@@ -260,7 +260,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(148, 163, 184, 0.2)',
@@ -292,7 +292,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                 style={{
                   padding: '14px 12px',
                   borderRadius: '8px',
-                  background: 'rgba(30, 41, 59, 0.45)',
+                  background: 'rgba(24, 24, 27, 0.45)',
                   border: '1px dashed rgba(148, 163, 184, 0.25)',
                   textAlign: 'center',
                   fontSize: '0.78rem',
@@ -317,7 +317,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                   <div
                     key={q.quarter}
                     style={{
-                      background: 'rgba(30, 41, 59, 0.6)',
+                      background: 'rgba(24, 24, 27, 0.6)',
                       padding: '8px 6px',
                       borderRadius: '6px',
                       border: '1px solid rgba(56, 189, 248, 0.15)',
@@ -387,7 +387,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
           >
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(16, 185, 129, 0.2)',
@@ -403,7 +403,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(59, 130, 246, 0.2)',
@@ -425,7 +425,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.55)',
+                background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid rgba(245, 158, 11, 0.2)',

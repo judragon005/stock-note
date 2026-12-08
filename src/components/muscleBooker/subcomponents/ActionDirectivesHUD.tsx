@@ -50,7 +50,7 @@ export const ActionDirectivesHUD: React.FC<ActionDirectivesHUDProps> = ({
         className="card"
         style={{
           padding: '16px 20px',
-          background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.08) 0%, rgba(15, 23, 42, 0.8) 100%)',
+          background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.08) 0%, rgba(17, 17, 20, 0.8) 100%)',
           border: '1px solid rgba(34, 197, 94, 0.3)',
         }}
       >
@@ -67,7 +67,7 @@ export const ActionDirectivesHUD: React.FC<ActionDirectivesHUDProps> = ({
               background: 'rgba(34, 197, 94, 0.2)',
               color: '#4ade80',
               border: '1px solid rgba(34, 197, 94, 0.4)',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
             }}
           >
@@ -82,7 +82,7 @@ export const ActionDirectivesHUD: React.FC<ActionDirectivesHUDProps> = ({
               textAlign: 'center',
               color: 'var(--text-muted)',
               fontSize: '0.85rem',
-              background: 'rgba(15, 23, 42, 0.4)',
+              background: 'rgba(17, 17, 20, 0.4)',
               borderRadius: 'var(--radius-sm)',
             }}
           >
@@ -117,7 +117,7 @@ export const ActionDirectivesHUD: React.FC<ActionDirectivesHUDProps> = ({
         className="card"
         style={{
           padding: '16px 20px',
-          background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(15, 23, 42, 0.8) 100%)',
+          background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(17, 17, 20, 0.8) 100%)',
           border: '1px solid rgba(239, 68, 68, 0.3)',
         }}
       >
@@ -134,7 +134,7 @@ export const ActionDirectivesHUD: React.FC<ActionDirectivesHUDProps> = ({
               background: 'var(--loss-bg)',
               color: 'var(--loss-color)',
               border: '1px solid var(--loss-border)',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
             }}
           >
@@ -149,7 +149,7 @@ export const ActionDirectivesHUD: React.FC<ActionDirectivesHUDProps> = ({
               textAlign: 'center',
               color: 'var(--text-muted)',
               fontSize: '0.85rem',
-              background: 'rgba(15, 23, 42, 0.4)',
+              background: 'rgba(17, 17, 20, 0.4)',
               borderRadius: 'var(--radius-sm)',
             }}
           >

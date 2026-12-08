@@ -148,7 +148,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
       maxWidth="960px"
       ariaLabel="持倉批次拆解與稅務沖銷比較"
       contentStyle={{
-        backgroundColor: 'var(--bg-card, #0f172a)',
+        backgroundColor: 'var(--bg-card, #111114)',
         border: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
         borderRadius: '16px',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
@@ -163,7 +163,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'rgba(17, 17, 20, 0.65)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -212,7 +212,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                backgroundColor: 'var(--bg-input, #1e293b)',
+                backgroundColor: 'var(--bg-input, #18181b)',
                 padding: '6px 12px',
                 borderRadius: '8px',
                 border: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
@@ -233,7 +233,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                 }}
               >
                 {(Object.keys(ACCOUNTING_METHOD_LABELS) as AccountingMethod[]).map((m) => (
-                  <option key={m} value={m} style={{ backgroundColor: '#0f172a', color: '#f8fafc' }}>
+                  <option key={m} value={m} style={{ backgroundColor: '#111114', color: '#f8fafc' }}>
                     {ACCOUNTING_METHOD_LABELS[m].shortName}
                   </option>
                 ))}
@@ -270,13 +270,13 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: '12px',
             padding: '16px 24px',
-            backgroundColor: 'rgba(15, 23, 42, 0.45)',
+            backgroundColor: 'rgba(17, 17, 20, 0.45)',
             borderBottom: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
           }}
         >
           <div
             style={{
-              backgroundColor: 'rgba(30, 41, 59, 0.5)',
+              backgroundColor: 'rgba(24, 24, 27, 0.5)',
               padding: '10px 14px',
               borderRadius: '10px',
               border: '1px solid rgba(51, 65, 85, 0.4)',
@@ -290,7 +290,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
 
           <div
             style={{
-              backgroundColor: 'rgba(30, 41, 59, 0.5)',
+              backgroundColor: 'rgba(24, 24, 27, 0.5)',
               padding: '10px 14px',
               borderRadius: '10px',
               border: '1px solid rgba(51, 65, 85, 0.4)',
@@ -304,7 +304,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
 
           <div
             style={{
-              backgroundColor: 'rgba(30, 41, 59, 0.5)',
+              backgroundColor: 'rgba(24, 24, 27, 0.5)',
               padding: '10px 14px',
               borderRadius: '10px',
               border: '1px solid rgba(51, 65, 85, 0.4)',
@@ -346,7 +346,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
             display: 'flex',
             borderBottom: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
             padding: '0 24px',
-            backgroundColor: 'rgba(15, 23, 42, 0.8)',
+            backgroundColor: 'rgba(17, 17, 20, 0.8)',
             gap: '8px',
           }}
         >
@@ -496,14 +496,14 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                     border: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
                     borderRadius: '12px',
                     overflow: 'hidden',
-                    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                    backgroundColor: 'rgba(17, 17, 20, 0.4)',
                   }}
                 >
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
                     <thead>
                       <tr
                         style={{
-                          backgroundColor: 'rgba(30, 41, 59, 0.8)',
+                          backgroundColor: 'rgba(24, 24, 27, 0.8)',
                           borderBottom: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
                           color: 'var(--text-secondary, #94a3b8)',
                         }}
@@ -570,7 +570,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                           key={lot.id}
                           style={{
                             borderBottom: '1px solid rgba(51, 65, 85, 0.25)',
-                            backgroundColor: idx % 2 === 0 ? 'transparent' : 'rgba(30, 41, 59, 0.25)',
+                            backgroundColor: idx % 2 === 0 ? 'transparent' : 'rgba(24, 24, 27, 0.25)',
                             transition: 'background 0.15s',
                           }}
                         >
@@ -656,14 +656,14 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                     border: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
                     borderRadius: '12px',
                     overflow: 'hidden',
-                    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                    backgroundColor: 'rgba(17, 17, 20, 0.4)',
                   }}
                 >
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
                     <thead>
                       <tr
                         style={{
-                          backgroundColor: 'rgba(30, 41, 59, 0.8)',
+                          backgroundColor: 'rgba(24, 24, 27, 0.8)',
                           borderBottom: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
                           color: 'var(--text-secondary, #94a3b8)',
                         }}
@@ -683,7 +683,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                           key={disp.id}
                           style={{
                             borderBottom: '1px solid rgba(51, 65, 85, 0.25)',
-                            backgroundColor: idx % 2 === 0 ? 'transparent' : 'rgba(30, 41, 59, 0.25)',
+                            backgroundColor: idx % 2 === 0 ? 'transparent' : 'rgba(24, 24, 27, 0.25)',
                           }}
                         >
                           <td style={{ padding: '10px 14px', color: 'var(--text-primary, #f8fafc)' }}>{disp.sellDate}</td>
@@ -727,7 +727,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                 style={{
                   padding: '16px 20px',
                   borderRadius: '12px',
-                  backgroundColor: 'rgba(30, 41, 59, 0.45)',
+                  backgroundColor: 'rgba(24, 24, 27, 0.45)',
                   border: '1px solid rgba(51, 65, 85, 0.6)',
                 }}
               >
@@ -769,7 +769,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
                           ? 'rgba(16, 185, 129, 0.08)'
                           : isBest
                           ? 'rgba(245, 158, 11, 0.06)'
-                          : 'rgba(30, 41, 59, 0.35)',
+                          : 'rgba(24, 24, 27, 0.35)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '10px',
@@ -867,7 +867,7 @@ export const LotsBreakdownModal: React.FC<LotsBreakdownModalProps> = ({
           style={{
             padding: '14px 24px',
             borderTop: '1px solid var(--border-color, rgba(51, 65, 85, 0.5))',
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backgroundColor: 'rgba(17, 17, 20, 0.75)',
             display: 'flex',
             justifyContent: 'flex-end',
           }}

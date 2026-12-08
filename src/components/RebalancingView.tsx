@@ -204,7 +204,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '12px',
-          background: 'rgba(15, 23, 42, 0.4)',
+          background: 'rgba(17, 17, 20, 0.4)',
           padding: '14px 18px',
           borderRadius: '10px',
           border: '1px solid var(--border-color)',
@@ -226,7 +226,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
             style={{
               padding: '6px 12px',
               borderRadius: '6px',
-              background: 'rgba(30, 41, 59, 0.8)',
+              background: 'rgba(24, 24, 27, 0.8)',
               border: '1px solid var(--border-color)',
               color: '#fff',
               fontSize: '0.85rem',
@@ -261,7 +261,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                   fontWeight: 600,
                   borderRadius: '6px',
                   border: '1px solid var(--border-color)',
-                  background: 'rgba(30, 41, 59, 0.6)',
+                  background: 'rgba(24, 24, 27, 0.6)',
                   color: '#e2e8f0',
                   cursor: 'pointer',
                 }}
@@ -337,7 +337,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
           className="glass-card"
           style={{
             padding: '18px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid #8b5cf6',
             borderRadius: '10px',
           }}
@@ -382,7 +382,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '6px',
-                  background: 'rgba(30, 41, 59, 0.8)',
+                  background: 'rgba(24, 24, 27, 0.8)',
                   border: '1px solid var(--border-color)',
                   color: '#fff',
                   fontSize: '0.85rem',
@@ -409,7 +409,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '6px',
-                  background: 'rgba(30, 41, 59, 0.8)',
+                  background: 'rgba(24, 24, 27, 0.8)',
                   border: '1px solid var(--border-color)',
                   color: '#fff',
                   fontSize: '0.85rem',
@@ -436,7 +436,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                   style={{
                     padding: '6px 10px',
                     borderRadius: '6px',
-                    background: 'rgba(30, 41, 59, 0.8)',
+                    background: 'rgba(24, 24, 27, 0.8)',
                     border: '1px solid var(--border-color)',
                     color: '#fff',
                     fontSize: '0.85rem',
@@ -450,7 +450,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                   style={{
                     padding: '6px 10px',
                     borderRadius: '6px',
-                    background: 'rgba(30, 41, 59, 0.8)',
+                    background: 'rgba(24, 24, 27, 0.8)',
                     border: '1px solid var(--border-color)',
                     color: '#fff',
                     fontSize: '0.85rem',
@@ -466,7 +466,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                   style={{
                     padding: '6px 10px',
                     borderRadius: '6px',
-                    background: 'rgba(30, 41, 59, 0.8)',
+                    background: 'rgba(24, 24, 27, 0.8)',
                     border: '1px solid var(--border-color)',
                     color: '#fff',
                     fontSize: '0.85rem',
@@ -558,7 +558,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
             <div
               key={item.key}
               style={{
-                background: 'rgba(30, 41, 59, 0.5)',
+                background: 'rgba(24, 24, 27, 0.5)',
                 padding: '16px',
                 borderRadius: '10px',
                 border: `1px solid ${isSevere ? 'rgba(239, 68, 68, 0.4)' : 'var(--border-color)'}`,
@@ -600,7 +600,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                 <div
                   style={{
                     height: '8px',
-                    background: 'rgba(15, 23, 42, 0.6)',
+                    background: 'rgba(17, 17, 20, 0.6)',
                     borderRadius: '4px',
                     overflow: 'hidden',
                     position: 'relative',
@@ -652,7 +652,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
       {/* 4. 再平衡下單試算工作台 (Rebalancing Workspace) */}
       <div
         style={{
-          background: 'rgba(15, 23, 42, 0.6)',
+          background: 'rgba(17, 17, 20, 0.6)',
           padding: '20px',
           borderRadius: '12px',
           border: '1px solid var(--border-color)',
@@ -679,7 +679,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
           <div
             style={{
               display: 'flex',
-              background: 'rgba(30, 41, 59, 0.8)',
+              background: 'rgba(24, 24, 27, 0.8)',
               padding: '3px',
               borderRadius: '8px',
               border: '1px solid var(--border-color)',
@@ -736,7 +736,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
               gap: '12px',
               marginBottom: '18px',
               padding: '12px 16px',
-              background: 'rgba(30, 41, 59, 0.4)',
+              background: 'rgba(24, 24, 27, 0.4)',
               borderRadius: '8px',
               border: '1px dashed var(--border-color)',
             }}
@@ -754,7 +754,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                 width: '180px',
                 padding: '6px 12px',
                 borderRadius: '6px',
-                background: 'rgba(15, 23, 42, 0.8)',
+                background: 'rgba(17, 17, 20, 0.8)',
                 border: '1px solid var(--border-color)',
                 color: '#34d399',
                 fontWeight: 700,
@@ -811,7 +811,7 @@ export const RebalancingView: React.FC<RebalancingViewProps> = ({
                     key={rec.key}
                     style={{
                       borderBottom: '1px solid rgba(51, 65, 85, 0.4)',
-                      background: isBuy || isSell ? 'rgba(30, 41, 59, 0.2)' : 'transparent',
+                      background: isBuy || isSell ? 'rgba(24, 24, 27, 0.2)' : 'transparent',
                     }}
                   >
                     <td style={{ padding: '12px' }}>

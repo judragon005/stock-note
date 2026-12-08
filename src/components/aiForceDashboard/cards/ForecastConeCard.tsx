@@ -316,10 +316,9 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
-        backdropFilter: 'blur(10px)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
       }}
     >
@@ -337,7 +336,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
             style={{
               padding: '2px 6px',
               borderRadius: '5px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -373,7 +372,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            background: 'rgba(15, 23, 42, 0.45)',
+            background: 'rgba(17, 17, 20, 0.45)',
             borderRadius: '10px',
             border: '1px dashed rgba(148, 163, 184, 0.25)',
             color: '#94a3b8',
@@ -398,7 +397,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
               gap: '8px',
               padding: '4px 8px',
               marginBottom: '4px',
-              backgroundColor: 'rgba(15, 23, 42, 0.65)',
+              backgroundColor: 'rgba(17, 17, 20, 0.65)',
               border: '1px solid rgba(255, 255, 255, 0.08)',
               borderRadius: '6px',
               fontSize: '0.75rem',
@@ -530,7 +529,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
           marginTop: '6px',
           padding: '6px 10px',
           borderRadius: '8px',
-          background: 'rgba(30, 41, 59, 0.45)',
+          background: 'rgba(24, 24, 27, 0.45)',
           border: '1px solid rgba(59, 130, 246, 0.15)',
         }}
       >

@@ -123,10 +123,9 @@ export const HeaderQueryBar: React.FC<HeaderQueryBarProps> = ({
         justifyContent: 'space-between',
         gap: '12px',
         padding: '10px 16px',
-        background: 'rgba(15, 23, 42, 0.7)',
+        background: 'rgba(17, 17, 20, 0.7)',
         borderRadius: '12px',
         border: '1px solid rgba(59, 130, 246, 0.2)',
-        backdropFilter: 'blur(8px)',
       }}
     >
       {/* 搜尋輸入與分析動作區 */}
@@ -153,7 +152,7 @@ export const HeaderQueryBar: React.FC<HeaderQueryBarProps> = ({
               padding: '6px 10px 6px 32px',
               borderRadius: '8px',
               border: '1px solid rgba(59, 130, 246, 0.4)',
-              background: 'rgba(30, 41, 59, 0.8)',
+              background: 'rgba(24, 24, 27, 0.8)',
               color: '#ffffff',
               fontSize: '0.92rem',
               fontWeight: 700,

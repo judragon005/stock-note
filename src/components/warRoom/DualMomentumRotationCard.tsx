@@ -56,7 +56,7 @@ export const DualMomentumRotationCard: React.FC<DualMomentumRotationCardProps> =
               style={{
                 background: 'rgba(16, 185, 129, 0.15)',
                 color: 'var(--gain-color)',
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
               }}
@@ -74,7 +74,7 @@ export const DualMomentumRotationCard: React.FC<DualMomentumRotationCardProps> =
               onClick={() => onSelectUniverse(u.id)}
               className="btn btn-sm"
               style={{
-                background: selectedUniverseId === u.id ? 'var(--accent-primary)' : 'rgba(30, 41, 59, 0.65)',
+                background: selectedUniverseId === u.id ? 'var(--accent-primary)' : 'rgba(24, 24, 27, 0.65)',
                 color: selectedUniverseId === u.id ? '#ffffff' : 'var(--text-secondary)',
                 border: '1px solid ' + (selectedUniverseId === u.id ? 'var(--accent-primary)' : 'var(--border-color)'),
                 cursor: 'pointer',
@@ -181,7 +181,7 @@ export const DualMomentumRotationCard: React.FC<DualMomentumRotationCardProps> =
                         fontSize: '0.75rem',
                         fontWeight: 700,
                         background: idx === 0 ? 'var(--accent-amber)' : 'rgba(51, 65, 85, 0.5)',
-                        color: idx === 0 ? '#0f172a' : 'var(--text-primary)',
+                        color: idx === 0 ? '#111114' : 'var(--text-primary)',
                       }}
                     >
                       {item.rank}
@@ -196,7 +196,7 @@ export const DualMomentumRotationCard: React.FC<DualMomentumRotationCardProps> =
                         <span
                           className="badge"
                           style={{
-                            fontSize: '0.68rem',
+                            fontSize: '0.75rem',
                             padding: '2px 6px',
                             background: 'rgba(56, 189, 248, 0.16)',
                             color: '#38bdf8',
@@ -211,7 +211,7 @@ export const DualMomentumRotationCard: React.FC<DualMomentumRotationCardProps> =
                   </td>
                   <td className="mono" style={{ textAlign: 'right', fontWeight: 700, color: 'var(--accent-cyan)' }}>
                     {isHydrating ? (
-                      <span className="badge" style={{ background: 'rgba(148, 163, 184, 0.15)', color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+                      <span className="badge" style={{ background: 'rgba(148, 163, 184, 0.15)', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
                         ⏳ 水合中
                       </span>
                     ) : (

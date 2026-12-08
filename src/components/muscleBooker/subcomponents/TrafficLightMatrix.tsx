@@ -68,7 +68,7 @@ export const TrafficLightMatrix: React.FC<TrafficLightMatrixProps> = ({
           className="card"
           style={{
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid rgba(34, 197, 94, 0.25)',
           }}
         >
@@ -103,7 +103,7 @@ export const TrafficLightMatrix: React.FC<TrafficLightMatrixProps> = ({
           className="card"
           style={{
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid rgba(234, 179, 8, 0.25)',
           }}
         >
@@ -167,7 +167,7 @@ export const TrafficLightMatrix: React.FC<TrafficLightMatrixProps> = ({
           className="card"
           style={{
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'rgba(17, 17, 20, 0.7)',
             border: '1px solid rgba(239, 68, 68, 0.25)',
           }}
         >

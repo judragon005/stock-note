@@ -171,7 +171,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            background: 'rgba(15, 23, 42, 0.4)',
+            background: 'rgba(17, 17, 20, 0.4)',
           }}
         >
           {/* 搜尋表單 */}
@@ -229,7 +229,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                   padding: '7px 12px 7px 32px',
                   borderRadius: '8px',
                   border: '1px solid rgba(59, 130, 246, 0.35)',
-                  background: 'rgba(15, 23, 42, 0.8)',
+                  background: 'rgba(17, 17, 20, 0.8)',
                   color: '#fff',
                   fontSize: '0.85rem',
                   width: '180px',
@@ -274,7 +274,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                     border: h.symbol === symbolInput ? '1px solid #60a5fa' : '1px solid rgba(255, 255, 255, 0.1)',
                     background: h.symbol === symbolInput ? 'rgba(59, 130, 246, 0.2)' : 'rgba(0, 0, 0, 0.25)',
                     color: h.symbol === symbolInput ? '#93c5fd' : '#cbd5e1',
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
@@ -309,7 +309,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                   style={{
                     padding: '16px 20px',
                     borderRadius: '12px',
-                    background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.2) 0%, rgba(15, 23, 42, 0.6) 100%)',
+                    background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.2) 0%, rgba(17, 17, 20, 0.6) 100%)',
                     border: '1px solid rgba(59, 130, 246, 0.25)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -347,7 +347,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                       >
                         {report.confluence.regimeLabel}
                       </span>
-                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                         基準日: {report.asOfDate} ({report.candleCount} 根 K 線)
                       </span>
                     </div>
@@ -380,7 +380,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                   style={{
                     padding: '16px 20px',
                     borderRadius: '12px',
-                    background: 'rgba(15, 23, 42, 0.6)',
+                    background: 'rgba(17, 17, 20, 0.6)',
                     border: `1px solid ${confluenceColor}40`,
                     display: 'flex',
                     flexDirection: 'column',
@@ -663,7 +663,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                     style={{
                       padding: '16px',
                       borderRadius: '12px',
-                      background: 'rgba(15, 23, 42, 0.5)',
+                      background: 'rgba(17, 17, 20, 0.5)',
                       border: '1px solid rgba(255, 255, 255, 0.06)',
                     }}
                   >
@@ -678,7 +678,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                             fontSize: '0.78rem',
                             padding: '8px 12px',
                             borderRadius: '8px',
-                            background: 'rgba(30, 41, 59, 0.6)',
+                            background: 'rgba(24, 24, 27, 0.6)',
                             border: '1px solid rgba(255, 255, 255, 0.05)',
                             color: '#e2e8f0',
                           }}
@@ -713,7 +713,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                           border: activeMatrixTab === tab.id ? '1px solid #3b82f6' : '1px solid rgba(255, 255, 255, 0.08)',
                           background: activeMatrixTab === tab.id ? 'rgba(59, 130, 246, 0.25)' : 'rgba(0, 0, 0, 0.2)',
                           color: activeMatrixTab === tab.id ? '#93c5fd' : '#94a3b8',
-                          fontSize: '0.74rem',
+                          fontSize: '0.75rem',
                           fontWeight: 600,
                           cursor: 'pointer',
                         }}
@@ -726,7 +726,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                   {/* 15大指標卡片網格 */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
                     {(activeMatrixTab === 'ALL' || activeMatrixTab === 'TREND') && (
-                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(24, 24, 27, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                         <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', marginBottom: '8px' }}>1️⃣ 均線與 MACD</div>
                         <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.6' }}>
                           <div>MA5: {report.trend.ma5 ?? '-'} ｜ MA20: {report.trend.ma20 ?? '-'}</div>
@@ -738,7 +738,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                     )}
 
                     {(activeMatrixTab === 'ALL' || activeMatrixTab === 'TREND') && report.trend.dmiAdx && (
-                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(24, 24, 27, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                         <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', marginBottom: '8px' }}>2️⃣ DMI / ADX 趨向系統</div>
                         <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.6' }}>
                           <div>+DI: <span style={{ color: '#34d399', fontWeight: 700 }}>{report.trend.dmiAdx.pdi}</span></div>
@@ -749,7 +749,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                     )}
 
                     {(activeMatrixTab === 'ALL' || activeMatrixTab === 'MOMENTUM') && (
-                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(24, 24, 27, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                         <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', marginBottom: '8px' }}>3️⃣ RSI 與 KD 隨機指標</div>
                         <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.6' }}>
                           <div>RSI(14): <span style={{ fontWeight: 700 }}>{report.momentum.rsi14 ?? '-'}</span> ({report.momentum.rsiStatus})</div>
@@ -760,7 +760,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                     )}
 
                     {(activeMatrixTab === 'ALL' || activeMatrixTab === 'VOLATILITY') && (
-                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(24, 24, 27, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                         <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', marginBottom: '8px' }}>4️⃣ 布林通道與 ATR 吊燈</div>
                         <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.6' }}>
                           <div>布林上軌: {report.volatility.bollinger.upper} ｜ 下軌: {report.volatility.bollinger.lower}</div>
@@ -772,7 +772,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                     )}
 
                     {(activeMatrixTab === 'ALL' || activeMatrixTab === 'VOLUME') && (
-                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(24, 24, 27, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                         <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', marginBottom: '8px' }}>5️⃣ 量能動能與 OBV</div>
                         <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.6' }}>
                           <div>昨日成交量: {report.volumeFlow.yesterdayVolume.toLocaleString()}</div>
@@ -784,7 +784,7 @@ export const OmniTechnicalInspectorModal: React.FC<OmniTechnicalInspectorModalPr
                     )}
 
                     {(activeMatrixTab === 'ALL' || activeMatrixTab === 'LEVELS') && (
-                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(24, 24, 27, 0.4)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                         <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#93c5fd', marginBottom: '8px' }}>6️⃣ 箱體與樞紐點位</div>
                         <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.6' }}>
                           <div>Darvas 箱頂: {report.levels.darvasBox.upper} ｜ 箱底: {report.levels.darvasBox.lower}</div>

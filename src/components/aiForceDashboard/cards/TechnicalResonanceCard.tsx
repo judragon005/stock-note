@@ -298,7 +298,7 @@ export const TechnicalResonanceCard: React.FC<TechnicalResonanceCardProps> = ({
                 textAlign: 'left',
                 padding: '12px',
                 borderRadius: '10px',
-                background: isActive ? 'rgba(30, 41, 59, 0.92)' : 'rgba(15, 23, 42, 0.6)',
+                background: isActive ? 'rgba(24, 24, 27, 0.92)' : 'rgba(17, 17, 20, 0.6)',
                 border: isActive
                   ? `1.5px solid ${p.colors.text}`
                   : '1px solid rgba(255, 255, 255, 0.08)',

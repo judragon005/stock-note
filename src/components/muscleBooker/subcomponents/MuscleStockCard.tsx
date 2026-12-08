@@ -146,9 +146,7 @@ const MuscleStockCardComponent: React.FC<MuscleStockCardProps> = ({
         cursor: 'pointer',
         transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
         position: 'relative',
-        background: 'rgba(15, 23, 42, 0.72)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
+        background: 'rgba(17, 17, 20, 0.72)',
         border: isBufferCritical
           ? '1px solid rgba(239, 68, 68, 0.7)'
           : '1px solid rgba(255, 255, 255, 0.08)',
@@ -227,7 +225,7 @@ const MuscleStockCardComponent: React.FC<MuscleStockCardProps> = ({
           {holding && (
             <span
               style={{
-                fontSize: '0.68rem',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 padding: '1px 5px',
                 borderRadius: '4px',
@@ -250,7 +248,7 @@ const MuscleStockCardComponent: React.FC<MuscleStockCardProps> = ({
               background: toneStyles.bg,
               color: toneStyles.color,
               border: `1px solid ${toneStyles.border}`,
-              fontSize: '0.72rem',
+              fontSize: '0.75rem',
               fontWeight: 700,
               padding: '2px 7px',
               borderRadius: '6px',
@@ -356,7 +354,7 @@ const MuscleStockCardComponent: React.FC<MuscleStockCardProps> = ({
                 color: (item.actionDecision.action === 'SELL' || isBroken) ? '#f87171' : '#4ade80',
                 cursor: 'pointer',
                 padding: '3px 6px',
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -429,7 +427,7 @@ const MuscleStockCardComponent: React.FC<MuscleStockCardProps> = ({
           <span
             className="mono"
             style={{
-              fontSize: '0.72rem',
+              fontSize: '0.75rem',
               color: volRatio >= 1.5 ? '#f59e0b' : 'var(--text-muted)',
               fontWeight: volRatio >= 1.5 ? 700 : 500,
               background: volRatio >= 1.5 ? 'rgba(245, 158, 11, 0.12)' : 'transparent',
@@ -516,7 +514,7 @@ const MuscleStockCardComponent: React.FC<MuscleStockCardProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              fontSize: '0.72rem',
+              fontSize: '0.75rem',
               color: 'var(--text-muted)',
             }}
           >
@@ -541,7 +539,7 @@ const MuscleStockCardComponent: React.FC<MuscleStockCardProps> = ({
             marginTop: '10px',
             paddingTop: '8px',
             borderTop: '1px dashed rgba(255, 255, 255, 0.1)',
-            fontSize: '0.74rem',
+            fontSize: '0.75rem',
             display: 'flex',
             flexDirection: 'column',
             gap: '5px',

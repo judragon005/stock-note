@@ -25,7 +25,7 @@ export const AdHocSpotlightCard: React.FC<AdHocSpotlightCardProps> = ({
       className="card animate-fade-in"
       style={{
         padding: '18px 22px',
-        background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%)',
+        background: 'var(--bg-card)',
         border: '1px solid rgba(56, 189, 248, 0.5)',
         boxShadow: '0 8px 32px rgba(56, 189, 248, 0.15)',
         marginBottom: '20px',
@@ -125,7 +125,7 @@ export const AdHocSpotlightCard: React.FC<AdHocSpotlightCardProps> = ({
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
           gap: '12px',
-          background: 'rgba(15, 23, 42, 0.6)',
+          background: 'rgba(17, 17, 20, 0.6)',
           padding: '12px 16px',
           borderRadius: 'var(--radius-sm)',
           border: '1px solid rgba(255, 255, 255, 0.05)',

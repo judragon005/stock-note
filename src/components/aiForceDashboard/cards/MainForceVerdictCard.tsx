@@ -556,8 +556,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
     <div
       data-testid="main-force-verdict-card"
       style={{
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
-        backdropFilter: 'blur(16px)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         borderRadius: '14px',
         padding: '16px 20px',
@@ -619,7 +618,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
         <div
           data-testid="market-context-panel"
           style={{
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: 'rgba(17, 17, 20, 0.55)',
             border: `1px solid ${statusInfo.border}`,
             borderRadius: '12px',
             padding: '16px 18px',
@@ -746,7 +745,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
         <div
           data-testid="action-playbook-panel"
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
+            background: 'rgba(17, 17, 20, 0.65)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
             borderRadius: '12px',
             padding: '16px 18px',
@@ -896,7 +895,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
         {/* === 下層：戰術指令、法人部位管理與失效門檻 === */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: 'rgba(17, 17, 20, 0.55)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
             borderRadius: '12px',
             padding: '16px 18px',
@@ -977,7 +976,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
             zIndex: 40,
             width: '360px',
             maxWidth: 'calc(100% - 40px)',
-            backgroundColor: '#0f172a',
+            backgroundColor: '#111114',
             border: '1px solid rgba(255, 255, 255, 0.18)',
             borderRadius: '12px',
             padding: '16px',
@@ -985,7 +984,6 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
-            backdropFilter: 'blur(20px)',
           }}
         >
           {/* 標題列 */}

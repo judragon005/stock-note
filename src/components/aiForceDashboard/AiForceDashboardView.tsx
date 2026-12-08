@@ -666,7 +666,7 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                 width: '100%',
                 padding: '10px 14px',
                 borderRadius: '10px',
-                background: 'rgba(15, 23, 42, 0.72)',
+                background: 'rgba(17, 17, 20, 0.72)',
                 border: '1px solid rgba(56, 189, 248, 0.2)',
                 fontSize: '0.75rem',
                 color: '#cbd5e1',
@@ -1096,7 +1096,7 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
           style={{
             padding: '28px 20px',
             borderRadius: '12px',
-            background: 'rgba(15, 23, 42, 0.72)',
+            background: 'rgba(17, 17, 20, 0.72)',
             border: '1px solid rgba(56, 189, 248, 0.25)',
             color: '#cbd5e1',
             fontSize: '13px',

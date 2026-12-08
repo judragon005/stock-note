@@ -470,8 +470,8 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       }
     }
 
-    // Wave 0 收斂後上限 = 63（原基線 71；隨 Wave 1-3 單調遞減，Wave 3 終局鎖死 0）
-    expect(blurCount).toBeLessThanOrEqual(63);
+    // Wave 1 收斂後上限 = 28（Wave 0=63 / 原基線 71；隨 Wave 2-3 單調遞減，Wave 3 終局鎖死 0）
+    expect(blurCount).toBeLessThanOrEqual(28);
   });
 
   it('不變量 25 (Spec 0253 T01 Visual Token Ratchet): 全前端非測試碼之硬編碼暗藍底色總數受棘輪天花板保護（單調遞減至 0）', () => {
@@ -491,8 +491,8 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       }
     }
 
-    // Wave 0 收斂後上限 = 598（原基線 612；隨 Wave 1-3 單調遞減，Wave 3 終局鎖死 0）
-    expect(slateCount).toBeLessThanOrEqual(598);
+    // Wave 1 收斂後上限 = 269（Wave 0=598 / 原基線 612；隨 Wave 2-3 單調遞減，Wave 3 終局鎖死 0）
+    expect(slateCount).toBeLessThanOrEqual(269);
   });
 
   it('不變量 26 (Spec 0253 T01): 嚴禁於 index.html 或 src 原始碼引入 Tailwind CDN 或 Material Symbols 外連圖示', () => {
@@ -546,8 +546,8 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       });
     }
 
-    // Wave 0 基線上限 = 468（隨 Wave 1-3 單調遞減）；新增之 V10 Shell 目錄恆為 0
+    // Wave 1 收斂後上限 = 329（Wave 0=468；隨 Wave 2-3 單調遞減）；新增之 V10 Shell 目錄恆為 0
     expect(shellViolations).toEqual([]);
-    expect(totalMicro).toBeLessThanOrEqual(468);
+    expect(totalMicro).toBeLessThanOrEqual(329);
   });
 });

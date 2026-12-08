@@ -20,7 +20,7 @@ export const DynamicSignalsScoreBar: React.FC<DynamicSignalsScoreBarProps> = ({
       flexDirection: 'column',
       gap: '4px',
       padding: '6px 8px',
-      background: 'rgba(15, 23, 42, 0.5)',
+      background: 'rgba(17, 17, 20, 0.5)',
       borderRadius: '6px',
       border: '1px solid rgba(255, 255, 255, 0.05)',
     }}

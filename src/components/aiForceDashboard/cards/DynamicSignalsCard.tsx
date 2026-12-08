@@ -71,14 +71,13 @@ export const DynamicSignalsCard: React.FC<DynamicSignalsCardProps> = ({ data }) 
       style={{
         ...OBSIDIAN_CARD_CONTAINER,
         display: 'flex', flexDirection: 'column', height: '100%', padding: '14px', gap: '8px',
-        backdropFilter: 'blur(10px)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span
             style={{
-              padding: '2px 6px', borderRadius: '5px', background: 'rgba(30, 41, 59, 0.9)', color: '#94a3b8',
+              padding: '2px 6px', borderRadius: '5px', background: 'rgba(24, 24, 27, 0.9)', color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)', fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 800,
             }}
           >
@@ -112,7 +111,7 @@ export const DynamicSignalsCard: React.FC<DynamicSignalsCardProps> = ({ data }) 
             key={idx}
             style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px',
-              background: 'rgba(15, 23, 42, 0.4)', borderRadius: '6px', fontSize: '0.75rem', border: '1px solid rgba(255, 255, 255, 0.03)',
+              background: 'rgba(17, 17, 20, 0.4)', borderRadius: '6px', fontSize: '0.75rem', border: '1px solid rgba(255, 255, 255, 0.03)',
             }}
           >
             <TermTooltip termId={item.termId}>

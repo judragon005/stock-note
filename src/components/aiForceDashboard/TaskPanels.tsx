@@ -304,8 +304,7 @@ export const TechnicalAlertsView: React.FC<TaskPanelProps> = ({
         {/* 交易所管制維度卡 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.78)',
-            backdropFilter: 'blur(12px)',
+            background: 'rgba(17, 17, 20, 0.78)',
             border: `1px solid ${isDisposition ? 'rgba(239, 68, 68, 0.4)' : isAttention ? 'rgba(245, 158, 11, 0.4)' : 'rgba(255, 255, 255, 0.07)'}`,
             borderRadius: '12px',
             padding: '16px',
@@ -348,19 +347,19 @@ export const TechnicalAlertsView: React.FC<TaskPanelProps> = ({
             </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', fontSize: '12px' }}>
-            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
+            <div style={{ background: 'rgba(17, 17, 20, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
               <span style={{ color: '#94a3b8', fontSize: '12px' }}>撮合機制</span>
               <div style={{ fontWeight: 600, color: isDisposition ? '#ef4444' : '#f1f5f9' }}>
                 {isDisposition ? '分盤撮合 (5分/20分)' : '逐筆連續撮合'}
               </div>
             </div>
-            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
+            <div style={{ background: 'rgba(17, 17, 20, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
               <span style={{ color: '#94a3b8', fontSize: '12px' }}>預收款券</span>
               <div style={{ fontWeight: 600, color: isDisposition ? '#ef4444' : '#10b981' }}>
                 {isDisposition ? '預收款券 (單筆10/累計30)' : '免預收款券'}
               </div>
             </div>
-            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
+            <div style={{ background: 'rgba(17, 17, 20, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
               <span style={{ color: '#94a3b8', fontSize: '12px' }}>出關日預估</span>
               <div style={{ fontWeight: 600, color: '#38bdf8' }}>
                 {isDisposition ? '約 10 交易日解禁' : '常態營運無限制'}
@@ -372,8 +371,7 @@ export const TechnicalAlertsView: React.FC<TaskPanelProps> = ({
         {/* 券商信用交易維持率壓力測試卡 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.78)',
-            backdropFilter: 'blur(12px)',
+            background: 'rgba(17, 17, 20, 0.78)',
             border: '1px solid rgba(255, 255, 255, 0.07)',
             borderRadius: '12px',
             padding: '16px',
@@ -391,7 +389,7 @@ export const TechnicalAlertsView: React.FC<TaskPanelProps> = ({
             </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', fontSize: '12px' }}>
-            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
+            <div style={{ background: 'rgba(17, 17, 20, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
               <span style={{ color: '#94a3b8', fontSize: '12px' }}>預估維持率</span>
               <div style={{ fontWeight: 700, color: maintenanceStatus ? maintenanceStatus.color : '#94a3b8', fontSize: '14px', fontVariantNumeric: 'tabular-nums' }}>
                 {maintenanceRatio !== null && maintenanceStatus
@@ -399,17 +397,17 @@ export const TechnicalAlertsView: React.FC<TaskPanelProps> = ({
                   : '--'}
               </div>
             </div>
-            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
+            <div style={{ background: 'rgba(17, 17, 20, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
               <span style={{ color: '#94a3b8', fontSize: '12px' }}>-10% 跌停壓力</span>
               <div style={{ fontWeight: 700, color: stressMaintenanceRatio !== null && stressMaintenanceRatio < 130 ? '#ef4444' : '#38bdf8', fontSize: '14px', fontVariantNumeric: 'tabular-nums' }}>
                 {stressMaintenanceRatio !== null ? `${stressMaintenanceRatio.toFixed(1)}%` : '--'}
               </div>
             </div>
-            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
+            <div style={{ background: 'rgba(17, 17, 20, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
               <span style={{ color: '#94a3b8', fontSize: '12px' }}>追繳警戒線</span>
               <div style={{ fontWeight: 700, color: '#ef4444', fontSize: '14px', fontVariantNumeric: 'tabular-nums' }}>130% (補繳令)</div>
             </div>
-            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
+            <div style={{ background: 'rgba(17, 17, 20, 0.5)', padding: '8px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.07)' }}>
               <span style={{ color: '#94a3b8', fontSize: '12px' }}>斷頭防守線</span>
               <div style={{ fontWeight: 700, color: '#f59e0b', fontSize: '14px', fontVariantNumeric: 'tabular-nums' }}>140% (斷頭線)</div>
             </div>
@@ -419,8 +417,7 @@ export const TechnicalAlertsView: React.FC<TaskPanelProps> = ({
 
       <div
         style={{
-          background: 'rgba(15, 23, 42, 0.78)',
-          backdropFilter: 'blur(12px)',
+          background: 'rgba(17, 17, 20, 0.78)',
           border: '1px solid rgba(255, 255, 255, 0.07)',
           borderRadius: '12px',
           padding: '20px',
@@ -449,7 +446,7 @@ export const TechnicalAlertsView: React.FC<TaskPanelProps> = ({
             <div
               key={`${a.title}-${idx}`}
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.6)',
+                backgroundColor: 'rgba(17, 17, 20, 0.6)',
                 border: '1px solid rgba(255, 255, 255, 0.06)',
                 borderRadius: '8px',
                 padding: '14px',
@@ -618,8 +615,7 @@ export const KdMaView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
   return (
     <div
       style={{
-        background: 'rgba(30, 41, 59, 0.7)',
-        backdropFilter: 'blur(12px)',
+        background: 'rgba(24, 24, 27, 0.7)',
         border: '1px solid rgba(255, 255, 255, 0.08)',
         borderRadius: '12px',
         padding: '20px',
@@ -651,40 +647,40 @@ export const KdMaView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
 
       {/* 4 核心指標 + 多週期共振與勝率統計看板 (Ticket 07) */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>日 KD (9日)</span>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#f43f5e' }}>
             K:{k} / D:{d}
           </div>
           <span style={{ fontSize: '12px', color: '#10b981' }}>{multiTimeframeResonance.dailyKd.status}</span>
         </div>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>週 KD 趨勢</span>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#f59e0b' }}>
             K:{multiTimeframeResonance.weeklyKd.k} / D:{multiTimeframeResonance.weeklyKd.d}
           </div>
           <span style={{ fontSize: '12px', color: '#f59e0b' }}>{multiTimeframeResonance.weeklyKd.status}</span>
         </div>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>月 KD 長線</span>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#38bdf8' }}>
             K:{multiTimeframeResonance.monthlyKd.k} / D:{multiTimeframeResonance.monthlyKd.d}
           </div>
           <span style={{ fontSize: '12px', color: '#38bdf8' }}>{multiTimeframeResonance.monthlyKd.status}</span>
         </div>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>MA20 月線基準</span>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#38bdf8' }}>
             ${ma20.toLocaleString()}
           </div>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>關鍵防守線</span>
         </div>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>多週期共振判定</span>
           <div style={{ fontSize: '15px', fontWeight: 700, color: '#a855f7' }}>多週期共振</div>
           <span style={{ fontSize: '12px', color: '#c084fc' }}>{kdCrossingState}</span>
         </div>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>低檔金叉歷史勝率</span>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#10b981' }}>
             勝率 {historicalOversoldStats.winRate}%
@@ -698,7 +694,7 @@ export const KdMaView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
       {/* 原生 SVG KD 走勢向量圖 */}
       <div
         style={{
-          backgroundColor: 'rgba(15, 23, 42, 0.6)',
+          backgroundColor: 'rgba(17, 17, 20, 0.6)',
           borderRadius: '8px',
           border: '1px solid rgba(255, 255, 255, 0.08)',
           padding: '12px',
@@ -895,8 +891,7 @@ export const MacdView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
   return (
     <div
       style={{
-        background: 'rgba(30, 41, 59, 0.7)',
-        backdropFilter: 'blur(12px)',
+        background: 'rgba(24, 24, 27, 0.7)',
         border: '1px solid rgba(255, 255, 255, 0.08)',
         borderRadius: '12px',
         padding: '20px',
@@ -934,7 +929,7 @@ export const MacdView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
       >
         <div
           style={{
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(17, 17, 20, 0.6)',
             border: `1px solid ${
               divergenceInfo.type === 'BEARISH_DIVERGENCE'
                 ? '#ef4444'
@@ -973,7 +968,7 @@ export const MacdView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
 
         <div
           style={{
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(17, 17, 20, 0.6)',
             border: '1px solid rgba(255, 255, 255, 0.08)',
             borderRadius: '8px',
             padding: '12px',
@@ -1003,19 +998,19 @@ export const MacdView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>DIF 快線 (12, 26)</span>
           <div style={{ fontSize: '18px', fontWeight: 700, color: '#38bdf8' }}>
             {dif >= 0 ? `+${dif}` : dif}
           </div>
         </div>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>MACD 慢線 (9)</span>
           <div style={{ fontSize: '18px', fontWeight: 700, color: '#a855f7' }}>
             {macd >= 0 ? `+${macd}` : macd}
           </div>
         </div>
-        <div style={{ backgroundColor: 'rgba(15, 23, 42, 0.5)', padding: '10px', borderRadius: '8px' }}>
+        <div style={{ backgroundColor: 'rgba(17, 17, 20, 0.5)', padding: '10px', borderRadius: '8px' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8' }}>OSC 柱狀體</span>
           <div style={{ fontSize: '18px', fontWeight: 700, color: macdHist >= 0 ? bullColor : bearColor }}>
             {macdHist >= 0 ? `+${macdHist}` : macdHist} ({statusText})
@@ -1026,7 +1021,7 @@ export const MacdView: React.FC<TaskPanelProps> = ({ report, colorTheme, market 
       {/* 原生 SVG MACD 走勢圖 */}
       <div
         style={{
-          backgroundColor: 'rgba(15, 23, 42, 0.6)',
+          backgroundColor: 'rgba(17, 17, 20, 0.6)',
           borderRadius: '8px',
           border: '1px solid rgba(255, 255, 255, 0.08)',
           padding: '12px',
@@ -1128,8 +1123,7 @@ export const RawDataView: React.FC<TaskPanelProps> = ({ report, colorTheme, mark
   return (
     <div
       style={{
-        background: 'rgba(30, 41, 59, 0.7)',
-        backdropFilter: 'blur(12px)',
+        background: 'rgba(24, 24, 27, 0.7)',
         border: '1px solid rgba(255, 255, 255, 0.08)',
         borderRadius: '12px',
         padding: '20px',
@@ -1247,7 +1241,7 @@ export const RawDataView: React.FC<TaskPanelProps> = ({ report, colorTheme, mark
               value={currentPage}
               onChange={(e) => setPage(Number(e.target.value))}
               style={{
-                background: 'rgba(15, 23, 42, 0.8)',
+                background: 'rgba(17, 17, 20, 0.8)',
                 color: '#38bdf8',
                 border: '1px solid rgba(56, 189, 248, 0.3)',
                 borderRadius: '4px',

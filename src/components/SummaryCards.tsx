@@ -34,7 +34,7 @@ export const PendingReceivableBadge: React.FC<PendingReceivableBadgeProps> = ({ 
   return (
     <span
       style={{
-        fontSize: '0.66rem',
+        fontSize: '0.75rem',
         padding: '1px 6px',
         borderRadius: '4px',
         background: 'rgba(16, 185, 129, 0.15)',
@@ -130,7 +130,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           style={{
             padding: '18px 20px',
             borderLeft: `4px solid ${isClosedGain ? 'var(--gain-color)' : 'var(--loss-color)'}`,
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -140,7 +140,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               </span>
               <span
                 style={{
-                  fontSize: '0.65rem',
+                  fontSize: '0.75rem',
                   padding: '1px 6px',
                   borderRadius: '4px',
                   background: isClosedGain ? 'var(--gain-bg)' : 'var(--loss-bg)',
@@ -177,7 +177,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           >
             {isClosedGain ? '+' : ''}{currencySymbol} {formatNumber(closedPnL)}
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px' }}>
             共結清 {tradesCount} 檔歷史標的之淨損益
           </div>
         </div>
@@ -187,7 +187,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           className="glass-card"
           style={{
             padding: '18px 20px',
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -211,7 +211,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#60a5fa', lineHeight: 1.2 }}>
             {winRate.toFixed(1)}% <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)', fontWeight: 500 }}>勝率</span>
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', gap: '8px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', gap: '8px' }}>
             <span style={{ color: 'var(--gain-color)', fontWeight: 600 }}>🟢 獲利 {winCount} 檔</span>
             <span style={{ color: 'var(--loss-color)', fontWeight: 600 }}>🔴 虧損 {loseCount} 檔</span>
           </div>
@@ -222,7 +222,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           className="glass-card"
           style={{
             padding: '18px 20px',
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -266,7 +266,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           className="glass-card"
           style={{
             padding: '18px 20px',
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -290,7 +290,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#fbbf24', lineHeight: 1.2 }}>
             {currencySymbol} {formatNumber(closedDivs + (interestIncomeSummary?.totalInterestAmount ?? 0))}
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px' }}>
             已平倉標的現金股利與各項已入帳利息
           </div>
           <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '6px' }}>
@@ -300,7 +300,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               <span
                 key={item.id}
                 style={{
-                  fontSize: '0.66rem',
+                  fontSize: '0.75rem',
                   padding: '1px 6px',
                   borderRadius: '4px',
                   background: 'rgba(6, 182, 212, 0.15)',
@@ -314,12 +314,12 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               </span>
             ))}
             {(isTW || isALL) && totalTWDividendTax > 0 && (
-              <span style={{ fontSize: '0.66rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
+              <span style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
                 健保 -NT${Math.round(totalTWDividendTax).toLocaleString()}
               </span>
             )}
             {(isUS || isALL) && totalUSDividendTax > 0 && (
-              <span style={{ fontSize: '0.66rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+              <span style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
                 美股預扣 30% -${totalUSDividendTax.toLocaleString()} USD
               </span>
             )}
@@ -331,7 +331,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           className="glass-card"
           style={{
             padding: '18px 20px',
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -360,7 +360,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
                   遵守率 ({closedSummary.disciplineSummary.followedPlanTradesCount}/{closedSummary.disciplineSummary.totalReviewedTrades})
                 </span>
               </div>
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>⭐ 平均評分 {closedSummary.disciplineSummary.averageDisciplineScore} / 5.0</span>
               </div>
               {closedSummary.disciplineSummary.topMistakes.length > 0 && (
@@ -369,7 +369,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
                     <span
                       key={m.mistake}
                       style={{
-                        fontSize: '0.65rem',
+                        fontSize: '0.75rem',
                         padding: '1px 6px',
                         borderRadius: '4px',
                         background: 'rgba(239, 68, 68, 0.15)',
@@ -386,7 +386,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           ) : (
             <div>
               <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-muted)' }}>尚未填寫覆盤</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                 展開下方已平倉標的即可填寫賽後覆盤與檢討
               </div>
             </div>
@@ -411,7 +411,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
         className="glass-card"
         style={{
           padding: '18px 20px',
-          background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.75) 100%)',
+          background: 'var(--bg-card)',
           position: 'relative',
           overflow: 'hidden',
         }}
@@ -423,7 +423,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
             </span>
             <span
               style={{
-                fontSize: '0.65rem',
+                fontSize: '0.75rem',
                 padding: '1px 6px',
                 borderRadius: '4px',
                 background: isBroker ? 'rgba(59, 130, 246, 0.2)' : 'rgba(16, 185, 129, 0.2)',
@@ -473,7 +473,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
             </div>
           )}
         </div>
-        <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
           <div>
             {isBroker
               ? `牌面毛市值: ${currencySymbol} ${formatNumber(grossMarketValue)} (預估賣出稅費: -${currencySymbol} ${formatNumber(estimatedTaxFee)})`
@@ -494,7 +494,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -508,7 +508,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               </span>
               <span
                 style={{
-                  fontSize: '0.64rem',
+                  fontSize: '0.75rem',
                   padding: '1px 5px',
                   borderRadius: '4px',
                   border: '1px solid',
@@ -529,7 +529,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
                   color: '#f87171',
                   borderRadius: '5px',
                   padding: '2px 8px',
-                  fontSize: '0.68rem',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.15s',
@@ -555,7 +555,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              fontSize: '0.72rem',
+              fontSize: '0.75rem',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -565,7 +565,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               </span>
               <span
                 style={{
-                  fontSize: '0.625rem',
+                  fontSize: '0.75rem',
                   padding: '1px 5px',
                   borderRadius: '4px',
                   background: attributionSummary.hhiLevel === 'CONCENTRATED' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)',
@@ -576,7 +576,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
                 {attributionSummary.hhiLevel === 'CONCENTRATED' ? '高度集中' : attributionSummary.hhiLevel === 'MODERATE' ? '適度集中' : '分散良好'}
               </span>
             </div>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }} title="在庫持股之有效在險總資本">
+            <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }} title="在庫持股之有效在險總資本">
               在險資本 NT$ {formatNumber(Math.round(attributionSummary.totalCapitalAtRiskTWD), 0)}
               {Boolean(attributionSummary.unhedgedPositionsCount && attributionSummary.unhedgedPositionsCount > 0) && (
                 <span style={{ marginLeft: '4px', color: '#f59e0b' }}>
@@ -594,7 +594,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
         style={{
           padding: '18px 20px',
           borderLeft: `4px solid ${isGain ? 'var(--gain-color)' : 'var(--loss-color)'}`,
-          background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.75) 100%)',
+          background: 'var(--bg-card)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -604,7 +604,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
             </span>
             <span
               style={{
-                fontSize: '0.65rem',
+                fontSize: '0.75rem',
                 padding: '1px 6px',
                 borderRadius: '4px',
                 background: isGain ? 'var(--gain-bg)' : 'var(--loss-bg)',
@@ -653,7 +653,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           }}
         >
           <span>{isGain ? '▲' : '▼'} {Math.abs(isBroker ? unrealizedPnLPercent : totalReturnPercent).toFixed(2)}%</span>
-          <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 400 }}>
             {isBroker
               ? `未扣稅損益: ${currencySymbol} ${formatNumber(grossMarketValue - totalCost)}`
               : `未實現價差: ${unrealizedPnL >= 0 ? '+' : ''}${currencySymbol} ${formatNumber(unrealizedPnL)} (${unrealizedPnLPercent.toFixed(2)}%)`}
@@ -669,7 +669,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -696,7 +696,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
                   color: '#38bdf8',
                   borderRadius: '5px',
                   padding: '2px 8px',
-                  fontSize: '0.68rem',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.15s',
@@ -718,7 +718,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
         className="glass-card"
         style={{
           padding: '18px 20px',
-          background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.75) 100%)',
+          background: 'var(--bg-card)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -750,7 +750,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
         >
           {isRealizedGain ? '+' : ''}{currencySymbol} {formatNumber(realizedPnL)}
         </div>
-        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px' }}>
           歷史平倉沖銷獲利與虧損累計
         </div>
       </div>
@@ -760,7 +760,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
         className="glass-card"
         style={{
           padding: '18px 20px',
-          background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.75) 100%)',
+          background: 'var(--bg-card)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -784,7 +784,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
         <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#fbbf24', lineHeight: 1.2 }}>
           {currencySymbol} {formatNumber(totalDividends + (interestIncomeSummary?.totalInterestAmount ?? 0))}
         </div>
-        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>累積已領取現金配息與各項利息</span>
           <span className="mono" style={{ color: '#fbbf24', fontWeight: 600 }}>
             YoC {totalCost > 0 ? ((totalDividends / totalCost) * 100).toFixed(2) : '0.00'}%
@@ -798,7 +798,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
             <span
               key={item.id}
               style={{
-                fontSize: '0.66rem',
+                fontSize: '0.75rem',
                 padding: '1px 6px',
                 borderRadius: '4px',
                 background: 'rgba(6, 182, 212, 0.15)',
@@ -814,14 +814,14 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
 
           {/* 減資退款膠囊 */}
           {totalCapitalReturned > 0 && (
-            <span style={{ fontSize: '0.66rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(251, 146, 60, 0.15)', color: '#fb923c', border: '1px solid rgba(251, 146, 60, 0.35)', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(251, 146, 60, 0.15)', color: '#fb923c', border: '1px solid rgba(251, 146, 60, 0.35)', fontWeight: 600 }}>
               減資退款 +{currencySymbol}{formatNumber(totalCapitalReturned)}
             </span>
           )}
 
           {/* 健保補充保費膠囊 */}
           {(isTW || isALL) && totalTWDividendTax > 0 && (
-            <span style={{ fontSize: '0.66rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.35)' }}>
+            <span style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.35)' }}>
               健保 -NT${Math.round(totalTWDividendTax).toLocaleString()}
             </span>
           )}
@@ -829,7 +829,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           {/* 美股股票股息 30% 預扣稅膠囊 */}
           {(isUS || isALL) && totalUSDividendTax > 0 && (
             <span
-              style={{ fontSize: '0.66rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.35)' }}
+              style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.35)' }}
               title={`美股股息預扣稅: -$${totalUSDividendTax.toLocaleString()} USD`}
             >
               美股股息預扣 -${totalUSDividendTax.toLocaleString()} USD
@@ -839,7 +839,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           {/* 美元現金利息預扣稅膠囊 */}
           {(isUS || isALL) && (interestIncomeSummary?.totalInterestTaxUSD ?? 0) > 0 && (
             <span
-              style={{ fontSize: '0.66rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.35)' }}
+              style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.35)' }}
               title={`現金利息預扣稅: -$${interestIncomeSummary!.totalInterestTaxUSD.toLocaleString()} USD`}
             >
               利息預扣 -${interestIncomeSummary!.totalInterestTaxUSD.toLocaleString()} USD
@@ -849,7 +849,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
           {/* 台幣利息預扣稅膠囊 */}
           {(isTW || isALL) && (interestIncomeSummary?.totalInterestTaxTWD ?? 0) > 0 && (
             <span
-              style={{ fontSize: '0.66rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.35)' }}
+              style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.35)' }}
               title={`台幣利息扣繳稅: -NT$${interestIncomeSummary!.totalInterestTaxTWD.toLocaleString()}`}
             >
               利息扣繳 -NT${interestIncomeSummary!.totalInterestTaxTWD.toLocaleString()}
@@ -866,7 +866,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
                 color: '#fbbf24',
                 borderRadius: '6px',
                 padding: '3px 8px',
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 display: 'inline-flex',

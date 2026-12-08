@@ -164,7 +164,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
             <span
               className="badge"
               style={{
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 background: 'rgba(56, 189, 248, 0.12)',
                 color: '#38bdf8',
                 border: '1px solid rgba(56, 189, 248, 0.3)',
@@ -195,7 +195,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
               style={{
                 width: '100%',
                 padding: '6px 10px 6px 32px',
-                background: 'rgba(15, 23, 42, 0.6)',
+                background: 'rgba(17, 17, 20, 0.6)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 'var(--radius-sm)',
                 fontSize: '0.85rem',
@@ -209,7 +209,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
             onChange={(e) => onSelectPool(e.target.value as AssetPoolType)}
             style={{
               padding: '6px 12px',
-              background: 'rgba(15, 23, 42, 0.8)',
+              background: 'rgba(17, 17, 20, 0.8)',
               border: '1px solid var(--border-color)',
               borderRadius: 'var(--radius-sm)',
               fontSize: '0.85rem',
@@ -247,7 +247,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
               onChange={(e) => onSortByChange(e.target.value as MuscleBookerSortOption)}
               style={{
                 padding: '6px 12px',
-                background: 'rgba(15, 23, 42, 0.8)',
+                background: 'rgba(17, 17, 20, 0.8)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 'var(--radius-sm)',
                 fontSize: '0.85rem',
@@ -271,7 +271,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
         className="card"
         style={{
           padding: '10px 16px',
-          background: 'rgba(15, 23, 42, 0.5)',
+          background: 'rgba(17, 17, 20, 0.5)',
           border: '1px solid var(--border-color)',
           display: 'flex',
           flexWrap: 'wrap',
@@ -325,7 +325,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
           onClick={() => onActionFilterChange('ALL')}
           className="btn btn-sm"
           style={{
-            background: actionFilter === 'ALL' ? 'rgba(56, 189, 248, 0.25)' : 'rgba(15, 23, 42, 0.6)',
+            background: actionFilter === 'ALL' ? 'rgba(56, 189, 248, 0.25)' : 'rgba(17, 17, 20, 0.6)',
             color: actionFilter === 'ALL' ? '#ffffff' : 'var(--text-secondary)',
             border: '1px solid ' + (actionFilter === 'ALL' ? 'rgba(56, 189, 248, 0.5)' : 'var(--border-color)'),
             fontWeight: 700,
@@ -339,7 +339,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
           onClick={() => onActionFilterChange('BUY')}
           className="btn btn-sm"
           style={{
-            background: actionFilter === 'BUY' ? 'rgba(34, 197, 94, 0.25)' : 'rgba(15, 23, 42, 0.6)',
+            background: actionFilter === 'BUY' ? 'rgba(34, 197, 94, 0.25)' : 'rgba(17, 17, 20, 0.6)',
             color: actionFilter === 'BUY' ? '#4ade80' : 'var(--text-secondary)',
             border: '1px solid ' + (actionFilter === 'BUY' ? 'rgba(34, 197, 94, 0.5)' : 'var(--border-color)'),
             fontWeight: 700,
@@ -353,7 +353,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
           onClick={() => onActionFilterChange('AVOID')}
           className="btn btn-sm"
           style={{
-            background: actionFilter === 'AVOID' ? 'rgba(234, 179, 8, 0.25)' : 'rgba(15, 23, 42, 0.6)',
+            background: actionFilter === 'AVOID' ? 'rgba(234, 179, 8, 0.25)' : 'rgba(17, 17, 20, 0.6)',
             color: actionFilter === 'AVOID' ? '#facc15' : 'var(--text-secondary)',
             border: '1px solid ' + (actionFilter === 'AVOID' ? 'rgba(234, 179, 8, 0.5)' : 'var(--border-color)'),
             fontWeight: 700,
@@ -367,7 +367,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
           onClick={() => onActionFilterChange('SELL')}
           className="btn btn-sm"
           style={{
-            background: actionFilter === 'SELL' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(15, 23, 42, 0.6)',
+            background: actionFilter === 'SELL' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(17, 17, 20, 0.6)',
             color: actionFilter === 'SELL' ? '#f87171' : 'var(--text-secondary)',
             border: '1px solid ' + (actionFilter === 'SELL' ? 'rgba(239, 68, 68, 0.5)' : 'var(--border-color)'),
             fontWeight: 700,
@@ -418,7 +418,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
           className="card"
           style={{
             padding: '14px 18px',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: 'rgba(17, 17, 20, 0.6)',
             border: '1px solid rgba(56, 189, 248, 0.25)',
             marginBottom: '18px',
           }}
@@ -432,7 +432,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
               onChange={(e) => onCustomInputChange(e.target.value)}
               style={{
                 padding: '5px 10px',
-                background: 'rgba(15, 23, 42, 0.8)',
+                background: 'rgba(17, 17, 20, 0.8)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 'var(--radius-sm)',
                 fontSize: '0.85rem',
@@ -475,7 +475,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
-                      background: 'rgba(15, 23, 42, 0.75)',
+                      background: 'rgba(17, 17, 20, 0.75)',
                       border: '1px solid rgba(56, 189, 248, 0.35)',
                       borderRadius: 'var(--radius-sm)',
                       padding: '3px 8px',
@@ -515,7 +515,7 @@ export const MuscleBookerHeader: React.FC<MuscleBookerHeaderProps> = ({
           className="card animate-fade-in"
           style={{
             padding: '12px 18px',
-            background: 'rgba(30, 41, 59, 0.75)',
+            background: 'rgba(24, 24, 27, 0.75)',
             border: '1px solid rgba(56, 189, 248, 0.35)',
             marginBottom: '16px',
             display: 'flex',

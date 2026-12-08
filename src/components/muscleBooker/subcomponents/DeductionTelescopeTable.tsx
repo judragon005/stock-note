@@ -201,7 +201,7 @@ export const DeductionTelescopeTable: React.FC<DeductionTelescopeTableProps> = (
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '3px',
-                              fontSize: '0.72rem',
+                              fontSize: '0.75rem',
                               fontWeight: 600,
                             }}
                             title={`快速交易 (${item.actionDecision.action === 'SELL' ? '賣出' : '買進'})`}
@@ -263,7 +263,7 @@ export const DeductionTelescopeTable: React.FC<DeductionTelescopeTableProps> = (
           justifyContent: 'space-between',
           padding: '12px 16px',
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(15, 23, 42, 0.4)',
+          background: 'rgba(17, 17, 20, 0.4)',
           fontSize: '0.82rem',
           color: 'var(--text-muted)',
           flexWrap: 'wrap',

@@ -58,7 +58,7 @@ export function calculateBarWidthPercent(percentage: number): string {
 
 export const GHOST_GRID_STYLE = {
   border: '1px solid rgba(255, 255, 255, 0.05)',
-  backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  backgroundColor: 'rgba(17, 17, 20, 0.45)',
 };
 
 /**
@@ -119,22 +119,22 @@ export const DEFAULT_HEATMAP_COLUMNS: HeatmapColumn[] = [
   {
     id: 'col-4',
     label: '近60日',
-    cells: ['#0f172a', '#1e3a8a', '#0369a1', '#0284c7', '#06b6d4', '#047857', '#10b981', '#1e3a8a', '#0f172a'],
+    cells: ['#111114', '#1e3a8a', '#0369a1', '#0284c7', '#06b6d4', '#047857', '#10b981', '#1e3a8a', '#111114'],
   },
   {
     id: 'col-3',
     label: '近20日',
-    cells: ['#1e3a8a', '#2563eb', '#0284c7', '#06b6d4', '#10b981', '#047857', '#0284c7', '#1d4ed8', '#1e293b'],
+    cells: ['#1e3a8a', '#2563eb', '#0284c7', '#06b6d4', '#10b981', '#047857', '#0284c7', '#1d4ed8', '#18181b'],
   },
   {
     id: 'col-2',
     label: '近10日',
-    cells: ['#1e293b', '#1d4ed8', '#0284c7', '#10b981', '#84cc16', '#06b6d4', '#0369a1', '#1e3a8a', '#0f172a'],
+    cells: ['#18181b', '#1d4ed8', '#0284c7', '#10b981', '#84cc16', '#06b6d4', '#0369a1', '#1e3a8a', '#111114'],
   },
   {
     id: 'col-1',
     label: '近5日',
-    cells: ['#1e293b', '#1e3a8a', '#2563eb', '#0284c7', '#06b6d4', '#10b981', '#047857', '#1e3a8a', '#0f172a'],
+    cells: ['#18181b', '#1e3a8a', '#2563eb', '#0284c7', '#06b6d4', '#10b981', '#047857', '#1e3a8a', '#111114'],
   },
 ];
 
@@ -197,10 +197,9 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
-        backdropFilter: 'blur(10px)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
       }}
     >
@@ -218,7 +217,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
             style={{
               padding: '2px 6px',
               borderRadius: '5px',
-              background: 'rgba(30, 41, 59, 0.9)',
+              background: 'rgba(24, 24, 27, 0.9)',
               color: '#94a3b8',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
@@ -263,7 +262,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            background: 'rgba(15, 23, 42, 0.45)',
+            background: 'rgba(17, 17, 20, 0.45)',
             borderRadius: '10px',
             border: '1px dashed rgba(148, 163, 184, 0.25)',
             color: '#94a3b8',
@@ -316,7 +315,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
             display: 'flex',
             gap: '5px',
             height: '100%',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: 'rgba(17, 17, 20, 0.6)',
             borderRadius: '6px',
             padding: '4px',
             border: '1px solid rgba(255, 255, 255, 0.05)',
@@ -345,7 +344,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
               <span
                 style={{
                   background: 'rgba(245, 158, 11, 0.95)',
-                  color: '#0f172a',
+                  color: '#111114',
                   fontSize: '0.75rem',
                   fontWeight: 800,
                   padding: '1px 5px',
@@ -380,7 +379,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
               }}
             >
               {col.cells.map((c: string, i: number) => {
-                const isDim = !c || c === '#0f172a' || c === 'transparent';
+                const isDim = !c || c === '#111114' || c === 'transparent';
                 return (
                   <div
                     key={i}
