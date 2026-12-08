@@ -79,7 +79,7 @@ export const ValuationMultiplesSection: React.FC<ValuationMultiplesSectionProps>
                     textAlign: 'center',
                   }}
                 >
-                  <div style={{ fontSize: '11px', color: step.color, fontWeight: 700 }}>{step.label} ({step.mult}x)</div>
+                  <div style={{ fontSize: '12px', color: step.color, fontWeight: 700 }}>{step.label} ({step.mult}x)</div>
                   <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', marginTop: '4px', fontFamily: 'monospace' }}>{step.price} 元</div>
                 </div>
               );
@@ -101,7 +101,7 @@ export const ValuationMultiplesSection: React.FC<ValuationMultiplesSectionProps>
           </div>
         )}
         {valuation && (valuation.pe || valuation.pb || valuation.dividendYield) && (
-          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', fontSize: '11px', color: 'var(--text-secondary)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', fontSize: '12px', color: 'var(--text-secondary)' }}>
             <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>🏛️ 證交所/櫃買官方最新估值基準：</span>
             {valuation.pe ? <span>官方 P/E: <strong style={{ color: 'var(--text-primary)' }}>{valuation.pe.toFixed(1)}x</strong></span> : null}
             {valuation.pb ? <span>官方 P/B: <strong style={{ color: 'var(--text-primary)' }}>{valuation.pb.toFixed(2)}x</strong></span> : null}
@@ -167,7 +167,7 @@ export const ValuationMultiplesSection: React.FC<ValuationMultiplesSectionProps>
                     textAlign: 'center',
                   }}
                 >
-                  <div style={{ fontSize: '11px', color: step.color, fontWeight: 700 }}>{step.label} ({step.mult}x)</div>
+                  <div style={{ fontSize: '12px', color: step.color, fontWeight: 700 }}>{step.label} ({step.mult}x)</div>
                   <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', marginTop: '4px', fontFamily: 'monospace' }}>{step.price} 元</div>
                 </div>
               );
@@ -245,7 +245,7 @@ export const ValuationMultiplesSection: React.FC<ValuationMultiplesSectionProps>
           </div>
           {companyDividends.length > 0 && (
             <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-              <table style={{ width: '100%', fontSize: '11px', textAlign: 'right', borderCollapse: 'collapse' }}>
+              <table style={{ width: '100%', fontSize: '12px', textAlign: 'right', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-color)' }}>
                     <th style={{ textAlign: 'left', padding: '6px 8px' }}>年度</th>
@@ -318,15 +318,15 @@ export const ValuationMultiplesSection: React.FC<ValuationMultiplesSectionProps>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
             <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#10b981', fontWeight: 700 }}>便宜價 (7% 殖利率)</div>
+              <div style={{ fontSize: '12px', color: '#10b981', fontWeight: 700 }}>便宜價 (7% 殖利率)</div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: '#10b981', marginTop: '4px', fontFamily: 'monospace' }}>{cheapPrice} 元</div>
             </div>
             <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(59, 130, 246, 0.12)', border: '1px solid rgba(59, 130, 246, 0.3)', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#3b82f6', fontWeight: 700 }}>合理價 (5% 殖利率)</div>
+              <div style={{ fontSize: '12px', color: '#3b82f6', fontWeight: 700 }}>合理價 (5% 殖利率)</div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: '#3b82f6', marginTop: '4px', fontFamily: 'monospace' }}>{fairPrice} 元</div>
             </div>
             <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', textAlign: 'center' }}>
-              <div style={{ fontSize: '11px', color: '#ef4444', fontWeight: 700 }}>昂貴價 (3.5% 殖利率)</div>
+              <div style={{ fontSize: '12px', color: '#ef4444', fontWeight: 700 }}>昂貴價 (3.5% 殖利率)</div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: '#ef4444', marginTop: '4px', fontFamily: 'monospace' }}>{expensivePrice} 元</div>
             </div>
           </div>

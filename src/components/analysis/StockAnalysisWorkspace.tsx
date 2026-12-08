@@ -532,7 +532,7 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
               </h1>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: 700,
                   padding: '2px 8px',
                   borderRadius: '12px',
@@ -546,7 +546,7 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
               {isCurrentEtf && (
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '12px',
@@ -617,7 +617,7 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           {/* 最近瀏覽 5 檔膠囊 (Ticket 16) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>最近:</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>最近:</span>
             {recentSymbols.map((sym) => {
               const isCur = sym === selectedSymbol;
               return (
@@ -626,7 +626,7 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
                   type="button"
                   onClick={() => setSelectedSymbol(sym)}
                   style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     padding: '2px 8px',
                     borderRadius: '12px',
                     border: isCur ? '1px solid var(--accent-primary, #3b82f6)' : '1px solid var(--border-color)',
@@ -761,7 +761,6 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
             border: '1px solid rgba(245, 158, 11, 0.35)',
             borderRadius: '12px',
             padding: '14px 18px',
-            backdropFilter: 'blur(10px)',
           }}
         >
           <AlertTriangle size={22} style={{ color: '#f59e0b', flexShrink: 0, marginTop: '2px' }} />
@@ -789,7 +788,7 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
                   padding: '6px 14px',
                   borderRadius: '8px',
                   background: '#f59e0b',
-                  color: '#080c14',
+                  color: '#09090b',
                   border: 'none',
                   cursor: 'pointer',
                   display: 'inline-flex',
@@ -806,7 +805,7 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
                   type="button"
                   onClick={() => setSelectedSymbol(stk.symbol)}
                   style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: 700,
                     padding: '5px 10px',
                     borderRadius: '6px',
@@ -1188,7 +1187,7 @@ export const StockAnalysisWorkspace: React.FC<StockAnalysisWorkspaceProps> = ({
                                   </div>
                                   <div
                                     style={{
-                                      fontSize: '11px',
+                                      fontSize: '12px',
                                       color: 'var(--text-secondary)',
                                       marginTop: '2px',
                                       fontFamily: 'var(--font-mono, monospace)',

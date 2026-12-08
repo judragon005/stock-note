@@ -85,12 +85,11 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
     <div
       className={`strategic-prompt-panel ${className}`}
       style={{
-        background: 'var(--bg-card, rgba(15, 23, 42, 0.72))',
-        border: '1px solid var(--border-color, rgba(51, 65, 85, 0.45))',
+        background: 'var(--bg-card, #111114)',
+        border: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
         borderRadius: 'var(--radius-md, 14px)',
         padding: '16px 20px',
         boxShadow: 'var(--shadow-card, 0 10px 30px -5px rgba(0, 0, 0, 0.45))',
-        backdropFilter: 'blur(12px)',
         color: 'var(--text-primary, #f8fafc)',
         display: 'flex',
         flexDirection: 'column',
@@ -106,7 +105,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
           justifyContent: 'space-between',
           gap: '12px',
           paddingBottom: '14px',
-          borderBottom: '1px solid var(--border-color, rgba(51, 65, 85, 0.45))',
+          borderBottom: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -133,7 +132,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
               </h3>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: 700,
                   padding: '2px 8px',
                   borderRadius: '12px',
@@ -285,7 +284,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
                     ? '1px solid rgba(239, 68, 68, 0.35)'
                     : '1px solid var(--border-color)',
                   background: isSelected
-                    ? 'rgba(30, 41, 59, 0.95)'
+                    ? 'rgba(24, 24, 27, 0.95)'
                     : isBlackHat
                     ? 'rgba(239, 68, 68, 0.08)'
                     : 'var(--bg-secondary)',
@@ -303,7 +302,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
                     {isBlackHat && (
                       <span
                         style={{
-                          fontSize: '10px',
+                          fontSize: '12px',
                           fontWeight: 800,
                           padding: '1px 6px',
                           borderRadius: '4px',
@@ -321,7 +320,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
                   </h4>
                   <p
                     style={{
-                      fontSize: '11px',
+                      fontSize: '12px',
                       color: 'var(--text-secondary, #94a3b8)',
                       margin: '4px 0 0 0',
                       lineHeight: 1.4,
@@ -345,7 +344,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
                     justifyContent: 'space-between',
                   }}
                 >
-                  <span style={{ fontSize: '10px', color: 'var(--text-muted, #64748b)', fontFamily: 'var(--font-mono, monospace)' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted, #82828b)', fontFamily: 'var(--font-mono, monospace)' }}>
                     {cfg.label}
                   </span>
                   <button
@@ -421,7 +420,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
               marginTop: '10px',
               borderRadius: '10px',
               border: '1px solid var(--border-color)',
-              background: '#040711',
+              background: '#09090b',
               padding: '12px 16px',
             }}
           >
@@ -433,7 +432,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
                 paddingBottom: '8px',
                 marginBottom: '8px',
                 borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                fontSize: '11px',
+                fontSize: '12px',
                 color: 'var(--text-secondary)',
                 fontFamily: 'var(--font-mono, monospace)',
               }}
@@ -450,7 +449,7 @@ export const StrategicPromptPanel: React.FC<StrategicPromptPanelProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
-                  fontSize: '11px',
+                  fontSize: '12px',
                 }}
               >
                 {copiedKey === 'PREVIEW_COPY' ? <Check size={12} /> : <Copy size={12} />}

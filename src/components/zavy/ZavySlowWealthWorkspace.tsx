@@ -330,8 +330,8 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
               gap: '6px',
               padding: '8px 14px',
               borderRadius: '8px',
-              backgroundColor: '#334155',
-              border: 'none',
+              backgroundColor: '#18181b',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
               color: '#f8fafc',
               fontSize: '13px',
               cursor: 'pointer',
@@ -349,8 +349,8 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
               gap: '6px',
               padding: '8px 14px',
               borderRadius: '8px',
-              backgroundColor: '#334155',
-              border: 'none',
+              backgroundColor: '#18181b',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
               color: '#f8fafc',
               fontSize: '13px',
               cursor: 'pointer',
@@ -402,7 +402,7 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
           >
             <div
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                backgroundColor: '#111114',
                 borderRadius: '10px',
                 padding: '12px 14px',
                 borderLeft: '3px solid #38bdf8',
@@ -418,7 +418,7 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
 
             <div
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                backgroundColor: '#111114',
                 borderRadius: '10px',
                 padding: '12px 14px',
                 borderLeft: '3px solid #10b981',
@@ -434,7 +434,7 @@ export const ZavySlowWealthWorkspace: React.FC<ZavySlowWealthWorkspaceProps> = (
 
             <div
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                backgroundColor: '#111114',
                 borderRadius: '10px',
                 padding: '12px 14px',
                 borderLeft: '3px solid #f59e0b',

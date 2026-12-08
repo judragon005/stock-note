@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { Brain, AlertTriangle, ShieldCheck, Lightbulb } from 'lucide-react';
 import { TradeRecord, HoldingPosition } from '../types/stock';
 import { calculateBehavioralAuditReport } from '../engine/behavioralAuditEngine';
 import { BehavioralAuditReport } from '../types/behavioralAudit';
@@ -35,7 +36,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
         style={{
           padding: '24px',
           borderRadius: '16px',
-          backgroundColor: 'var(--bg-card, #1e293b)',
+          backgroundColor: 'var(--bg-card, #111114)',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -44,7 +45,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '28px' }}>🧠</span>
+            <Brain size={24} color="#38bdf8" aria-hidden={true} />
             <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: '#f8fafc' }}>
               交易行為心理學與情緒偏誤量化覆盤
             </h2>
@@ -55,16 +56,34 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '12px', color: '#64748b' }}>心理偏誤綜合等級</div>
+          <div style={{ fontSize: '12px', color: '#82828b' }}>心理偏誤綜合等級</div>
           <div
             style={{
               fontSize: '18px',
               fontWeight: 800,
               color: severityBadgeColor,
               marginTop: '4px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
             }}
           >
-            {disposition.severity === 'SEVERE' ? '🚨 嚴重處置效應' : disposition.severity === 'MODERATE' ? '⚠️ 輕度偏誤' : '✅ 心理素質健康'}
+            {disposition.severity === 'SEVERE' ? (
+              <>
+                <AlertTriangle size={18} aria-hidden={true} />
+                <span>嚴重處置效應</span>
+              </>
+            ) : disposition.severity === 'MODERATE' ? (
+              <>
+                <AlertTriangle size={18} aria-hidden={true} />
+                <span>輕度偏誤</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={18} aria-hidden={true} />
+                <span>心理素質健康</span>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -77,7 +96,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
           style={{
             padding: '20px',
             borderRadius: '14px',
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'var(--bg-card, #111114)',
             border: `1px solid ${severityBadgeColor}44`,
           }}
         >
@@ -87,7 +106,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
             </h3>
             <span
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 700,
                 padding: '2px 8px',
                 borderRadius: '6px',
@@ -146,7 +165,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
           style={{
             padding: '20px',
             borderRadius: '14px',
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'var(--bg-card, #111114)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
           }}
         >
@@ -156,7 +175,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
             </h3>
             <span
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 600,
                 padding: '2px 8px',
                 borderRadius: '6px',
@@ -170,13 +189,13 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' }}>
             <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: 'rgba(239, 68, 68, 0.1)' }}>
-              <div style={{ fontSize: '11px', color: '#f87171' }}>追高勝率</div>
+              <div style={{ fontSize: '12px', color: '#f87171' }}>追高勝率</div>
               <div style={{ fontSize: '18px', fontWeight: 700, color: '#ef4444' }}>
                 {fomo.chasingHighWinRate.toFixed(1)}%
               </div>
             </div>
             <div style={{ padding: '10px', borderRadius: '8px', backgroundColor: 'rgba(16, 185, 129, 0.1)' }}>
-              <div style={{ fontSize: '11px', color: '#34d399' }}>冷靜進場勝率</div>
+              <div style={{ fontSize: '12px', color: '#34d399' }}>冷靜進場勝率</div>
               <div style={{ fontSize: '18px', fontWeight: 700, color: '#10b981' }}>
                 {fomo.calmEntryWinRate.toFixed(1)}%
               </div>
@@ -198,7 +217,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
           style={{
             padding: '20px',
             borderRadius: '14px',
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'var(--bg-card, #111114)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
           }}
         >
@@ -208,7 +227,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
             </h3>
             <span
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 600,
                 padding: '2px 8px',
                 borderRadius: '6px',
@@ -233,7 +252,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
             style={{
               padding: '10px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(15, 23, 42, 0.7)',
+              backgroundColor: '#09090b',
               border: '1px solid rgba(255, 255, 255, 0.08)',
               fontSize: '12px',
               color: '#cbd5e1',
@@ -274,7 +293,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <span style={{ fontSize: '20px' }}>⚠️</span>
+            <AlertTriangle size={20} color="#f87171" aria-hidden={true} />
             <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f87171' }}>
               偵測到 {report.bagHoldings.length} 檔【波段凹單】違規標的（短線變長抱）
             </h3>
@@ -286,7 +305,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
                 style={{
                   padding: '12px 14px',
                   borderRadius: '10px',
-                  backgroundColor: 'rgba(30, 41, 59, 0.8)',
+                  backgroundColor: '#18181b',
                   border: '1px solid rgba(239, 68, 68, 0.3)',
                 }}
               >
@@ -297,7 +316,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
                 <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '4px' }}>
                   已長抱 {bag.holdingDays} 天 · 帳面虧損 NT$ {Math.abs(bag.unrealizedPnLTwd).toLocaleString()}
                 </div>
-                <div style={{ fontSize: '11px', color: '#fca5a5' }}>
+                <div style={{ fontSize: '12px', color: '#fca5a5' }}>
                   {bag.message}
                 </div>
               </div>
@@ -312,12 +331,13 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
         style={{
           padding: '22px',
           borderRadius: '16px',
-          backgroundColor: 'rgba(15, 23, 42, 0.8)',
+          backgroundColor: 'var(--bg-card, #111114)',
           border: '1px solid rgba(59, 130, 246, 0.3)',
         }}
       >
-        <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: 700, color: '#60a5fa' }}>
-          💡 AI 客觀交易紀律覆盤建議 (Actionable Insights)
+        <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: 700, color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Lightbulb size={18} aria-hidden={true} />
+          <span>AI 客觀交易紀律覆盤建議 (Actionable Insights)</span>
         </h3>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -327,7 +347,7 @@ export const BehavioralAuditWorkspace: React.FC<BehavioralAuditWorkspaceProps> =
               style={{
                 padding: '12px 16px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(30, 41, 59, 0.6)',
+                backgroundColor: '#18181b',
                 border: '1px solid rgba(255, 255, 255, 0.08)',
                 fontSize: '13px',
                 color: '#e2e8f0',

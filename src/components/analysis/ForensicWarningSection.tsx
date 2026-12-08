@@ -122,7 +122,7 @@ export const ForensicWarningSection: React.FC<ForensicWarningSectionProps> = ({
                 </span>
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '4px',

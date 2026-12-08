@@ -20,7 +20,7 @@ export const SolvencySection: React.FC<SolvencySectionProps> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
           <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>財務結構比率 (負債比率走勢)</h3>
           {isFinancialStock && (
-            <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '6px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, padding: '3px 8px', borderRadius: '6px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
               金融保險業：吸收存款與承保資金為營運核心，高負債比屬法規常態，免於一般製造業負債警報
             </span>
           )}

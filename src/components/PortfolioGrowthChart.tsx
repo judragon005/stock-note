@@ -445,8 +445,8 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
       style={{
         padding: '20px 24px',
         marginBottom: '24px',
-        border: '1px solid rgba(51, 65, 85, 0.4)',
-        background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.75) 100%)',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
+        background: 'var(--bg-card, #111114)',
       }}
     >
       {/* 1. 頂部標題列與操作按鈕 */}
@@ -479,7 +479,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#fff' }}>
               資產成長與全歷史淨值 (NAV)
             </h2>
-            <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               公式口徑：持股市值 + 現金餘額 - 借貸負債
             </span>
           </div>
@@ -491,7 +491,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           <div
             style={{
               display: 'flex',
-              background: 'rgba(19, 29, 49, 0.8)',
+              background: 'rgba(24, 24, 27, 0.85)',
               padding: '3px',
               borderRadius: '9px',
               border: '1px solid var(--border-color)',
@@ -538,13 +538,13 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: '3px',
-              background: 'rgba(19, 29, 49, 0.8)',
+              background: 'rgba(24, 24, 27, 0.85)',
               padding: '3px 6px',
               borderRadius: '9px',
               border: '1px solid var(--border-color)',
             }}
           >
-            <span style={{ fontSize: '0.74rem', color: '#94a3b8', marginRight: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginRight: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Compass size={13} color="#c084fc" /> 基準:
             </span>
             {(
@@ -561,7 +561,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 onClick={() => setBenchmarkType(b.key)}
                 style={{
                   padding: '3px 8px',
-                  fontSize: '0.74rem',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   borderRadius: '6px',
                   border: 'none',
@@ -581,7 +581,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           <div
             style={{
               display: 'flex',
-              background: 'rgba(19, 29, 49, 0.8)',
+              background: 'rgba(24, 24, 27, 0.85)',
               padding: '3px',
               borderRadius: '9px',
               border: '1px solid var(--border-color)',
@@ -639,7 +639,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               gap: '5px',
               color: isIncognito ? '#38bdf8' : 'var(--text-muted)',
               border: isIncognito ? '1px solid rgba(56, 189, 248, 0.5)' : '1px solid var(--border-color)',
-              background: isIncognito ? 'rgba(56, 189, 248, 0.15)' : 'rgba(30, 41, 59, 0.5)',
+              background: isIncognito ? 'rgba(56, 189, 248, 0.15)' : 'rgba(24, 24, 27, 0.8)',
               fontWeight: 600,
               padding: '5px 11px',
               borderRadius: '6px',
@@ -667,13 +667,13 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
         <div
           className="glass-card"
           style={{
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card, #111114)',
             padding: '14px 16px',
             borderRadius: '10px',
             border: '1px solid rgba(16, 185, 129, 0.3)',
           }}
         >
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
             {activeSnapshot ? `${activeSnapshot.date} 淨資產 (NAV)` : '當前淨資產 (NAV)'}
           </div>
           <div className="mono" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#34d399', lineHeight: 1.2 }}>
@@ -682,7 +682,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           {activeSnapshot && activeSnapshot.dailyPnL !== undefined && (
             <div
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.75rem',
                 marginTop: '4px',
                 display: 'flex',
                 alignItems: 'center',
@@ -703,14 +703,14 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
         <div
           className="glass-card"
           style={{
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card, #111114)',
             padding: '14px 16px',
             borderRadius: '10px',
             border: '1px solid rgba(245, 158, 11, 0.3)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-            <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>累計投入本金</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>累計投入本金</span>
             {onInspectXirr && (
               <button
                 onClick={() => onInspectXirr(timeRange)}
@@ -720,7 +720,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                   color: '#fbbf24',
                   borderRadius: '5px',
                   padding: '2px 7px',
-                  fontSize: '0.68rem',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
@@ -736,7 +736,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           <div className="mono" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fbbf24', lineHeight: 1.2 }}>
             {formatMoney(activeSnapshot ? activeSnapshot.netCostBasis : metrics.netCostBasis)}
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
             本金超額比率: {activeSnapshot && activeSnapshot.netCostBasis > 0
               ? `${((activeSnapshot.totalNAV / activeSnapshot.netCostBasis) * 100).toFixed(1)}%`
               : '-'}
@@ -753,12 +753,12 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     <span
                       key={cf.id}
                       style={{
-                        fontSize: '0.68rem',
+                        fontSize: '0.75rem',
                         padding: '2px 6px',
                         borderRadius: '4px',
-                        background: cf.type === 'DEPOSIT' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                        border: `1px solid ${cf.type === 'DEPOSIT' ? '#10b981' : '#ef4444'}`,
-                        color: cf.type === 'DEPOSIT' ? '#34d399' : '#f87171',
+                        background: cf.type === 'DEPOSIT' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(244, 63, 94, 0.15)',
+                        border: `1px solid ${cf.type === 'DEPOSIT' ? '#10b981' : '#f43f5e'}`,
+                        color: cf.type === 'DEPOSIT' ? '#34d399' : '#fb7185',
                         fontWeight: 700,
                       }}
                     >
@@ -775,13 +775,13 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
         <div
           className="glass-card"
           style={{
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card, #111114)',
             padding: '14px 16px',
             borderRadius: '10px',
             border: '1px solid var(--border-color)',
           }}
         >
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '4px' }}>全期累計總損益</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>全期累計總損益</div>
           <div
             className="mono"
             style={{
@@ -793,19 +793,19 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           >
             {formatMoney(activeSnapshot ? activeSnapshot.cumulativeReturnPnL : metrics.totalProfitPnL, true)}
           </div>
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: (activeSnapshot?.cumulativeReturnPercent || 0) >= 0 ? 'var(--gain-color)' : 'var(--loss-color)', marginTop: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: (activeSnapshot?.cumulativeReturnPercent || 0) >= 0 ? 'var(--gain-color)' : 'var(--loss-color)', marginTop: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
             <span>
               {(activeSnapshot?.cumulativeReturnPercent || 0) >= 0 ? '+' : ''}
               {activeSnapshot ? activeSnapshot.cumulativeReturnPercent.toFixed(2) : metrics.totalReturnPercent.toFixed(2)}%
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               {(metrics.cagrPercent !== undefined || metrics.annualizedReturnPercent !== undefined) && (
-                <span style={{ fontSize: '0.72rem', color: (metrics.cagrPercent ?? metrics.annualizedReturnPercent ?? 0) >= 0 ? 'var(--gain-color)' : 'var(--loss-color)' }} title="年化複合成長率 (CAGR)">
+                <span style={{ fontSize: '0.75rem', color: (metrics.cagrPercent ?? metrics.annualizedReturnPercent ?? 0) >= 0 ? 'var(--gain-color)' : 'var(--loss-color)' }} title="年化複合成長率 (CAGR)">
                   CAGR: {(metrics.cagrPercent ?? metrics.annualizedReturnPercent ?? 0) >= 0 ? '+' : ''}{(metrics.cagrPercent ?? metrics.annualizedReturnPercent)!.toFixed(2)}%
                 </span>
               )}
               {metrics.xirrPercent !== undefined && (
-                <span style={{ fontSize: '0.72rem', color: metrics.xirrPercent >= 0 ? 'var(--gain-color)' : 'var(--loss-color)' }}>
+                <span style={{ fontSize: '0.75rem', color: metrics.xirrPercent >= 0 ? 'var(--gain-color)' : 'var(--loss-color)' }}>
                   XIRR: {metrics.xirrPercent >= 0 ? '+' : ''}{metrics.xirrPercent.toFixed(2)}%
                   {!metrics.isXirrAnnualized && <span style={{ color: '#f59e0b', marginLeft: '2px' }} title="未滿 30 天非年化">*</span>}
                 </span>
@@ -818,19 +818,19 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
         <div
           className="glass-card"
           style={{
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 16, 30, 0.7) 100%)',
+            background: 'var(--bg-card, #111114)',
             padding: '14px 16px',
             borderRadius: '10px',
             border: '1px solid var(--border-color)',
           }}
         >
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
             最高淨值 (ATH) / 最大回撤 (MDD)
           </div>
           <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#38bdf8', lineHeight: 1.2 }}>
             {formatMoney(metrics.allTimeHighNAV)}
           </div>
-          <div style={{ fontSize: '0.74rem', color: '#f43f5e', marginTop: '4px', fontWeight: 700 }}>
+          <div style={{ fontSize: '0.75rem', color: '#f43f5e', marginTop: '4px', fontWeight: 700 }}>
             <span>最大回撤: -{metrics.maxDrawdownPercent.toFixed(1)}%</span>
           </div>
         </div>
@@ -845,7 +845,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           flexWrap: 'wrap',
           marginBottom: '14px',
           fontSize: '0.8rem',
-          background: 'rgba(19, 29, 49, 0.5)',
+          background: 'rgba(24, 24, 27, 0.75)',
           padding: '6px 12px',
           borderRadius: '8px',
           border: '1px solid var(--border-color)',
@@ -909,7 +909,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
         style={{
           position: 'relative',
           width: '100%',
-          background: 'rgba(8, 12, 20, 0.75)',
+          background: 'rgba(9, 9, 11, 0.92)',
           borderRadius: '12px',
           border: '1px solid var(--border-color)',
           overflow: 'hidden',
@@ -952,14 +952,14 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                   y1={y}
                   x2={width - padding.right}
                   y2={y}
-                  stroke="rgba(51, 65, 85, 0.25)"
+                  stroke="rgba(255, 255, 255, 0.08)"
                   strokeDasharray="4 4"
                 />
                 <text
                   x={padding.left - 10}
                   y={y + 4}
-                  fill="#64748b"
-                  fontSize="11"
+                  fill="#82828b"
+                  fontSize="12"
                   textAnchor="end"
                   fontFamily="monospace"
                 >
@@ -987,15 +987,15 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                       y1={zeroY}
                       x2={width - padding.right}
                       y2={zeroY}
-                      stroke="#ef4444"
+                      stroke="#f43f5e"
                       strokeWidth="2"
                       strokeDasharray="6 4"
                     />
                     <text
                       x={width - padding.right}
                       y={zeroY - 5}
-                      fill="#ef4444"
-                      fontSize="11"
+                      fill="#f43f5e"
+                      fontSize="12"
                       fontWeight="bold"
                       textAnchor="end"
                       fontFamily="monospace"
@@ -1023,8 +1023,8 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                   key={r}
                   x={x}
                   y={height - 12}
-                  fill="#64748b"
-                  fontSize="11"
+                  fill="#82828b"
+                  fontSize="12"
                   textAnchor="middle"
                   fontFamily="monospace"
                 >
@@ -1101,18 +1101,18 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                         return (
                           <g key={cf.id || idx}>
                             <rect
-                              x={isRight ? x - 150 : x + 10}
-                              y={badgeY - 14}
-                              width="140"
-                              height="20"
+                              x={isRight ? x - 168 : x + 10}
+                              y={badgeY - 15}
+                              width="158"
+                              height="22"
                               rx="5"
-                              fill={isDeposit ? 'rgba(16, 185, 129, 0.9)' : 'rgba(239, 68, 68, 0.9)'}
+                              fill={isDeposit ? 'rgba(16, 185, 129, 0.9)' : 'rgba(244, 63, 94, 0.9)'}
                             />
                             <text
-                              x={isRight ? x - 80 : x + 80}
+                              x={isRight ? x - 89 : x + 89}
                               y={badgeY}
                               fill="#ffffff"
-                              fontSize="10"
+                              fontSize="12"
                               fontWeight="bold"
                               textAnchor="middle"
                               fontFamily="monospace"
@@ -1139,7 +1139,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           padding: '14px 16px',
           borderRadius: '12px',
           border: '1px solid rgba(244, 63, 94, 0.25)',
-          background: 'linear-gradient(180deg, rgba(20, 15, 25, 0.7) 0%, rgba(10, 12, 20, 0.8) 100%)',
+          background: 'var(--bg-card, #111114)',
         }}
       >
         <div
@@ -1156,7 +1156,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fb7185', display: 'flex', alignItems: 'center', gap: '6px' }}>
               🌊 水下回撤分析 (Underwater Drawdown)
             </span>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               距歷史高點 (Peak ATH) 回撤深度與套牢修復歷程
             </span>
           </div>
@@ -1167,7 +1167,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 {currentDrawdownVal.toFixed(1)}%
               </span>
               {drawdownDaysCount > 0 && (
-                <span style={{ color: '#fbbf24', marginLeft: '6px', fontSize: '0.74rem' }}>
+                <span style={{ color: '#fbbf24', marginLeft: '6px', fontSize: '0.75rem' }}>
                   (落水 {drawdownDaysCount} 天)
                 </span>
               )}
@@ -1186,7 +1186,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 color: 'var(--text-muted)',
                 borderRadius: '6px',
                 padding: '3px 8px',
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 cursor: 'pointer',
               }}
             >
@@ -1200,7 +1200,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             style={{
               position: 'relative',
               width: '100%',
-              background: 'rgba(8, 10, 16, 0.85)',
+              background: 'rgba(9, 9, 11, 0.92)',
               borderRadius: '10px',
               border: '1px solid rgba(244, 63, 94, 0.2)',
               overflow: 'hidden',
@@ -1229,15 +1229,15 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                       y1={y}
                       x2={underwaterWidth - underwaterPadding.right}
                       y2={y}
-                      stroke={r === 0 ? 'rgba(52, 211, 153, 0.4)' : 'rgba(71, 85, 105, 0.25)'}
+                      stroke={r === 0 ? 'rgba(52, 211, 153, 0.4)' : 'rgba(255, 255, 255, 0.08)'}
                       strokeWidth={r === 0 ? 1.5 : 1}
                       strokeDasharray={r === 0 ? 'none' : '3 3'}
                     />
                     <text
                       x={underwaterPadding.left - 8}
                       y={y + 4}
-                      fill={r === 0 ? '#34d399' : '#94a3b8'}
-                      fontSize="10"
+                      fill={r === 0 ? '#34d399' : '#82828b'}
+                      fontSize="12"
                       textAnchor="end"
                       fontFamily="monospace"
                       fontWeight={r === 0 ? 'bold' : 'normal'}
@@ -1293,7 +1293,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
         style={{
           marginTop: '16px',
           padding: '12px 16px',
-          background: 'rgba(19, 29, 49, 0.6)',
+          background: 'rgba(24, 24, 27, 0.75)',
           borderRadius: '10px',
           border: '1px solid rgba(56, 189, 248, 0.35)',
         }}
@@ -1307,10 +1307,10 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               <span
                 key={i}
                 style={{
-                  fontSize: '0.74rem',
+                  fontSize: '0.75rem',
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  background: 'rgba(15, 23, 42, 0.8)',
+                  background: '#09090b',
                   border: '1px solid var(--border-color)',
                   color: '#e2e8f0',
                 }}
@@ -1321,10 +1321,10 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           ) : (
             <span
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.75rem',
                 padding: '2px 8px',
                 borderRadius: '6px',
-                background: 'rgba(15, 23, 42, 0.4)',
+                background: 'rgba(24, 24, 27, 0.6)',
                 border: '1px solid rgba(148, 163, 184, 0.2)',
                 color: '#94a3b8',
               }}
@@ -1341,7 +1341,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
           style={{
             marginTop: '16px',
             padding: '16px',
-            background: 'rgba(15, 23, 42, 0.8)',
+            background: 'var(--bg-card, #111114)',
             borderRadius: '12px',
             border: '1px solid rgba(168, 85, 247, 0.35)',
           }}
@@ -1383,7 +1383,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <div
               style={{
                 position: 'relative',
-                background: 'rgba(30, 41, 59, 0.5)',
+                background: '#18181b',
                 padding: '10px 14px',
                 borderRadius: '8px',
                 border: activeTooltipMetric === 'alpha' ? '1px solid rgba(16, 185, 129, 0.6)' : '1px solid rgba(16, 185, 129, 0.2)',
@@ -1398,7 +1398,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 setActiveTooltipMetric((prev) => (prev === 'alpha' ? null : 'alpha'));
               }}
             >
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <Award size={13} color="#10b981" /> 詹森阿爾法 (Alpha)
                 </span>
@@ -1414,7 +1414,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               >
                 {quantMetrics.alpha !== null ? `${quantMetrics.alpha >= 0 ? '+' : ''}${quantMetrics.alpha.toFixed(2)}%` : '無對應'}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 {quantMetrics.hasBenchmark ? '超越基準之超額年化報酬' : '需設定大盤基準'}
               </div>
 
@@ -1426,8 +1426,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     bottom: 'calc(100% + 8px)',
                     left: '0',
                     width: '290px',
-                    background: 'rgba(15, 23, 42, 0.97)',
-                    backdropFilter: 'blur(16px)',
+                    background: 'rgba(17, 17, 20, 0.98)',
                     border: '1px solid rgba(16, 185, 129, 0.4)',
                     boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05)',
                     borderRadius: '10px',
@@ -1442,12 +1441,12 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#34d399' }}>
                       ✨ {quantDiagnosis.alpha.title}
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: quantDiagnosis.alpha.badgeColor }}>{quantDiagnosis.alpha.levelBadge}</span>
+                    <span style={{ fontSize: '0.75rem', color: quantDiagnosis.alpha.badgeColor }}>{quantDiagnosis.alpha.levelBadge}</span>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#cbd5e1', lineHeight: '1.4' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' }}>
                     {quantDiagnosis.alpha.definition}
                   </div>
-                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(51, 65, 85, 0.5)', fontSize: '0.7rem' }}>
+                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(255, 255, 255, 0.1)', fontSize: '0.75rem' }}>
                     <div style={{ color: quantDiagnosis.alpha.badgeColor, fontWeight: 700 }}>
                       👉 {quantDiagnosis.alpha.summary}
                     </div>
@@ -1461,7 +1460,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <div
               style={{
                 position: 'relative',
-                background: 'rgba(30, 41, 59, 0.5)',
+                background: '#18181b',
                 padding: '10px 14px',
                 borderRadius: '8px',
                 border: activeTooltipMetric === 'beta' ? '1px solid rgba(59, 130, 246, 0.6)' : '1px solid rgba(59, 130, 246, 0.2)',
@@ -1476,7 +1475,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 setActiveTooltipMetric((prev) => (prev === 'beta' ? null : 'beta'));
               }}
             >
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <Scale size={13} color="#3b82f6" /> 貝他係數 (Beta)
                 </span>
@@ -1485,7 +1484,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#38bdf8' }}>
                 {quantMetrics.beta !== null ? `${quantMetrics.beta.toFixed(2)}` : '無對應'}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 {quantMetrics.hasBenchmark ? '相對大盤之系統性波動敏感度' : '需設定大盤基準'}
               </div>
 
@@ -1497,8 +1496,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     bottom: 'calc(100% + 8px)',
                     left: '0',
                     width: '290px',
-                    background: 'rgba(15, 23, 42, 0.97)',
-                    backdropFilter: 'blur(16px)',
+                    background: 'rgba(17, 17, 20, 0.98)',
                     border: '1px solid rgba(59, 130, 246, 0.4)',
                     boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05)',
                     borderRadius: '10px',
@@ -1513,12 +1511,12 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#60a5fa' }}>
                       ⚖️ {quantDiagnosis.beta.title}
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: quantDiagnosis.beta.badgeColor }}>{quantDiagnosis.beta.levelBadge}</span>
+                    <span style={{ fontSize: '0.75rem', color: quantDiagnosis.beta.badgeColor }}>{quantDiagnosis.beta.levelBadge}</span>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#cbd5e1', lineHeight: '1.4' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' }}>
                     {quantDiagnosis.beta.definition}
                   </div>
-                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(51, 65, 85, 0.5)', fontSize: '0.7rem' }}>
+                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(255, 255, 255, 0.1)', fontSize: '0.75rem' }}>
                     <div style={{ color: quantDiagnosis.beta.badgeColor, fontWeight: 700 }}>
                       👉 {quantDiagnosis.beta.summary}
                     </div>
@@ -1532,7 +1530,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <div
               style={{
                 position: 'relative',
-                background: 'rgba(30, 41, 59, 0.5)',
+                background: '#18181b',
                 padding: '10px 14px',
                 borderRadius: '8px',
                 border: activeTooltipMetric === 'sharpe' ? '1px solid rgba(245, 158, 11, 0.6)' : '1px solid rgba(245, 158, 11, 0.2)',
@@ -1547,7 +1545,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 setActiveTooltipMetric((prev) => (prev === 'sharpe' ? null : 'sharpe'));
               }}
             >
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <Zap size={13} color="#f59e0b" /> 夏普比率 (Sharpe)
                 </span>
@@ -1556,7 +1554,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fbbf24' }}>
                 {quantMetrics.sharpeRatio.toFixed(2)}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 每承受一分總風險之超額回報
               </div>
 
@@ -1568,8 +1566,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     bottom: 'calc(100% + 8px)',
                     left: '0',
                     width: '290px',
-                    background: 'rgba(15, 23, 42, 0.97)',
-                    backdropFilter: 'blur(16px)',
+                    background: 'rgba(17, 17, 20, 0.98)',
                     border: '1px solid rgba(245, 158, 11, 0.4)',
                     boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05)',
                     borderRadius: '10px',
@@ -1584,12 +1581,12 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fbbf24' }}>
                       ⚡ {quantDiagnosis.sharpe.title}
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: quantDiagnosis.sharpe.badgeColor }}>{quantDiagnosis.sharpe.levelBadge}</span>
+                    <span style={{ fontSize: '0.75rem', color: quantDiagnosis.sharpe.badgeColor }}>{quantDiagnosis.sharpe.levelBadge}</span>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#cbd5e1', lineHeight: '1.4' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' }}>
                     {quantDiagnosis.sharpe.definition}
                   </div>
-                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(51, 65, 85, 0.5)', fontSize: '0.7rem' }}>
+                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(255, 255, 255, 0.1)', fontSize: '0.75rem' }}>
                     <div style={{ color: quantDiagnosis.sharpe.badgeColor, fontWeight: 700 }}>
                       👉 {quantDiagnosis.sharpe.summary}
                     </div>
@@ -1603,7 +1600,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <div
               style={{
                 position: 'relative',
-                background: 'rgba(30, 41, 59, 0.5)',
+                background: '#18181b',
                 padding: '10px 14px',
                 borderRadius: '8px',
                 border: activeTooltipMetric === 'sortino' ? '1px solid rgba(16, 185, 129, 0.6)' : '1px solid rgba(16, 185, 129, 0.2)',
@@ -1618,7 +1615,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 setActiveTooltipMetric((prev) => (prev === 'sortino' ? null : 'sortino'));
               }}
             >
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <ShieldCheck size={13} color="#10b981" /> 索提諾 (Sortino)
                 </span>
@@ -1634,7 +1631,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               >
                 {(quantMetrics.sortinoRatio ?? 0).toFixed(2)}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 專注下行虧損之超額性價比
               </div>
 
@@ -1646,8 +1643,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     bottom: 'calc(100% + 8px)',
                     left: '0',
                     width: '290px',
-                    background: 'rgba(15, 23, 42, 0.97)',
-                    backdropFilter: 'blur(16px)',
+                    background: 'rgba(17, 17, 20, 0.98)',
                     border: '1px solid rgba(16, 185, 129, 0.4)',
                     boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05)',
                     borderRadius: '10px',
@@ -1662,12 +1658,12 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#34d399' }}>
                       🛡️ {quantDiagnosis.sortino.title}
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: quantDiagnosis.sortino.badgeColor }}>{quantDiagnosis.sortino.levelBadge}</span>
+                    <span style={{ fontSize: '0.75rem', color: quantDiagnosis.sortino.badgeColor }}>{quantDiagnosis.sortino.levelBadge}</span>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#cbd5e1', lineHeight: '1.4' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' }}>
                     {quantDiagnosis.sortino.definition}
                   </div>
-                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(51, 65, 85, 0.5)', fontSize: '0.7rem' }}>
+                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(255, 255, 255, 0.1)', fontSize: '0.75rem' }}>
                     <div style={{ color: quantDiagnosis.sortino.badgeColor, fontWeight: 700 }}>
                       👉 {quantDiagnosis.sortino.summary}
                     </div>
@@ -1681,7 +1677,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <div
               style={{
                 position: 'relative',
-                background: 'rgba(30, 41, 59, 0.5)',
+                background: '#18181b',
                 padding: '10px 14px',
                 borderRadius: '8px',
                 border: activeTooltipMetric === 'volatility' ? '1px solid rgba(139, 92, 246, 0.6)' : '1px solid rgba(139, 92, 246, 0.2)',
@@ -1696,7 +1692,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 setActiveTooltipMetric((prev) => (prev === 'volatility' ? null : 'volatility'));
               }}
             >
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <Activity size={13} color="#a855f7" /> 年化波動度 (Vol)
                 </span>
@@ -1705,7 +1701,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
               <div className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#c084fc' }}>
                 {quantMetrics.annualizedVolatility.toFixed(2)}%
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 年化每日收益率標準差
               </div>
 
@@ -1717,8 +1713,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     bottom: 'calc(100% + 8px)',
                     left: '0',
                     width: '290px',
-                    background: 'rgba(15, 23, 42, 0.97)',
-                    backdropFilter: 'blur(16px)',
+                    background: 'rgba(17, 17, 20, 0.98)',
                     border: '1px solid rgba(168, 85, 247, 0.4)',
                     boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05)',
                     borderRadius: '10px',
@@ -1733,12 +1728,12 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#c084fc' }}>
                       🌊 {quantDiagnosis.volatility.title}
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: quantDiagnosis.volatility.badgeColor }}>{quantDiagnosis.volatility.levelBadge}</span>
+                    <span style={{ fontSize: '0.75rem', color: quantDiagnosis.volatility.badgeColor }}>{quantDiagnosis.volatility.levelBadge}</span>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#cbd5e1', lineHeight: '1.4' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' }}>
                     {quantDiagnosis.volatility.definition}
                   </div>
-                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(51, 65, 85, 0.5)', fontSize: '0.7rem' }}>
+                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(255, 255, 255, 0.1)', fontSize: '0.75rem' }}>
                     <div style={{ color: quantDiagnosis.volatility.badgeColor, fontWeight: 700 }}>
                       👉 {quantDiagnosis.volatility.summary}
                     </div>
@@ -1752,7 +1747,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
             <div
               style={{
                 position: 'relative',
-                background: 'rgba(30, 41, 59, 0.5)',
+                background: '#18181b',
                 padding: '10px 14px',
                 borderRadius: '8px',
                 border: activeTooltipMetric === 'mdd' ? '1px solid rgba(244, 63, 94, 0.6)' : '1px solid rgba(244, 63, 94, 0.2)',
@@ -1767,7 +1762,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 setActiveTooltipMetric((prev) => (prev === 'mdd' ? null : 'mdd'));
               }}
             >
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <TrendingUp size={13} color="#f43f5e" style={{ transform: 'rotate(180deg)' }} /> 最大回撤 (MDD)
                 </span>
@@ -1780,7 +1775,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                 <span
                   className="mono"
                   style={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
                     padding: '2px 6px',
                     borderRadius: '4px',
@@ -1803,7 +1798,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     : `水下 ${(quantMetrics.currentDrawdownPercent ?? 0).toFixed(1)}%`}
                 </span>
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 歷史極值 / 當前水下深度
               </div>
 
@@ -1815,8 +1810,7 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     bottom: 'calc(100% + 8px)',
                     right: '0',
                     width: '290px',
-                    background: 'rgba(15, 23, 42, 0.97)',
-                    backdropFilter: 'blur(16px)',
+                    background: 'rgba(17, 17, 20, 0.98)',
                     border: '1px solid rgba(244, 63, 94, 0.4)',
                     boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05)',
                     borderRadius: '10px',
@@ -1831,12 +1825,12 @@ export const PortfolioGrowthChart: React.FC<PortfolioGrowthChartProps> = ({
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fb7185' }}>
                       📉 {quantDiagnosis.mdd.title}
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: quantDiagnosis.mdd.badgeColor }}>{quantDiagnosis.mdd.levelBadge}</span>
+                    <span style={{ fontSize: '0.75rem', color: quantDiagnosis.mdd.badgeColor }}>{quantDiagnosis.mdd.levelBadge}</span>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#cbd5e1', lineHeight: '1.4' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' }}>
                     {quantDiagnosis.mdd.definition}
                   </div>
-                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(51, 65, 85, 0.5)', fontSize: '0.7rem' }}>
+                  <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed rgba(255, 255, 255, 0.1)', fontSize: '0.75rem' }}>
                     <div style={{ color: quantDiagnosis.mdd.badgeColor, fontWeight: 700 }}>
                       👉 {quantDiagnosis.mdd.summary}
                     </div>

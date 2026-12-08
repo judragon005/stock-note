@@ -68,7 +68,7 @@ export const QuantValuationModelsSection: React.FC<QuantValuationModelsSectionPr
             >
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{d.name}</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>{d.actualDesc}</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>{d.actualDesc}</div>
               </div>
               {d.passed ? <CheckCircle2 size={18} style={{ color: '#10b981' }} /> : <XCircle size={18} style={{ color: '#ef4444' }} />}
             </div>

@@ -48,7 +48,7 @@ export function renderSimpleBars(
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {unitText && (
-        <div style={{ fontSize: '11px', color: 'var(--text-secondary)', textAlign: 'right' }}>
+        <div style={{ fontSize: '12px', color: 'var(--text-secondary)', textAlign: 'right' }}>
           {unitText}
         </div>
       )}
@@ -96,7 +96,7 @@ export function renderSimpleBars(
             >
               <span
                 style={{
-                  fontSize: isOutlier ? '9px' : '10px',
+                  fontSize: '12px',
                   fontFamily: 'var(--font-mono, monospace)',
                   color: isNoData
                     ? 'var(--text-secondary)'
@@ -137,7 +137,7 @@ export function renderSimpleBars(
               />
               <span
                 style={{
-                  fontSize: '10px',
+                  fontSize: '12px',
                   color: 'var(--text-secondary)',
                   marginTop: '6px',
                   whiteSpace: 'nowrap',
@@ -211,10 +211,10 @@ export function renderDualLines(
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1px', marginBottom: '4px' }}>
-                <span style={{ fontSize: '9px', fontWeight: 700, color: series1.color, fontFamily: 'var(--font-mono, monospace)', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: series1.color, fontFamily: 'var(--font-mono, monospace)', whiteSpace: 'nowrap' }}>
                   {v1.toFixed(1)}{unit}
                 </span>
-                <span style={{ fontSize: '9px', fontWeight: 700, color: series2.color, fontFamily: 'var(--font-mono, monospace)', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: series2.color, fontFamily: 'var(--font-mono, monospace)', whiteSpace: 'nowrap' }}>
                   {v2.toFixed(1)}{unit}
                 </span>
               </div>
@@ -224,7 +224,7 @@ export function renderDualLines(
                 <div style={{ flex: 1, height: `${h2}%`, borderRadius: '3px 3px 0 0', background: series2.color, transition: 'all 0.25s ease' }} />
               </div>
 
-              <span style={{ fontSize: '10px', color: 'var(--text-secondary)', marginTop: '6px', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '6px', whiteSpace: 'nowrap' }}>
                 {lbl}
               </span>
             </div>
@@ -233,7 +233,7 @@ export function renderDualLines(
       </div>
 
       <div style={{ overflowX: 'auto', marginTop: '4px' }}>
-        <table style={{ width: '100%', fontSize: '11px', textAlign: 'right', borderCollapse: 'collapse' }}>
+        <table style={{ width: '100%', fontSize: '12px', textAlign: 'right', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-color)' }}>
               <th style={{ textAlign: 'left', padding: '4px 6px' }}>指標 / 季度</th>
@@ -340,7 +340,7 @@ export function renderValuationRiver(
           </span>
           <span
             style={{
-              fontSize: '11px',
+              fontSize: '12px',
               fontWeight: 700,
               padding: '3px 10px',
               borderRadius: '6px',
@@ -352,7 +352,7 @@ export function renderValuationRiver(
             落點評估：{currentZoneLabel}
           </span>
         </div>
-        <div style={{ display: 'flex', gap: '6px', fontSize: '11px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '6px', fontSize: '12px', flexWrap: 'wrap' }}>
           {sortedMultipliers.map((m, idx) => (
             <span
               key={idx}
@@ -378,8 +378,8 @@ export function renderValuationRiver(
             const yPos = getY(yVal);
             return (
               <g key={i}>
-                <line x1={padLeft} y1={yPos} x2={svgWidth - padRight} y2={yPos} stroke="var(--border-color)" strokeDasharray="3 3" strokeOpacity={0.4} />
-                <text x={padLeft - 6} y={yPos + 4} fill="var(--text-secondary)" fontSize="9" textAnchor="end" fontFamily="monospace">
+                <line x1={padLeft} y1={yPos} x2={svgWidth - padRight} y2={yPos} stroke="rgba(255, 255, 255, 0.08)" strokeDasharray="3 3" />
+                <text x={padLeft - 6} y={yPos + 4} fill="var(--text-muted, #82828b)" fontSize="12" textAnchor="end" fontFamily="monospace">
                   {yVal.toFixed(0)}
                 </text>
               </g>
@@ -449,12 +449,12 @@ export function renderValuationRiver(
           {currentPrice > 0 && (
             <g>
               <circle cx={getX(labels.length - 1)} cy={getY(currentPrice)} r="5.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="2" />
-              <rect x={getX(labels.length - 1) - 48} y={Math.max(padTop, getY(currentPrice) - 26)} width="54" height="18" rx="4" fill="#f43f5e" />
+              <rect x={getX(labels.length - 1) - 52} y={Math.max(padTop, getY(currentPrice) - 26)} width="60" height="20" rx="4" fill="#f43f5e" />
               <text
-                x={getX(labels.length - 1) - 21}
-                y={Math.max(padTop, getY(currentPrice) - 26) + 12}
+                x={getX(labels.length - 1) - 22}
+                y={Math.max(padTop, getY(currentPrice) - 26) + 14}
                 fill="#ffffff"
-                fontSize="10"
+                fontSize="12"
                 fontWeight="bold"
                 textAnchor="middle"
                 fontFamily="monospace"
@@ -467,7 +467,7 @@ export function renderValuationRiver(
           {riverData.map((d, i) => {
             if (labels.length > 12 && i % 2 !== 0 && i !== labels.length - 1) return null;
             return (
-              <text key={`lbl-${i}`} x={getX(i)} y={svgHeight - 8} fill="var(--text-secondary)" fontSize="9" textAnchor="middle" fontFamily="monospace">
+              <text key={`lbl-${i}`} x={getX(i)} y={svgHeight - 8} fill="var(--text-muted, #82828b)" fontSize="12" textAnchor="middle" fontFamily="monospace">
                 {d.label}
               </text>
             );
@@ -476,7 +476,7 @@ export function renderValuationRiver(
       </div>
 
       <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-        <table style={{ width: '100%', fontSize: '11px', textAlign: 'right', borderCollapse: 'collapse' }}>
+        <table style={{ width: '100%', fontSize: '12px', textAlign: 'right', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-color)' }}>
               <th style={{ textAlign: 'left', padding: '6px 8px' }}>季度</th>
