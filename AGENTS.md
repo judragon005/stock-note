@@ -46,6 +46,7 @@
    - **工作區乾淨驗證 (Workspace Sanitization)**：確認 `git status` 顯示 100% 乾淨（`working tree clean`），無任何未提交（uncommitted）之程式碼或遺留暫存變更。
    - **專案內臨時檔案清理 (Temp File Cleanup)**：主動檢查並清理開發過程中產生的臨時檔案（如 `*.tmp`, `*.temp`, `*.log`, `*.bak`, 臨時備份檔 `.bundle`、暫存測試產物等），杜絕垃圾檔案污染工作區或膨脹容量。
    - **ADR 與領域文件自動補全**：主動檢查 `docs/specs/`、`docs/adr/` 與 `.scratch/`。若本次迭代有新 PRD 但尚未建立 ADR 或 `.scratch/` 鏡像，Agent 必須主動自動生成對應 ADR、導出 `.scratch/v1.X/issues/` 本地票券鏡像，並同步更新 `README.md`、`CONTEXT.md` 與交接手冊。
+   - **階段切換與交接模型路由建議 (Proactive Model Routing Recommendation)**：每次執行 `/handoff` 或開發閉環階段切換（如規劃 → 實作 → `/code-review` 異模型互審 → `/handoff` → 下一波段啟動）時，Agent **必須主動對照 [.agents/skills/README.md](.agents/skills/README.md) 模型戰力矩陣，無需人類詢問即提出下一階段建議使用之 AI 模型、思考深度與配額依據**，並將下一對話啟動建議模型寫入交接檔。
 8. **技術債與改善建議管理 (Technical Debt Tracking)**：
    - 在程式碼審查 (`/code-review`) 或交接時，若存在識別出但「未在當期 PR 即時修改」之架構改善建議，Agent 必須主動建檔至 `docs/debts/` 並更新 `docs/debts/README.md` 索引。
    - 僅收錄未即時修改之建議；當期已修復完成者不建檔；已解決之技術債標記為 `RESOLVED`。
