@@ -70,6 +70,15 @@ import type { SettingsDomainTab } from './components/settings/types';
 import { StockTrackerUnifiedArchiveV2 } from './types/stock';
 import { useMarketCatchupSync } from './hooks/useMarketCatchupSync';
 import { WorkspaceErrorBoundary } from './components/common/WorkspaceErrorBoundary';
+import { hasActiveLockedOverlay } from './components/common/ModalShell';
+import { CarbonAppShell } from './components/shell/CarbonAppShell';
+import { resolveUiShellMode } from './components/shell/shellPreferences';
+import type { UiShellMode } from './components/shell/actionSurfaceLedger';
+import {
+  CommandPaletteModal,
+  buildCommandPaletteItems,
+  shouldToggleCommandPaletteOnKeyDown,
+} from './components/shell/CommandPaletteModal';
 import { migrateLegacyPlaintextApiKeys } from './engine/apiKeyStorage';
 import { loadFullStockDictionary } from './engine/stockNameResolver';
 
@@ -201,6 +210,26 @@ export const App: React.FC = () => {
   const [caVersion, setCaVersion] = useState(0);
   const [isCaSyncing, setIsCaSyncing] = useState(false);
   const [isPrivacyMasked, setIsPrivacyMasked] = useState<boolean>(false);
+  const [uiShellMode] = useState<UiShellMode>(() => resolveUiShellMode());
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [analysisTargetSymbol, setAnalysisTargetSymbol] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.setAttribute('data-ui-shell', uiShellMode);
+  }, [uiShellMode]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (shouldToggleCommandPaletteOnKeyDown(e, hasActiveLockedOverlay())) {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener('keydown', handleGlobalKeyDown);
+    return () => document.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   // 非同步初始化 IndexedDB 與狀態同步
   const loadAllFromDB = useCallback(async () => {
@@ -1051,48 +1080,49 @@ export const App: React.FC = () => {
     }
   }, [activeTab, isHistoricalSyncing, trades, historicalPrices, handleSyncHistoricalPrices]);
 
-  return (
-    <div className="app-container">
-      {/* 頂部導航與功能列 */}
-      <Header
-        currentMarket={currentMarket}
-        onSelectMarket={setCurrentMarket}
-        accounts={accounts}
-        selectedAccountId={selectedAccountId}
-        onSelectAccount={setSelectedAccountId}
-        usdToTwdRate={usdToTwdRate}
-        exchangeRateQuote={exchangeRateQuote}
-        colorTheme={colorTheme}
-        onToggleColorTheme={handleToggleColorTheme}
-        accountingView={accountingView}
-        onChangeAccountingView={setAccountingView}
-        isRefreshing={isRefreshing}
-        lastUpdated={lastUpdated}
-        marketStatus={marketStatus}
-        onRefreshAll={refreshAll}
-        onOpenTradeModal={handleOpenNewTrade}
-        onOpenScannerModal={() => setIsScannerOpen(true)}
-        onOpenBrokerAccounts={() => openSettingsDomain('brokers')}
-        onOpenFrictionCenter={() => openSettingsDomain('brokers')}
-        onExportJSON={handleExportJSON}
-        onExportCSV={handleExportCSV}
-        onOpenImportModal={() => setIsEnhancedImportModalOpen(true)}
-        onNavigateToSettings={() => setActiveTab('settings')}
-      />
+  const commandPaletteItems = useMemo(
+    () =>
+      buildCommandPaletteItems({
+        onSelectTab: setActiveTab,
+        onOpenSettingsDomain: openSettingsDomain,
+        onOpenTradeModal: handleOpenNewTrade,
+        onRefreshAll: refreshAll,
+        onOpenScannerModal: () => setIsScannerOpen(true),
+        onOpenImportModal: () => setIsEnhancedImportModalOpen(true),
+        onExportJSON: handleExportJSON,
+        onExportCSV: handleExportCSV,
+        onSelectMarket: setCurrentMarket,
+        onToggleColorTheme: handleToggleColorTheme,
+        onChangeAccountingView: setAccountingView,
+        accountingView,
+        isPrivacyMasked,
+        onTogglePrivacyMask: () => setIsPrivacyMasked((prev) => !prev),
+        holdings: holdings.map((h) => ({
+          symbol: h.symbol,
+          name: h.name,
+          market: h.market,
+        })),
+        onOpenAiForceSymbol: (sym, mkt) => {
+          setAiForceTarget({ symbol: sym, market: mkt });
+          setActiveTab('aiforce');
+        },
+        onOpenAnalysisSymbol: (sym) => {
+          setAnalysisTargetSymbol(sym);
+          setActiveTab('analysis');
+        },
+      }),
+    [
+      accountingView,
+      isPrivacyMasked,
+      holdings,
+      refreshAll,
+      handleExportJSON,
+      handleExportCSV,
+    ]
+  );
 
-      {/* 活頁本標籤導覽列 */}
-      <WorkspaceTabs
-        activeTab={activeTab}
-        onChangeTab={setActiveTab}
-        holdingsCount={holdings.length}
-        tradesCount={trades.length}
-        accountsCount={accounts.length}
-        dividendTradesCount={dividendTradesCount}
-        receivableDividendsCount={receivableDividends.length}
-        cashTransactionsCount={cashTransactions.length}
-        totalSavedFriction={frictionSummary?.totalFeeSavedByDiscount}
-      />
-
+  const workspaceContent = (
+    <>
       {/* 活頁 1: 📊 投資組合總覽與庫存 */}
       {activeTab === 'portfolio' && (
         <>
@@ -1182,6 +1212,7 @@ export const App: React.FC = () => {
           finmindToken={apiKeys.finmindToken}
           usdToTwdRate={usdToTwdRate}
           defaultPrimaryTab={activeTab === 'health' ? 'health' : undefined}
+          initialSymbol={analysisTargetSymbol}
         />
       )}
 
@@ -1516,6 +1547,105 @@ export const App: React.FC = () => {
       />
       )}
       </Suspense>
+
+      {/* Spec 0253 T04: 零依賴 Cmd/Ctrl+K 全站指令面板 (複用 ModalShell layer="nested") */}
+      {isCommandPaletteOpen && (
+        <CommandPaletteModal
+          isOpen={isCommandPaletteOpen}
+          onClose={() => setIsCommandPaletteOpen(false)}
+          items={commandPaletteItems}
+        />
+      )}
+    </>
+  );
+
+  if (uiShellMode === 'v10') {
+    return (
+      <CarbonAppShell
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        holdingsCount={holdings.length}
+        tradesCount={trades.length}
+        accountsCount={accounts.length}
+        dividendTradesCount={dividendTradesCount}
+        receivableDividendsCount={receivableDividends.length}
+        cashTransactionsCount={cashTransactions.length}
+        totalSavedFriction={frictionSummary?.totalFeeSavedByDiscount}
+        currentMarket={currentMarket}
+        onSelectMarket={setCurrentMarket}
+        accounts={accounts}
+        selectedAccountId={selectedAccountId}
+        onSelectAccount={setSelectedAccountId}
+        usdToTwdRate={usdToTwdRate}
+        exchangeRateQuote={exchangeRateQuote}
+        colorTheme={colorTheme}
+        onToggleColorTheme={handleToggleColorTheme}
+        accountingView={accountingView}
+        onChangeAccountingView={setAccountingView}
+        isPrivacyMasked={isPrivacyMasked}
+        onTogglePrivacyMask={() => setIsPrivacyMasked((prev) => !prev)}
+        isRefreshing={isRefreshing}
+        lastUpdated={lastUpdated}
+        marketStatus={marketStatus}
+        onRefreshAll={refreshAll}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        onOpenTradeModal={handleOpenNewTrade}
+        onOpenScannerModal={() => setIsScannerOpen(true)}
+        onOpenBrokerAccounts={() => openSettingsDomain('brokers')}
+        onOpenFrictionCenter={() => openSettingsDomain('brokers')}
+        onExportJSON={handleExportJSON}
+        onExportCSV={handleExportCSV}
+        onOpenImportModal={() => setIsEnhancedImportModalOpen(true)}
+        onNavigateToSettings={() => setActiveTab('settings')}
+      >
+        {workspaceContent}
+      </CarbonAppShell>
+    );
+  }
+
+  return (
+    <div className="app-container" data-ui-shell="v9">
+      {/* 頂部導航與功能列 (V9 旁路回退外殼，將於 Wave 3 T12 收縮移除) */}
+      <Header
+        currentMarket={currentMarket}
+        onSelectMarket={setCurrentMarket}
+        accounts={accounts}
+        selectedAccountId={selectedAccountId}
+        onSelectAccount={setSelectedAccountId}
+        usdToTwdRate={usdToTwdRate}
+        exchangeRateQuote={exchangeRateQuote}
+        colorTheme={colorTheme}
+        onToggleColorTheme={handleToggleColorTheme}
+        accountingView={accountingView}
+        onChangeAccountingView={setAccountingView}
+        isRefreshing={isRefreshing}
+        lastUpdated={lastUpdated}
+        marketStatus={marketStatus}
+        onRefreshAll={refreshAll}
+        onOpenTradeModal={handleOpenNewTrade}
+        onOpenScannerModal={() => setIsScannerOpen(true)}
+        onOpenBrokerAccounts={() => openSettingsDomain('brokers')}
+        onOpenFrictionCenter={() => openSettingsDomain('brokers')}
+        onExportJSON={handleExportJSON}
+        onExportCSV={handleExportCSV}
+        onOpenImportModal={() => setIsEnhancedImportModalOpen(true)}
+        onNavigateToSettings={() => setActiveTab('settings')}
+      />
+
+      {/* 活頁本標籤導覽列 */}
+      <WorkspaceTabs
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        holdingsCount={holdings.length}
+        tradesCount={trades.length}
+        accountsCount={accounts.length}
+        dividendTradesCount={dividendTradesCount}
+        receivableDividendsCount={receivableDividends.length}
+        cashTransactionsCount={cashTransactions.length}
+        totalSavedFriction={frictionSummary?.totalFeeSavedByDiscount}
+      />
+
+      {workspaceContent}
     </div>
   );
 };

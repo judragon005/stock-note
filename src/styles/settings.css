@@ -4,22 +4,22 @@
  * ============================================================================ */
 
 :root {
-  --cockpit-bg-0: #090d16;
-  --cockpit-bg-1: #0f172a;
-  --cockpit-bg-2: #162033;
-  --cockpit-bg-3: #1e293b;
-  --cockpit-border: rgba(148, 163, 184, 0.16);
-  --cockpit-border-strong: rgba(148, 163, 184, 0.3);
-  --cockpit-text-primary: #f8fafc;
-  --cockpit-text-secondary: #94a3b8;
-  --cockpit-text-muted: #64748b;
-  --cockpit-accent: #38bdf8;
-  --cockpit-accent-soft: rgba(56, 189, 248, 0.12);
+  --cockpit-bg-0: var(--bg-primary, #09090b);
+  --cockpit-bg-1: var(--bg-card, #111114);
+  --cockpit-bg-2: var(--bg-card-hover, #18181b);
+  --cockpit-bg-3: #222226;
+  --cockpit-border: var(--border-color, rgba(255, 255, 255, 0.08));
+  --cockpit-border-strong: var(--border-hover, rgba(255, 255, 255, 0.16));
+  --cockpit-text-primary: var(--text-primary, #fafafa);
+  --cockpit-text-secondary: var(--text-secondary, #a1a1aa);
+  --cockpit-text-muted: var(--text-muted, #82828b);
+  --cockpit-accent: var(--accent-primary, #ff7a1a);
+  --cockpit-accent-soft: var(--accent-bg, rgba(255, 122, 26, 0.12));
   --cockpit-ok: #10b981;
   --cockpit-warn: #f59e0b;
-  --cockpit-danger: #ef4444;
-  --cockpit-danger-soft: rgba(239, 68, 68, 0.1);
-  --cockpit-focus-ring: 0 0 0 2px #090d16, 0 0 0 4px #38bdf8;
+  --cockpit-danger: #f43f5e;
+  --cockpit-danger-soft: rgba(244, 63, 94, 0.12);
+  --cockpit-focus-ring: 0 0 0 2px #09090b, 0 0 0 4px #ff7a1a;
 }
 
 /* ── Root Shell & 48px Status Strip ─────────────────────────────────────── */
@@ -138,7 +138,7 @@
 
 .settings-rail__btn[aria-selected='true'] {
   background: var(--cockpit-accent-soft);
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: var(--accent-border, rgba(255, 122, 26, 0.45));
   color: var(--cockpit-text-primary);
 }
 
@@ -300,11 +300,11 @@
 .cockpit-btn--primary {
   background: var(--cockpit-accent);
   border-color: var(--cockpit-accent);
-  color: #090d16;
+  color: #09090b;
 }
 
 .cockpit-btn--primary:hover:not(:disabled) {
-  background: #7dd3fc;
+  background: #ff8e3c;
 }
 
 .cockpit-btn--danger {

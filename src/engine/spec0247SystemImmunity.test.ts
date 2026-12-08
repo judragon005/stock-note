@@ -732,17 +732,17 @@ describe('Spec 0247 (Wave 0): 系統免疫強化 — 資安邊界、鎖內逾時
 
       const tw = resolveDirectionalPalette('taiwan', 'TW');
       const us = resolveDirectionalPalette('international', 'US');
-      expect(tw.upLightColor).toBe('#f87171');
+      expect(tw.upLightColor).toBe('#fb7185');
       expect(tw.downLightColor).toBe('#34d399');
       expect(us.upLightColor).toBe('#34d399');
-      expect(us.downLightColor).toBe('#f87171');
+      expect(us.downLightColor).toBe('#fb7185');
 
       // AiDecisionCoreCard 傳入台股主題時應依 Directional Palette 反轉紅多綠空（含趨勢徽章、頂部橫幅與主力進貨）
       const twBull = getTrendBadgeStyle('強烈多頭', 'taiwan', 'TW');
       const usBull = getTrendBadgeStyle('強烈多頭', 'international', 'US');
-      expect(twBull.color).toBe('#ef4444');
+      expect(twBull.color).toBe('#f43f5e');
       expect(usBull.color).toBe('#10b981');
-      expect(getDecisionBannerStyle('AI BULLISH', '偏多強勢', 85, 25, 'taiwan', 'TW').color).toBe('#f87171');
+      expect(getDecisionBannerStyle('AI BULLISH', '偏多強勢', 85, 25, 'taiwan', 'TW').color).toBe('#fb7185');
       expect(getDecisionBannerStyle('AI BULLISH', '偏多強勢', 85, 25, 'international', 'US').color).toBe('#34d399');
 
       // 驗證 BullBearEnergyCard 與 BullBearStrengthCard 皆已改引 resolveDirectionalPalette 零裸色票三元式
@@ -773,7 +773,7 @@ describe('Spec 0247 (Wave 0): 系統免疫強化 — 資安邊界、鎖內逾時
         })
       );
       expect(usInferredHtml).toMatch(/color:#34d399[^>]*>[\s\S]*?多頭 70%/);
-      expect(usInferredHtml).toMatch(/color:#f87171[^>]*>[\s\S]*?空頭 30%/);
+      expect(usInferredHtml).toMatch(/color:#fb7185[^>]*>[\s\S]*?空頭 30%/);
 
       // 驗證 BullBearStrengthCard 台股空方強度使用綠色 (#34d399) 而非撞色天藍
       const twStrengthHtml = renderToStaticMarkup(
@@ -811,8 +811,8 @@ describe('Spec 0247 (Wave 0): 系統免疫強化 — 資安邊界、鎖內逾時
           market: 'TW',
         })
       );
-      expect(twDecisionHtml).toContain('color:#ef4444');
-      expect(twDecisionHtml).toContain('color:#f87171');
+      expect(twDecisionHtml).toContain('color:#f43f5e');
+      expect(twDecisionHtml).toContain('color:#fb7185');
     }, 60000);
   });
 });

@@ -179,8 +179,8 @@ describe('EnergySentimentTwinCard & Alpha Resonance - TDD Unit Tests', () => {
           colorTheme: 'taiwan',
         })
       );
-      // 台股多頭為紅色 (#f87171)
-      expect(twHtml).toMatch(/color:#f87171[^>]*>[^<]*<svg[\s\S]*?<\/svg> 多頭 70%/);
+      // 台股多頭為玫瑰亮紅 (#fb7185, Spec 0253)
+      expect(twHtml).toMatch(/color:#fb7185[^>]*>[^<]*<svg[\s\S]*?<\/svg> 多頭 70%/);
 
       const usHtml = renderToStaticMarkup(
         React.createElement(EnergySentimentTwinCard, {

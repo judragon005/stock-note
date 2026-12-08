@@ -99,9 +99,9 @@ describe('ForecastConeCard - 預測路徑圖座標與 SVG 路徑計算規範 (Ti
     expect(labels.some((l) => l.includes('2,000') || l.includes('2,500') || l.includes('2000') || l.includes('2500'))).toBe(true);
   });
 
-  it('getMainForceDirectionStyle (Spec 0144) 多頭時應回傳鮮紅色 #ef4444，對齊照片標準', () => {
+  it('getMainForceDirectionStyle (Spec 0144 / Spec 0253) 多頭時應回傳玫瑰紅 #f43f5e', () => {
     const bullStyle = getMainForceDirectionStyle(52, 47, 42);
-    expect(bullStyle.color).toBe('#ef4444');
+    expect(bullStyle.color).toBe('#f43f5e');
     expect(bullStyle.label).toBe('多頭');
 
     const bearStyle = getMainForceDirectionStyle(42, 30, 60);
@@ -138,7 +138,7 @@ describe('ForecastConeCard - 預測路徑圖座標與 SVG 路徑計算規範 (Ti
       expect(usBull.label).toBe('多頭');
 
       const usBear = getMainForceDirectionStyle(35, 30, 60, 'international');
-      expect(usBear.color).toBe('#ef4444');
+      expect(usBear.color).toBe('#f43f5e');
       expect(usBear.label).toBe('空頭');
     });
 

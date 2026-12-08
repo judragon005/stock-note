@@ -1,7 +1,7 @@
 /**
  * designTokens.ts
- * 全域漲跌色彩極性解析與曜石深色卡片設計 Token 單一事實來源 (SSOT)
- * Spec 0240 T08 / Debt 0060 #2 & Debt 0062 #2
+ * 全域漲跌色彩極性解析與 Noir Keynote 炭黑卡片設計 Token 單一事實來源 (SSOT)
+ * Spec 0240 T08 / Spec 0253 T02
  */
 
 import type { CSSProperties } from 'react';
@@ -21,9 +21,9 @@ export interface DirectionalPalette {
 }
 
 /**
- * 依據色彩主題與市場類型解析漲跌極性色票：
- * - taiwan: 紅漲 (#ef4444 / #f87171) / 綠跌 (#10b981 / #34d399)
- * - international: 綠漲 (#10b981 / #34d399) / 紅跌 (#ef4444 / #f87171)
+ * 依據色彩主題與市場類型解析漲跌極性色票 (Spec 0253 Noir Keynote SSOT)：
+ * - taiwan: 紅漲 (#f43f5e / #fb7185) / 綠跌 (#10b981 / #34d399)
+ * - international: 綠漲 (#10b981 / #34d399) / 紅跌 (#f43f5e / #fb7185)
  */
 export function resolveDirectionalPalette(
   colorTheme?: ColorThemeMode,
@@ -34,28 +34,27 @@ export function resolveDirectionalPalette(
 
   return {
     isInternational,
-    upColor: isInternational ? '#10b981' : '#ef4444',
-    downColor: isInternational ? '#ef4444' : '#10b981',
-    upLightColor: isInternational ? '#34d399' : '#f87171',
-    downLightColor: isInternational ? '#f87171' : '#34d399',
-    upRgb: isInternational ? '16, 185, 129' : '239, 68, 68',
-    downRgb: isInternational ? '239, 68, 68' : '16, 185, 129',
+    upColor: isInternational ? '#10b981' : '#f43f5e',
+    downColor: isInternational ? '#f43f5e' : '#10b981',
+    upLightColor: isInternational ? '#34d399' : '#fb7185',
+    downLightColor: isInternational ? '#fb7185' : '#34d399',
+    upRgb: isInternational ? '16, 185, 129' : '244, 63, 94',
+    downRgb: isInternational ? '244, 63, 94' : '16, 185, 129',
     upGradient: isInternational
       ? 'linear-gradient(90deg, #10b981 0%, #34d399 100%)'
-      : 'linear-gradient(90deg, #ef4444 0%, #f87171 100%)',
+      : 'linear-gradient(90deg, #f43f5e 0%, #fb7185 100%)',
     downGradient: isInternational
-      ? 'linear-gradient(90deg, #f87171 0%, #ef4444 100%)'
+      ? 'linear-gradient(90deg, #fb7185 0%, #f43f5e 100%)'
       : 'linear-gradient(90deg, #34d399 0%, #10b981 100%)',
-    neutralColor: '#94a3b8',
+    neutralColor: '#a1a1aa',
   };
 }
 
-export const OBSIDIAN_CARD_BORDER = '1px solid rgba(255, 255, 255, 0.07)';
+export const OBSIDIAN_CARD_BORDER = '1px solid rgba(255, 255, 255, 0.08)';
 
 export const OBSIDIAN_CARD_CONTAINER: Readonly<CSSProperties> = Object.freeze({
-  background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
-  borderRadius: '14px',
+  background: '#111114',
+  borderRadius: '10px',
   border: OBSIDIAN_CARD_BORDER,
-  backdropFilter: 'blur(10px)',
-  boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
+  boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
 });

@@ -62,7 +62,7 @@ describe('InstitutionalFlowCard - 三大法人雙軸圖表與明細表規範 (Ti
     it('正數應帶有加號與千分位，負數帶有減號', () => {
       const pos = formatSharesCell(1250);
       expect(pos.text).toBe('+1,250');
-      expect(pos.color).toBe('#ef4444');
+      expect(pos.color).toBe('#f43f5e');
 
       const neg = formatSharesCell(-640);
       expect(neg.text).toBe('-640');

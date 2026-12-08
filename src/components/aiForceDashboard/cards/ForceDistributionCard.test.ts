@@ -70,9 +70,9 @@ describe('ForceDistributionCard & Donut math', () => {
       expect(html).toContain('美股機構動能 vs 散戶追價');
       expect(html).not.toContain('法人 vs 散戶');
       expect(html).toContain('flex-wrap:wrap');
-      // 國際版大戶/機構買盤為綠色 #10b981，賣盤為紅色 #ef4444
+      // 國際版大戶/機構買盤為綠色 #10b981，賣盤為玫瑰紅 #f43f5e (Spec 0253)
       expect(html).toContain('stroke="#10b981"');
-      expect(html).toContain('stroke="#ef4444"');
+      expect(html).toContain('stroke="#f43f5e"');
     });
   });
 });

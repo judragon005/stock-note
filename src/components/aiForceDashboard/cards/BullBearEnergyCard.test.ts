@@ -63,14 +63,14 @@ describe('BullBearEnergyCard & calculateBullBearRatio', () => {
       const twHtml = renderToStaticMarkup(
         React.createElement(BullBearEnergyCard, { data, colorTheme: 'taiwan', market: 'TW' })
       );
-      expect(twHtml).toMatch(/color:#f87171[^>]*>65%</);
+      expect(twHtml).toMatch(/color:#fb7185[^>]*>65%</);
       expect(twHtml).toMatch(/color:#34d399[^>]*>35%</);
 
       const usHtml = renderToStaticMarkup(
         React.createElement(BullBearEnergyCard, { data, colorTheme: 'international', market: 'US' })
       );
       expect(usHtml).toMatch(/color:#34d399[^>]*>65%</);
-      expect(usHtml).toMatch(/color:#f87171[^>]*>35%</);
+      expect(usHtml).toMatch(/color:#fb7185[^>]*>35%</);
     });
 
     it('ratio < 1 時不可顯示「倍多」，應呈現偏空文意', () => {

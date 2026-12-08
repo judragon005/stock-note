@@ -43,7 +43,7 @@ interface HeaderProps {
 }
 
 export function getColorThemeLabel(colorTheme: ColorThemeMode): string {
-  return colorTheme === 'taiwan' ? '🔴 紅漲 🟢 綠跌' : '🟢 綠漲 🔴 紅跌';
+  return colorTheme === 'taiwan' ? '台股紅漲綠跌' : '國際綠漲紅跌';
 }
 
 export function getColorThemeTooltip(colorTheme: ColorThemeMode): string {
