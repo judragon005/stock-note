@@ -179,7 +179,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
               <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#fef3c7', marginBottom: '2px' }}>
                 偵測到 {needsRepairCount} 筆歷史賣出紀錄「稅費未拆分」
               </div>
-              <div style={{ fontSize: '0.74rem', color: '#cbd5e1' }}>
+              <div style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>
                 歷史匯入資料因將 0.3% 證交稅誤併入手續費，導致累計已繳證交稅顯示為 0 且折讓全數漏計。
               </div>
             </div>
@@ -230,7 +230,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.75rem',
                 padding: '2px 8px',
                 borderRadius: '6px',
                 background: isGlobalFiltered ? 'rgba(245, 158, 11, 0.15)' : 'rgba(59, 130, 246, 0.15)',
@@ -250,11 +250,11 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                 onClick={onResetGlobalFilters}
                 title="清除頂部市場與帳戶篩選，展示全量交易"
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   padding: '2px 7px',
-                  background: 'rgba(239, 68, 68, 0.15)',
+                  background: 'rgba(244, 63, 94, 0.15)',
                   color: '#f87171',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  border: '1px solid rgba(244, 63, 94, 0.3)',
                   fontWeight: 600,
                 }}
               >
@@ -272,13 +272,13 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              background: 'rgba(19, 29, 49, 0.8)',
+              background: '#18181b',
               padding: '3px 8px',
               borderRadius: '8px',
-              border: '1px solid var(--border-color)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
             }}
           >
-            <Search size={13} color="#64748b" />
+            <Search size={13} color="#82828b" />
             <input
               type="text"
               placeholder="搜尋代碼、名稱或標籤..."
@@ -300,10 +300,10 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
             style={{
               display: 'flex',
               gap: '3px',
-              background: 'rgba(19, 29, 49, 0.8)',
+              background: '#18181b',
               padding: '3px',
               borderRadius: '8px',
-              border: '1px solid var(--border-color)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               flexWrap: 'wrap',
             }}
           >
@@ -323,7 +323,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                   border: 'none',
                   background: typeFilter === item.key ? 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)' : 'transparent',
                   color: typeFilter === item.key ? '#ffffff' : 'var(--text-secondary)',
-                  fontSize: '0.72rem',
+                  fontSize: '0.75rem',
                   fontWeight: typeFilter === item.key ? 700 : 500,
                   cursor: 'pointer',
                   transition: 'all 0.15s',
@@ -353,7 +353,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.78rem' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)', background: 'rgba(19, 29, 49, 0.5)', color: 'var(--text-secondary)' }}>
+              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', background: '#18181b', color: 'var(--text-secondary)' }}>
                 <th style={{ padding: '8px 10px', fontWeight: 600, width: '105px', minWidth: '105px', whiteSpace: 'nowrap' }}>交易日期</th>
                 <th style={{ padding: '8px 8px', fontWeight: 600, width: '85px', minWidth: '85px', whiteSpace: 'nowrap' }}>類別</th>
                 <th style={{ padding: '8px 10px', fontWeight: 600, minWidth: '140px', whiteSpace: 'nowrap' }}>標的代碼 / 名稱</th>
@@ -427,7 +427,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                 return (
                   <tr
                     key={t.id}
-                    style={{ borderBottom: '1px solid rgba(51, 65, 85, 0.25)', transition: 'background 0.2s' }}
+                    style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)', transition: 'background 0.2s' }}
                   >
                     {/* 日期 (強制單行) */}
                     <td style={{ padding: '8px 10px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
@@ -445,12 +445,12 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                         <span style={{ fontWeight: 700, color: '#ffffff', whiteSpace: 'nowrap' }}>
                           {t.symbol}
                         </span>
-                        <span className={`badge ${t.market === 'TW' ? 'badge-tw' : 'badge-us'}`} style={{ padding: '1px 4px', fontSize: '0.62rem', whiteSpace: 'nowrap' }}>
+                        <span className={`badge ${t.market === 'TW' ? 'badge-tw' : 'badge-us'}`} style={{ padding: '1px 4px', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
                           {t.market}
                         </span>
                       </div>
                       {t.name && (
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'sans-serif', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' }}>
                           {t.name}
                         </div>
                       )}
@@ -506,11 +506,11 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '2px',
-                                background: 'rgba(51, 65, 85, 0.4)',
+                                background: '#27272a',
                                 color: '#94a3b8',
                                 padding: '1px 5px',
                                 borderRadius: '4px',
-                                fontSize: '0.62rem',
+                                fontSize: '0.75rem',
                                 whiteSpace: 'nowrap',
                               }}
                             >
@@ -520,7 +520,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                         </div>
                       )}
                       {t.note && (
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'sans-serif', maxWidth: '320px', lineHeight: 1.3 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'sans-serif', maxWidth: '320px', lineHeight: 1.3 }}>
                           {t.note}
                         </div>
                       )}
@@ -590,7 +590,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
             gap: '10px',
             marginTop: '14px',
             paddingTop: '12px',
-            borderTop: '1px solid rgba(51, 65, 85, 0.4)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
             fontSize: '0.76rem',
             color: 'var(--text-secondary)',
           }}
@@ -598,7 +598,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
           {/* 左側：每頁筆數切換膠囊 */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ color: '#94a3b8' }}>每頁顯示:</span>
-            <div style={{ display: 'flex', gap: '3px', background: 'rgba(19, 29, 49, 0.8)', padding: '2px', borderRadius: '7px', border: '1px solid var(--border-color)' }}>
+            <div style={{ display: 'flex', gap: '3px', background: '#18181b', padding: '2px', borderRadius: '7px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               {([25, 50, 100, 'ALL'] as const).map((size) => (
                 <button
                   key={size}
@@ -610,7 +610,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                     border: 'none',
                     background: pageSize === size ? 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)' : 'transparent',
                     color: pageSize === size ? '#ffffff' : 'var(--text-secondary)',
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     fontWeight: pageSize === size ? 700 : 500,
                     cursor: 'pointer',
                     transition: 'all 0.15s',
@@ -620,7 +620,7 @@ export const TradeHistoryTable: React.FC<TradeHistoryTableProps> = ({
                 </button>
               ))}
             </div>
-            <span style={{ color: '#64748b' }}>
+            <span style={{ color: '#82828b' }}>
               (顯示 {pageSize === 'ALL' ? `1 ~ ${filteredTrades.length}` : `${(currentPage - 1) * Number(pageSize) + 1} ~ ${Math.min(currentPage * Number(pageSize), filteredTrades.length)}`} / 共 {filteredTrades.length} 筆)
             </span>
           </div>

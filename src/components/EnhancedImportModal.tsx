@@ -342,10 +342,10 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
             gridTemplateColumns: 'repeat(3, 1fr)',
             gap: '8px',
             marginBottom: '18px',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: '#18181b',
             padding: '6px',
             borderRadius: '10px',
-            border: '1px solid var(--border-color)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
           <button
@@ -424,7 +424,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
               <div
                 style={{
                   border: '2px dashed rgba(59, 130, 246, 0.4)',
-                  background: 'rgba(30, 41, 59, 0.3)',
+                  background: '#18181b',
                   borderRadius: '12px',
                   padding: '36px 20px',
                   textAlign: 'center',
@@ -479,15 +479,15 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                     <div
                       key={tpl.id}
                       style={{
-                        background: 'rgba(30, 41, 59, 0.4)',
-                        border: '1px solid var(--border-color)',
+                        background: '#18181b',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
                         borderRadius: '8px',
                         padding: '8px 10px',
                         fontSize: '0.75rem',
                       }}
                     >
                       <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{tpl.name}</div>
-                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.7rem', marginTop: '2px' }}>
+                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', marginTop: '2px' }}>
                         {tpl.description}
                       </div>
                     </div>
@@ -506,10 +506,10 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr',
                   gap: '12px',
-                  background: 'rgba(30, 41, 59, 0.5)',
+                  background: '#18181b',
                   padding: '14px',
                   borderRadius: '10px',
-                  border: '1px solid var(--border-color)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
                 }}
               >
                 <div>
@@ -552,8 +552,8 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
               {/* Column Mapping Selector Grid */}
               <div
                 style={{
-                  background: 'rgba(15, 23, 42, 0.5)',
-                  border: '1px solid var(--border-color)',
+                  background: '#111114',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
                   borderRadius: '10px',
                   padding: '14px',
                 }}
@@ -565,7 +565,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                   <button
                     onClick={handleSaveCustomTemplate}
                     className="btn btn-secondary"
-                    style={{ fontSize: '0.72rem', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '4px' }}
+                    style={{ fontSize: '0.75rem', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
                     <Save size={12} />
                     儲存為自訂映射範本
@@ -634,7 +634,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                         系統全態封包 V2.0 ({unifiedArchive.isRedacted ? '🛡️ 安全脫敏版' : '⚠️ 完整遷移版'})
                       </strong>
                     </div>
-                    <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                    <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                       導出於: {new Date(unifiedArchive.exportedAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -670,33 +670,33 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                   display: 'grid',
                   gridTemplateColumns: 'repeat(4, 1fr)',
                   gap: '8px',
-                  background: 'rgba(30, 41, 59, 0.5)',
+                  background: '#18181b',
                   padding: '12px',
                   borderRadius: '10px',
-                  border: '1px solid var(--border-color)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
                 }}
               >
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>解析總筆數</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>解析總筆數</div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     {deduplicationResult.summary.total}
                   </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#10b981' }}>全新紀錄 (待入庫)</div>
+                  <div style={{ fontSize: '0.75rem', color: '#10b981' }}>全新紀錄 (待入庫)</div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#10b981' }}>
                     {deduplicationResult.summary.newCount}
                   </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#f59e0b' }}>既有重複 (將略過)</div>
+                  <div style={{ fontSize: '0.75rem', color: '#f59e0b' }}>既有重複 (將略過)</div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#f59e0b' }}>
                     {deduplicationResult.summary.duplicateCount}
                   </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#ef4444' }}>格式異常 (缺欄位)</div>
-                  <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#ef4444' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#f43f5e' }}>格式異常 (缺欄位)</div>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#f43f5e' }}>
                     {deduplicationResult.summary.invalidCount}
                   </div>
                 </div>
@@ -707,14 +707,14 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                 style={{
                   maxHeight: '260px',
                   overflowY: 'auto',
-                  border: '1px solid var(--border-color)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
                   borderRadius: '8px',
-                  background: 'rgba(15, 23, 42, 0.6)',
+                  background: '#111114',
                 }}
               >
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', textAlign: 'left' }}>
                   <thead>
-                    <tr style={{ background: 'rgba(30, 41, 59, 0.8)', color: 'var(--text-secondary)' }}>
+                    <tr style={{ background: '#18181b', color: 'var(--text-secondary)' }}>
                       <th style={{ padding: '8px' }}>狀態</th>
                       <th style={{ padding: '8px' }}>日期</th>
                       <th style={{ padding: '8px' }}>標的</th>
@@ -748,7 +748,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                             ) : isDup ? (
                               <span style={{ color: '#f59e0b', fontWeight: 600 }}>⚠️ 重複</span>
                             ) : (
-                              <span style={{ color: '#ef4444', fontWeight: 600 }}>❌ 異常</span>
+                              <span style={{ color: '#f43f5e', fontWeight: 600 }}>❌ 異常</span>
                             )}
                           </td>
                           <td style={{ padding: '8px', fontFamily: 'monospace' }}>{t.date || '--'}</td>
@@ -760,16 +760,16 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                               style={{
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                fontSize: '0.7rem',
+                                fontSize: '0.75rem',
                                 background:
                                   t.type === 'BUY'
-                                    ? 'rgba(239, 68, 68, 0.15)'
+                                    ? 'rgba(244, 63, 94, 0.15)'
                                     : t.type === 'SELL'
                                     ? 'rgba(16, 185, 129, 0.15)'
                                     : 'rgba(59, 130, 246, 0.15)',
                                 color:
                                   t.type === 'BUY'
-                                    ? '#ef4444'
+                                    ? '#f43f5e'
                                     : t.type === 'SELL'
                                     ? '#10b981'
                                     : '#60a5fa',
@@ -857,9 +857,9 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                   }}
                   className="btn btn-secondary"
                   style={{
-                    border: '1px solid rgba(239, 68, 68, 0.4)',
-                    color: '#ef4444',
-                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(244, 63, 94, 0.4)',
+                    color: '#f43f5e',
+                    background: 'rgba(244, 63, 94, 0.1)',
                     fontSize: '0.8rem',
                   }}
                 >

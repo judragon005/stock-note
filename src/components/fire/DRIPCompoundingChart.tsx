@@ -88,14 +88,14 @@ export const DRIPCompoundingChart: React.FC<DRIPCompoundingChartProps> = ({
                 y1={y}
                 x2={chartWidth - padding.right}
                 y2={y}
-                stroke="rgba(51, 65, 85, 0.3)"
+                stroke="rgba(255, 255, 255, 0.08)"
                 strokeDasharray="4,4"
               />
               <text
                 x={padding.left - 10}
                 y={y + 4}
-                fill="#64748b"
-                fontSize="11"
+                fill="#82828b"
+                fontSize="12"
                 textAnchor="end"
                 fontFamily="sans-serif"
               >
@@ -114,7 +114,7 @@ export const DRIPCompoundingChart: React.FC<DRIPCompoundingChartProps> = ({
               x={getX(d.year)}
               y={chartHeight - 10}
               fill="#94a3b8"
-              fontSize="11"
+              fontSize="12"
               textAnchor="middle"
               fontFamily="sans-serif"
             >
@@ -203,7 +203,7 @@ export const DRIPCompoundingChart: React.FC<DRIPCompoundingChartProps> = ({
             position: 'absolute',
             top: '12px',
             right: '24px',
-            background: 'rgba(15, 23, 42, 0.92)',
+            background: '#111114',
             border: '1px solid rgba(16, 185, 129, 0.35)',
             borderRadius: '8px',
             padding: '10px 14px',
@@ -211,7 +211,6 @@ export const DRIPCompoundingChart: React.FC<DRIPCompoundingChartProps> = ({
             fontSize: '12px',
             color: '#e2e8f0',
             pointerEvents: 'none',
-            backdropFilter: 'blur(8px)',
           }}
         >
           <div style={{ fontWeight: 600, color: '#38bdf8', marginBottom: '6px' }}>

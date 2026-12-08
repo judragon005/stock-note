@@ -191,12 +191,12 @@ export const LoanModal: React.FC<LoanModalProps> = ({
       ariaLabel={initialLoan ? '編輯借貸 / 質押項目' : '新增借貸 / 股票質押'}
       contentStyle={{
         borderRadius: '18px',
-        background: 'rgba(15, 23, 42, 0.95)',
+        background: '#111114',
         border: '1px solid rgba(168, 85, 247, 0.4)',
       }}
     >
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', paddingBottom: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(168, 85, 247, 0.15)', border: '1px solid rgba(168, 85, 247, 0.3)', color: '#c084fc' }}>
               <ShieldAlert size={20} />
@@ -350,7 +350,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
               className="mono"
               style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#38bdf8', fontSize: '0.85rem', outline: 'none' }}
             />
-            <span style={{ display: 'block', fontSize: '0.68rem', color: '#94a3b8', marginTop: '4px' }}>
+            <span style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px' }}>
               💡 系統利息計算之起算點。若曾於特定日期還款或繳息，可於此校正以對齊真實起息日。
             </span>
           </div>
@@ -368,7 +368,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                 className="mono"
                 style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-input)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34d399', fontSize: '0.85rem', outline: 'none' }}
               />
-              <span style={{ display: 'block', fontSize: '0.68rem', color: '#94a3b8', marginTop: '4px' }}>
+              <span style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px' }}>
                 此借貸未還本金為 0，設定結清還款日後將精確計算借款歷時天數與總借貸成本。
               </span>
             </div>
@@ -386,7 +386,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                 />
                 <span>
                   🏦 建立時自動於關聯帳戶記錄<b>借款撥款入帳 (LOAN_DISBURSEMENT)</b>
-                  <span style={{ display: 'block', fontSize: '0.68rem', color: '#94a3b8', marginTop: '2px' }}>
+                  <span style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
                     入帳金額為 +{currency === 'USD' ? '$' : 'NT$'} {parseFloat(principal) || 0}，日期對齊借款起日，確保現金帳本平衡。
                   </span>
                 </span>
@@ -415,14 +415,14 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={handleAddCollateral}
-                  style={{ padding: '3px 8px', fontSize: '0.72rem', color: '#c084fc' }}
+                  style={{ padding: '3px 8px', fontSize: '0.75rem', color: '#c084fc' }}
                 >
                   <Plus size={12} /> 新增擔保品
                 </button>
               </div>
 
               {collaterals.length === 0 ? (
-                <div style={{ fontSize: '0.75rem', color: '#64748b', textAlign: 'center', padding: '10px 0' }}>
+                <div style={{ fontSize: '0.75rem', color: '#82828b', textAlign: 'center', padding: '10px 0' }}>
                   尚無擔保品。點擊上方按鈕綁定在庫持股。
                 </div>
               ) : (
@@ -461,7 +461,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
               )}
 
               {/* 股票質押三大規費細項 (撥券費、設質費、手續費) */}
-              <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(51, 65, 85, 0.5)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Receipt size={14} /> 股票質押三大規費明細 (合計: NT$ {totalFees.toLocaleString()}):
@@ -470,7 +470,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8', marginBottom: '2px' }}>
+                    <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '2px' }}>
                       撥券費 (每檔$100)
                     </label>
                     <input
@@ -483,7 +483,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8', marginBottom: '2px' }}>
+                    <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '2px' }}>
                       設質登記費
                     </label>
                     <input
@@ -496,7 +496,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8', marginBottom: '2px' }}>
+                    <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '2px' }}>
                       開辦/徵信手續費
                     </label>
                     <input
@@ -510,7 +510,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                 </div>
 
                 {!initialLoan && (
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: '#cbd5e1', cursor: 'pointer', marginTop: '2px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#cbd5e1', cursor: 'pointer', marginTop: '2px' }}>
                     <input
                       type="checkbox"
                       checked={autoRecordFee}
@@ -523,9 +523,9 @@ export const LoanModal: React.FC<LoanModalProps> = ({
               </div>
 
               {/* 警戒線 */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', paddingTop: '8px', borderTop: '1px solid rgba(51, 65, 85, 0.4)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', color: '#94a3b8', marginBottom: '2px' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '2px' }}>
                     追繳警戒線 (%)
                   </label>
                   <input
@@ -537,7 +537,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', color: '#94a3b8', marginBottom: '2px' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '2px' }}>
                     安全維持線 (%)
                   </label>
                   <input

@@ -222,10 +222,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
           style={{
             display: 'flex',
             gap: '4px',
-            background: 'rgba(30, 41, 59, 0.7)',
+            background: '#18181b',
             padding: '4px',
             borderRadius: '10px',
-            border: '1px solid rgba(51, 65, 85, 0.5)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
           <button
@@ -302,11 +302,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 1: 預估自由達成年 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
+            background: '#111114',
             border: '1px solid rgba(16, 185, 129, 0.25)',
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
@@ -330,11 +329,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 2: 複利放大倍數 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
+            background: '#111114',
             border: '1px solid rgba(245, 158, 11, 0.25)',
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
@@ -354,11 +352,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 3: 蒙地卡羅退休存活率 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
+            background: '#111114',
             border: '1px solid rgba(99, 102, 241, 0.25)',
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
@@ -378,11 +375,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 4: 30天 DCA 交割防透支 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
-            border: `1px solid ${hasOverdraftRisk ? 'rgba(239, 68, 68, 0.4)' : 'rgba(56, 189, 248, 0.25)'}`,
+            background: '#111114',
+            border: `1px solid ${hasOverdraftRisk ? 'rgba(244, 63, 94, 0.4)' : 'rgba(56, 189, 248, 0.25)'}`,
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
@@ -395,7 +391,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
             style={{
               fontSize: '24px',
               fontWeight: 700,
-              color: hasOverdraftRisk ? '#ef4444' : '#38bdf8',
+              color: hasOverdraftRisk ? '#f43f5e' : '#38bdf8',
               margin: '8px 0 4px 0',
             }}
           >
@@ -421,11 +417,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* 左側視覺化圖表與子分頁內容 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: '#111114',
             borderRadius: '16px',
-            border: '1px solid rgba(51, 65, 85, 0.4)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
             padding: '20px',
-            backdropFilter: 'blur(14px)',
           }}
         >
           {/* 子分頁 1: DRIP 複利滾雪球 */}
@@ -454,8 +449,8 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                     <div
                       key={m.tierId}
                       style={{
-                        background: m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.12)' : 'rgba(30, 41, 59, 0.5)',
-                        border: `1px solid ${m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.4)' : 'rgba(51, 65, 85, 0.4)'}`,
+                        background: m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.12)' : '#18181b',
+                        border: `1px solid ${m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.4)' : 'rgba(255, 255, 255, 0.08)'}`,
                         borderRadius: '10px',
                         padding: '12px',
                       }}
@@ -475,7 +470,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                             第 {m.achievedYearDRIP} 年達標 {m.yearsSaved ? `(提早 ${m.yearsSaved}年)` : ''}
                           </span>
                         ) : (
-                          <span style={{ color: '#64748b' }}>需更長年期累積</span>
+                          <span style={{ color: '#82828b' }}>需更長年期累積</span>
                         )}
                       </div>
                     </div>
@@ -503,7 +498,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  background: 'rgba(30, 41, 59, 0.4)',
+                  background: '#18181b',
                   padding: '12px 16px',
                   borderRadius: '10px',
                   fontSize: '12px',
@@ -548,8 +543,8 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                         justifyContent: 'space-between',
                         padding: '12px 16px',
                         borderRadius: '10px',
-                        background: isRisk ? 'rgba(239, 68, 68, 0.12)' : 'rgba(30, 41, 59, 0.4)',
-                        border: `1px solid ${isRisk ? 'rgba(239, 68, 68, 0.35)' : 'rgba(51, 65, 85, 0.3)'}`,
+                        background: isRisk ? 'rgba(244, 63, 94, 0.12)' : '#18181b',
+                        border: `1px solid ${isRisk ? 'rgba(244, 63, 94, 0.35)' : 'rgba(255, 255, 255, 0.08)'}`,
                       }}
                     >
                       <div>
@@ -566,7 +561,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                         <div style={{ fontWeight: 700, color: '#38bdf8', fontSize: '14px' }}>
                           NT$ {s.amountTwd.toLocaleString()}
                         </div>
-                        <div style={{ fontSize: '12px', color: isRisk ? '#ef4444' : '#64748b' }}>
+                        <div style={{ fontSize: '12px', color: isRisk ? '#f43f5e' : '#82828b' }}>
                           預計交割: {s.settlementDate}{' '}
                           {isRisk && <strong style={{ color: '#f87171' }}>⚠️ 恐透支缺口 {forecast.shortfallAmountTwd.toLocaleString()} 元</strong>}
                         </div>
@@ -582,11 +577,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* 右側參數微調控制台 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: '#111114',
             borderRadius: '16px',
-            border: '1px solid rgba(51, 65, 85, 0.4)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
             padding: '20px',
-            backdropFilter: 'blur(14px)',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
@@ -608,7 +602,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               onChange={(e) => setInitialNav(Number(e.target.value))}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
+                background: '#18181b',
                 border: '1px solid rgba(71, 85, 105, 0.6)',
                 borderRadius: '8px',
                 padding: '8px 12px',
@@ -630,7 +624,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               onChange={(e) => setMonthlyContribution(Number(e.target.value))}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
+                background: '#18181b',
                 border: '1px solid rgba(71, 85, 105, 0.6)',
                 borderRadius: '8px',
                 padding: '8px 12px',
@@ -707,7 +701,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               }}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
+                background: '#18181b',
                 border: '1px solid rgba(71, 85, 105, 0.6)',
                 borderRadius: '8px',
                 padding: '8px 12px',
@@ -796,7 +790,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               onChange={(e) => setWithdrawalStrategy(e.target.value as WithdrawalStrategyType)}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
+                background: '#18181b',
                 border: '1px solid rgba(71, 85, 105, 0.6)',
                 borderRadius: '8px',
                 padding: '8px 12px',

@@ -42,8 +42,8 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
       style={{
         padding: '20px',
         borderRadius: '16px',
-        backgroundColor: 'rgba(15, 23, 42, 0.75)',
-        border: '1px solid rgba(56, 189, 248, 0.3)',
+        backgroundColor: '#111114',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
         marginBottom: '20px',
       }}
@@ -82,7 +82,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
               </h3>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   padding: '2px 8px',
                   borderRadius: '6px',
                   background: 'rgba(56, 189, 248, 0.15)',
@@ -108,10 +108,10 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
             <div
               style={{
                 display: 'flex',
-                background: 'rgba(30, 41, 59, 0.8)',
+                background: '#18181b',
                 padding: '2px',
                 borderRadius: '8px',
-                border: '1px solid rgba(71, 85, 105, 0.5)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
               }}
             >
               <button
@@ -180,27 +180,27 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
           gap: '12px',
           padding: '12px 16px',
           borderRadius: '12px',
-          background: 'rgba(15, 23, 42, 0.55)',
-          border: '1px solid rgba(56, 189, 248, 0.15)',
+          background: '#18181b',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           marginBottom: isExpanded ? '16px' : '0',
         }}
       >
         <div>
-          <span style={{ fontSize: '11px', color: '#94a3b8' }}>預計除息標的</span>
+          <span style={{ fontSize: '12px', color: '#94a3b8' }}>預計除息標的</span>
           <div style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc', marginTop: '2px' }}>
             {totalEventsCount} <span style={{ fontSize: '12px', fontWeight: 400 }}>檔</span>
           </div>
         </div>
 
         <div>
-          <span style={{ fontSize: '11px', color: '#94a3b8' }}>預估淨入帳總額</span>
+          <span style={{ fontSize: '12px', color: '#94a3b8' }}>預估淨入帳總額</span>
           <div style={{ fontSize: '18px', fontWeight: 700, color: '#38bdf8', marginTop: '2px' }}>
             NT$ {totalEstimatedNetTWD.toLocaleString()}
           </div>
         </div>
 
         <div>
-          <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+          <span style={{ fontSize: '12px', color: '#94a3b8' }}>
             {isUsMarket ? '美股 IRS 30% 預扣稅' : '二代健保預警'}
           </span>
           <div
@@ -238,16 +238,16 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
               style={{
                 textAlign: 'center',
                 padding: '36px 20px',
-                background: 'rgba(15, 23, 42, 0.4)',
+                background: '#18181b',
                 borderRadius: '12px',
-                border: '1px dashed rgba(71, 85, 105, 0.4)',
+                border: '1px dashed rgba(255, 255, 255, 0.12)',
               }}
             >
-              <Clock size={32} style={{ color: '#64748b', marginBottom: '8px' }} />
+              <Clock size={32} style={{ color: '#82828b', marginBottom: '8px' }} />
               <div style={{ fontSize: '14px', color: '#94a3b8' }}>
                 未來 {horizonDays} 天內無持倉股票即將除息
               </div>
-              <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
+              <div style={{ fontSize: '12px', color: '#82828b', marginTop: '4px' }}>
                 可透過上方「同步公司行動」抓取臺灣證券交易所或官方最新公佈日程
               </div>
             </div>
@@ -270,12 +270,12 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                         ? 'rgba(239, 68, 68, 0.12)'
                         : isUrgent
                         ? 'rgba(245, 158, 11, 0.08)'
-                        : 'rgba(30, 41, 59, 0.5)',
+                        : '#18181b',
                       border: isToday
-                        ? '1px solid rgba(239, 68, 68, 0.4)'
+                        ? '1px solid rgba(244, 63, 94, 0.4)'
                         : isUrgent
                         ? '1px solid rgba(245, 158, 11, 0.3)'
-                        : '1px solid rgba(51, 65, 85, 0.6)',
+                        : '1px solid rgba(255, 255, 255, 0.08)',
                       flexWrap: 'wrap',
                       gap: '12px',
                     }}
@@ -316,7 +316,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                           </span>
                           <span
                             style={{
-                              fontSize: '10px',
+                              fontSize: '12px',
                               padding: '1px 5px',
                               borderRadius: '4px',
                               background: item.market === 'TW' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(168, 85, 247, 0.2)',
@@ -328,10 +328,10 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                           {item.accountId && (
                             <span
                               style={{
-                                fontSize: '10px',
+                                fontSize: '12px',
                                 padding: '1px 5px',
                                 borderRadius: '4px',
-                                background: 'rgba(100, 116, 139, 0.2)',
+                                background: 'rgba(130, 130, 139, 0.2)',
                                 color: '#94a3b8',
                               }}
                             >
@@ -340,7 +340,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                           )}
                         </div>
 
-                        <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
                           持倉 {item.sharesHeld.toLocaleString()} 股 · 配息 {item.cashPerShare} {item.currency}
                         </div>
                       </div>
@@ -351,7 +351,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                       <div style={{ fontSize: '12px', color: '#cbd5e1' }}>
                         除息日: <strong style={{ color: '#f8fafc' }}>{item.exDate}</strong>
                       </div>
-                      <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
                         發放日: {item.payDate}{' '}
                         <span style={{ color: '#38bdf8' }}>
                           (+{item.daysFromExToPay}天入帳)
@@ -369,7 +369,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                         {item.isNhiTriggered && (
                           <span
                             style={{
-                              fontSize: '10px',
+                              fontSize: '12px',
                               padding: '1px 6px',
                               borderRadius: '4px',
                               background: 'rgba(245, 158, 11, 0.2)',
@@ -384,7 +384,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
 
                         <span
                           style={{
-                            fontSize: '10px',
+                            fontSize: '12px',
                             padding: '1px 5px',
                             borderRadius: '4px',
                             background: item.scheduleType === 'CONFIRMED' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
@@ -398,7 +398,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                         {item.recoveryRating === 'HIGH_MOMENTUM' && (
                           <span
                             style={{
-                              fontSize: '10px',
+                              fontSize: '12px',
                               padding: '1px 5px',
                               borderRadius: '4px',
                               background: 'rgba(52, 211, 153, 0.15)',
