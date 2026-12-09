@@ -3,8 +3,11 @@ import { CornerDownLeft, Search } from 'lucide-react';
 import { ModalShell } from '../common/ModalShell';
 import type { AccountingView, BrokerAccount, MarketType } from '../../types/stock';
 import type { SettingsDomainTab } from '../settings/types';
-import type { WorkspaceTabKey } from '../WorkspaceTabs';
-import { getAllWorkspaceNavItems, type ActionSurfaceId } from './actionSurfaceLedger';
+import {
+  getAllWorkspaceNavItems,
+  type ActionSurfaceId,
+  type WorkspaceTabKey,
+} from './actionSurfaceLedger';
 
 export type CommandCategory = 'workspace' | 'settings' | 'action' | 'holding';
 

@@ -1,7 +1,12 @@
 # 股票紀錄與分析儀 (Stock Tracker & Analyzer) - 專案全量交接手冊 (Final Handoff Dossier)
 
-> **交接產生時間**：2026-11-30 17:00 (UTC+8)  
+> **交接產生時間**：2026-12-09 10:50 (UTC+8)  
 > **當前最新里程碑**：
+> - **V10.0.0 Noir Keynote 零損三波段視覺收官 — 單軌曜石殼層 (`CarbonAppShell`)、V9 外殼物理退役、S14 設定中心單軌膠囊、全域棘輪鎖零與 `Debt 0070` 收斂**（ADR 0253, Spec 0253, Parent #621, Wave 3b #633）：
+>   - **Wave 0–3a 殼層與全站頁面歸一 (`#622`–`#632`)**：以 `CarbonAppShell`（48px 頂部工具列＋4 群組左軌導覽＋`Ctrl+K` Command Palette）無損承接 18 項動作表面與 14 個工作區；依序完成核心交易帳本與總覽（S01/S03/S04）、四大分析工作區與股息明細（S05–S09）及全站二次彈窗與健康／財報／匯出引擎（Wave 3a）之純淨 Obsidian `#09090B` + Carbon `#111114` 視覺歸一與語意縮排字級收斂。
+>   - **Wave 3b 契約終局收斂 (`#633`)**：物理刪除 `Header.tsx`、`WorkspaceTabs.tsx`、`Header.test.ts` 與 `?shell=v9` 雙軌降級旗標；將設定中心（S14）收斂為單軌頂部橫向 4 域分段膠囊並移除 `settings.css` 內 `:root { --cockpit-* }` 與 `220px` 雙側欄；同步將次級彈窗、健康／財報與 SVG／Canvas 匯出微字體與 Legacy Slate 歸零。
+>   - **全域 CI 棘輪鎖零與 `Debt 0070` 清零**：`architecturalFitnessGuard.test.ts` 擴充至 **29 條硬不變量**，將 `backdrop-blur`（不變量 24）、Legacy Slate（不變量 25）與 `<12px` 微字級（不變量 28）全域鎖死為 `0`，新增不變量 29 封鎖 V9 外殼與 `--cockpit-*` 回流；抽取 [`noirSurfaceAuditTestHelper.ts`](file:///d:/APP/股票紀錄/src/components/shell/noirSurfaceAuditTestHelper.ts) 完成 Wave 1–3 DRY 掃描收斂，[Debt 0070](../debts/0070-noir-wave-contract-scanner-dry-and-surface-class-consolidation.md) 正式結案 `RESOLVED`（全站 **70/70 技術債 100% 清零**）。
+>   - **品質狀態**：後端測試 **13/13 通過**、前端與整合測試 **2,772/2,772 通過 (100% Passed / 333 個測試套件)**，TypeScript Strict 0 錯誤，生產打包 `npm run build` 100% 綠燈，全量文檔稽核 (`npm run lint:docs`) 100% 通過。
 > - **V9.34.0 設定中心全域重組、資料備份完整性加固與 Obsidian Dark Cockpit 控制平面視覺重構**（ADR 0252, Spec 0252, Issue #619）：
 >   - **Backup Storage Registry & Atomic No-Zombie Restore (T01–T04)**：建立 `src/utils/backupStorageRegistry.ts` 集中宣告 13 個 IndexedDB 儲存區與 24 個高價值使用者偏好鍵（升級 `schemaVersion: '2.1.0'`，向下相容 V1/V2）；`sanitizeTradeRecord` 允許純現金股息／拆股／減資／收購之 `shares >= 0` 並正確推導美股帳戶；`restoreSystemSnapshot` 與 `importFullDatabaseJSON` 全面改採 `dbReplaceStoreAtomic`、修正 `priceMetadata` 歸位並同步清空／覆寫 `localStorage` 鏡像杜絕殭屍復活；E2EE 動態讀取 `crypto.iterations`；誠實監控 13 儲存區、企業行動雙層清除與股票字典物理隔離（`USER_CUSTOM` 永不被覆寫，獨立計數 `esbCount`）。
 >   - **Single-Brain Isolated Key Vault & Honest Health Probes (T05–T06)**：後端補齊 `cooldownUntil` 與受邊界守衛保護之 `PATCH /api/vault/keys/:id`；前後端測活拒絕 HTTP 4xx/5xx 與 FinMind / FMP HTTP 200 業務錯誤 JSON，FMP 升級至 `/stable/`，本地探針回應截斷對齊 4,096 字元；前端僅保留 5 個活躍供應商（FinMind、Tiingo、FRED、FMP、SEC EDGAR），移除 4 個幽靈供應商與孤兒全域代理卡片，物理刪除 492 行 `ApiKeyPoolManager.tsx` 死碼，修復二次遮罩亂碼與失敗不落盤本地池。
@@ -312,18 +317,14 @@
 
 ## 🛠️ 5. 技術債現況追蹤 (Technical Debts Status)
 
-依據專案規範與 [`docs/debts/README.md`](file:///d:/APP/股票紀錄/docs/debts/README.md)，當前重點如下：
+依據專案規範與 [`docs/debts/README.md`](file:///d:/APP/股票紀錄/docs/debts/README.md)，截至 Spec 0253 Wave 3b (`#633`) 收官，全站已登錄架構技術債已達成 **70/70 100% 清零 (Open: 0 項)**：
 
-- **待進行評估之架構改善 (Backlog / Open: 4 項)**：
-  - `DEBT-0046`：[中央金鑰庫與私有雲全端代理架構 (跨裝置同步與安全邊界防禦)](file:///d:/APP/股票紀錄/docs/debts/0046-centralized-key-vault-and-nas-proxy-mesh.md) (`P2`)。
-  - `DEBT-0051`：[未來現金流投影慣性配息庫動態學習與跨市場擴展](file:///d:/APP/股票紀錄/docs/debts/0051-projected-cashflow-dynamic-calendar-profile-learning.md) (`P3`，預計跨市場現金流自動學習時實作)。
-  - `DEBT-0063`：[全站其餘 14 顆既有彈窗漸進遷移至 ModalShell 頂層 Portal 原語](file:///d:/APP/股票紀錄/docs/debts/0063-legacy-modals-portal-shell-migration.md) (`P3`，觸及舊彈窗變更時採童子軍原則漸進遷移)。
-  - `DEBT-0064`：[主 K 四維共鳴引擎拆解與 TDCC / 擺盪引擎 DRY 收斂](file:///d:/APP/股票紀錄/docs/debts/0064-war-room-resonance-and-tdcc-smells-consolidation.md) (`P3`，擴充技術支柱或重構 TDCC 圖表時一併收斂)。
-
-- **近期已完整解決之架構技術債 (Recently Resolved)**：
-  - `DEBT-0049`、`DEBT-0050`、`DEBT-0061`：`RESOLVED`（已於 Spec 0241 / ADR 0241 解決）。
-  - `DEBT-0060`、`DEBT-0062`：`RESOLVED`（已於 Spec 0240 / ADR 0240 解決）。
-  - `DEBT-0048`、`DEBT-0057`：`RESOLVED`（已於 Spec 0224 / ADR 0224 解決）。
+- **近期終局清零之架構技術債 (Recently Resolved)**：
+  - `DEBT-0070`：[Noir 波段契約測試掃描器 DRY 收斂與行內炭黑卡片樣式語意化](file:///d:/APP/股票紀錄/docs/debts/0070-noir-wave-contract-scanner-dry-and-surface-class-consolidation.md)：`RESOLVED`（已於 Spec 0253 Wave 3b / `#633` 完成共用掃描器抽取並結案）。
+  - `DEBT-0046`、`DEBT-0069`：`RESOLVED`（已於 Spec 0251 / ADR 0251 / `#617` 解決）。
+  - `DEBT-0063`、`DEBT-0068`：`RESOLVED`（已於 Spec 0250 / ADR 0250 / `#615` 解決）。
+  - `DEBT-0051`、`DEBT-0064`、`DEBT-0067`：`RESOLVED`（已於 Spec 0249 / ADR 0249 / `#613` 解決）。
+  - `DEBT-0065`、`DEBT-0066`：`RESOLVED`（已於 Spec 0248 / ADR 0248 / `#611` 解決）。
 
 ---
 
@@ -332,10 +333,9 @@
 若新會話接手本專案，請依序執行以下標準作業：
 
 1. **確認當前工作分支與儲存庫狀態**：
-   - 當前位於分支 `main`，與 `origin/main` 保持一致，Working Tree Clean。
-   - 所有變更均已透過 GitHub Actions CI 綠燈驗證並 Squash and Merge 回主幹（近期已合併 Spec 0242–0245）。
+   - 確認位於分支 `main` 且與 `origin/main` 保持一致（`Working Tree Clean`），所有變更皆已通過 GitHub Actions CI 綠燈並 Squash and Merge（最新已交付至 Spec 0253 Wave 3b / `#633`）。
 2. **日常驗證防線**：
-   - 接手前務必執行 `npm test`（確認 **318** 個測試套件、**2,578** 個測試 100% 綠燈）、`npm run build`（確認 0 型別錯誤）與 `npm run lint:docs`（確認文檔與 Spec/ADR 1:1 對齊）。
+   - 接手前務必執行 `npm test`（確認 **333** 個測試套件、**2,772** 個測試 100% 綠燈）、`npm run test:backend`（確認 **13/13** 通過）、`npm run build`（確認 0 型別錯誤）與 `npm run lint:docs`（確認文檔與 Spec/ADR 1:1 對齊）。
 3. **工作流閉環準則**：
    - 嚴格遵循工作流藍圖：`/grill-with-docs` ➔ `/to-spec` ➔ `/to-tickets` ➔ `/triage` ➔ `/tdd & /implement` ➔ `/code-review` ➔ `/handoff`。
 

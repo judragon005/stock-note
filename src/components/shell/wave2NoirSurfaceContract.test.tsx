@@ -9,16 +9,15 @@ import { PortfolioGrowthChart } from '../PortfolioGrowthChart';
 import { BehavioralAuditWorkspace } from '../BehavioralAuditWorkspace';
 import type {
   CashTransaction,
-  HoldingPosition,
   PortfolioDailySnapshot,
   TradeRecord,
 } from '../../types/stock';
 import type { QuarterlyFinancialRecord } from '../../types/financialForensic';
-
-declare const require: (id: string) => any;
-declare const __dirname: string;
-const fs = require('node:fs');
-const path = require('node:path');
+import {
+  SAMPLE_HOLDING,
+  collectRelFiles,
+  scanNoirSurfaceFiles,
+} from './noirSurfaceAuditTestHelper';
 
 vi.mock('../../engine/financialReportService', () => ({
   loadOrFetchFinancialReport: vi.fn().mockResolvedValue({
@@ -32,95 +31,8 @@ vi.mock('../../engine/dividendService', () => ({
   fetchCompanyDividendHistory: vi.fn().mockResolvedValue([]),
 }));
 
-const ROOT = path.resolve(__dirname, '../../..');
-const BLUR_RE = /backdropFilter|backdrop-filter/i;
-const SLATE_RE =
-  /#0f172a|#1e293b|#334155|#080c14|15,\s*23,\s*42|30,\s*41,\s*59|51,\s*65,\s*85/i;
-const DARK_BLUE_RE =
-  /rgba\(\s*(?:10\s*,\s*15\s*,\s*29|8\s*,\s*12\s*,\s*20|8\s*,\s*10\s*,\s*16|10\s*,\s*16\s*,\s*30|19\s*,\s*29\s*,\s*49)\s*,|#040711|#0a0f1d|#0b1120/i;
-const MUTED_SLATE_RE = /#64748b/i;
-const MICRO_FONT_RE =
-  /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7(?:[0-4]\d*)?rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
-const SVG_SMALL_FONT_RE =
-  /fontSize\s*=\s*(?:['"`](?:[1-9]|1[01])['"`]|\{[^}\n]*['"`](?:[1-9]|1[01])['"`][^}\n]*\})/;
-const SVG_NON_UNIFORM_RE = /preserveAspectRatio\s*=\s*['"]none['"]/;
-
-function collectRelFiles(relDir: string): string[] {
-  const absDir = path.join(ROOT, relDir);
-  const out: string[] = [];
-  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-    const rel = path.join(relDir, entry.name).replace(/\\/g, '/');
-    if (entry.isDirectory()) {
-      out.push(...collectRelFiles(rel));
-    } else if (/\.(tsx|ts)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
-      out.push(rel);
-    }
-  }
-  return out;
-}
-
-function scanWave2Files(relPaths: string[]): {
-  blur: string[];
-  slate: string[];
-  darkBlue: string[];
-  mutedSlate: string[];
-  micro: string[];
-  svgSmallFont: string[];
-  nonUniformSvg: string[];
-} {
-  const blur: string[] = [];
-  const slate: string[] = [];
-  const darkBlue: string[] = [];
-  const mutedSlate: string[] = [];
-  const micro: string[] = [];
-  const svgSmallFont: string[] = [];
-  const nonUniformSvg: string[] = [];
-
-  for (const rel of relPaths) {
-    const abs = path.join(ROOT, rel);
-    const lines: string[] = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
-    lines.forEach((line: string, idx: number) => {
-      const loc = `${rel}:${idx + 1}`;
-      if (BLUR_RE.test(line)) blur.push(loc);
-      if (SLATE_RE.test(line)) slate.push(loc);
-      if (DARK_BLUE_RE.test(line)) darkBlue.push(loc);
-      if (MUTED_SLATE_RE.test(line)) mutedSlate.push(loc);
-      if (MICRO_FONT_RE.test(line)) micro.push(loc);
-      if (SVG_SMALL_FONT_RE.test(line)) svgSmallFont.push(loc);
-      if (SVG_NON_UNIFORM_RE.test(line)) nonUniformSvg.push(loc);
-    });
-  }
-
-  return { blur, slate, darkBlue, mutedSlate, micro, svgSmallFont, nonUniformSvg };
-}
-
-const SAMPLE_HOLDING: HoldingPosition = {
-  symbol: '2330',
-  name: '台積電',
-  market: 'TW',
-  currency: 'TWD',
-  shares: 1000,
-  avgCost: 900,
-  totalCostBasis: 900000,
-  adjustedCostBasis: 885000,
-  currentPrice: 1050,
-  marketValue: 1050000,
-  grossMarketValue: 1050000,
-  estimatedSellTax: 3150,
-  estimatedSellFee: 1496,
-  netMarketValue: 1045354,
-  unrealizedPnL: 150000,
-  unrealizedPnLPercent: 16.67,
-  unrealizedPnLBroker: 145354,
-  unrealizedPnLBrokerPercent: 16.15,
-  realizedPnL: 0,
-  totalDividends: 15000,
-  totalCapitalReturned: 0,
-  totalStockDividendsShares: 0,
-  totalReturnPnL: 165000,
-  totalReturnPercent: 18.33,
-  yieldOnCostPercent: 1.67,
-};
+const scanWave2Files = (relPaths: string[]) =>
+  scanNoirSurfaceFiles(relPaths, { strictSlate: true, strictMutedSlate: false });
 
 const SAMPLE_QUARTERLY_RECORDS: QuarterlyFinancialRecord[] = [
   {

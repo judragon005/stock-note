@@ -65,9 +65,9 @@ export function getGradeInlineStyle(grade: FinancialHealthGrade): {
       };
     default:
       return {
-        color: '#94a3b8',
-        backgroundColor: 'rgba(100, 116, 139, 0.12)',
-        borderColor: 'rgba(100, 116, 139, 0.35)',
+        color: '#a1a1aa',
+        backgroundColor: 'rgba(161, 161, 170, 0.12)',
+        borderColor: 'rgba(161, 161, 170, 0.35)',
       };
   }
 }
@@ -114,9 +114,9 @@ export function getTrafficLightBadgeInfo(color: TrafficLightColor): {
         text: '不適用',
         bgClass: 'bg-slate-500/10 text-slate-400 border-slate-500/30',
         dotClass: 'bg-slate-400',
-        color: '#94a3b8',
-        backgroundColor: 'rgba(100, 116, 139, 0.15)',
-        borderColor: 'rgba(100, 116, 139, 0.35)',
+        color: '#a1a1aa',
+        backgroundColor: 'rgba(161, 161, 170, 0.14)',
+        borderColor: 'rgba(161, 161, 170, 0.35)',
       };
   }
 }
@@ -154,9 +154,9 @@ export function getIndustryBadgeInfo(attr: IndustryAttribute): {
         label: '標準模型（製造/科技）',
         exemptNote: '',
         badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
-        color: '#cbd5e1',
-        backgroundColor: 'rgba(51, 65, 85, 0.5)',
-        borderColor: 'rgba(71, 85, 105, 0.6)',
+        color: '#fafafa',
+        backgroundColor: '#27272a',
+        borderColor: 'rgba(255, 255, 255, 0.16)',
       };
   }
 }
@@ -288,11 +288,10 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
         flexDirection: 'column',
         gap: '16px',
         padding: '20px',
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(10px)',
+        backgroundColor: '#111114',
         borderRadius: '14px',
-        border: '1px solid rgba(51, 65, 85, 0.6)',
-        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.3)',
+        border: '1px solid var(--border-color)',
+        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.35)',
       }}
     >
       {/* 標題列與基本資訊 */}
@@ -303,7 +302,7 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '12px',
-          borderBottom: '1px solid rgba(51, 65, 85, 0.5)',
+          borderBottom: '1px solid var(--border-color)',
           paddingBottom: '14px',
         }}
       >
@@ -335,9 +334,9 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
                   fontSize: '0.75rem',
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  backgroundColor: 'rgba(51, 65, 85, 0.6)',
-                  color: '#94a3b8',
-                  border: '1px solid rgba(71, 85, 105, 0.6)',
+                  backgroundColor: '#18181b',
+                  color: '#a1a1aa',
+                  border: '1px solid var(--border-color)',
                 }}
               >
                 審計基準季：{latestPeriod}
@@ -391,7 +390,7 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
               minWidth: '100px',
             }}
           >
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
               綜合評估
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '2px' }}>
@@ -402,7 +401,7 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
             </div>
             <span
               style={{
-                fontSize: '0.65rem',
+                fontSize: '0.75rem',
                 fontWeight: 700,
                 padding: '1px 6px',
                 borderRadius: '4px',
@@ -473,7 +472,7 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
               style={{
                 fontSize: '0.82rem',
                 color: '#e2e8f0',
-                backgroundColor: 'rgba(15, 23, 42, 0.6)',
+                backgroundColor: '#18181b',
                 padding: '8px 12px',
                 borderRadius: '6px',
                 borderLeft: '3px solid #f59e0b',
@@ -490,7 +489,7 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
               style={{
                 fontSize: '0.82rem',
                 color: '#e2e8f0',
-                backgroundColor: 'rgba(15, 23, 42, 0.6)',
+                backgroundColor: '#18181b',
                 padding: '8px 12px',
                 borderRadius: '6px',
                 borderLeft: '3px solid #38bdf8',
@@ -523,14 +522,14 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
                 flexDirection: 'column',
                 padding: '12px 14px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(30, 41, 59, 0.5)',
-                border: '1px solid rgba(51, 65, 85, 0.5)',
+                backgroundColor: '#18181b',
+                border: '1px solid var(--border-color)',
                 gap: '8px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#94a3b8', fontSize: '0.78rem', fontWeight: 600 }}>
-                  <IconComponent style={{ width: '14px', height: '14px', color: '#cbd5e1' }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#a1a1aa', fontSize: '0.78rem', fontWeight: 600 }}>
+                  <IconComponent style={{ width: '14px', height: '14px', color: '#fafafa' }} />
                   <span>{card.title}</span>
                 </div>
                 <div
@@ -538,7 +537,7 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px',
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     padding: '2px 8px',
                     borderRadius: '9999px',
                     border: `1px solid ${info.borderColor}`,
@@ -565,22 +564,22 @@ export const FinancialHeroLayer: React.FC<FinancialHeroLayerProps> = ({ report }
                   display: 'flex',
                   flexWrap: 'wrap',
                   gap: '6px',
-                  backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                  backgroundColor: '#111114',
                   padding: '6px 8px',
                   borderRadius: '6px',
                   marginTop: '2px',
                 }}
               >
                 {card.metrics.map((m, mIdx) => (
-                  <div key={mIdx} style={{ fontSize: '0.72rem', display: 'flex', gap: '4px' }}>
-                    <span style={{ color: '#94a3b8' }}>{m.label}:</span>
-                    <span style={{ color: '#f8fafc', fontWeight: 700, fontFamily: 'monospace' }}>{m.value}</span>
-                    {mIdx < card.metrics.length - 1 && <span style={{ color: '#475569', marginLeft: '2px' }}>|</span>}
+                  <div key={mIdx} style={{ fontSize: '0.75rem', display: 'flex', gap: '4px' }}>
+                    <span style={{ color: '#a1a1aa' }}>{m.label}:</span>
+                    <span style={{ color: '#fafafa', fontWeight: 700, fontFamily: 'monospace' }}>{m.value}</span>
+                    {mIdx < card.metrics.length - 1 && <span style={{ color: '#52525b', marginLeft: '2px' }}>|</span>}
                   </div>
                 ))}
               </div>
 
-              <span style={{ fontSize: '0.7rem', color: '#64748b' }}>{card.sub}</span>
+              <span style={{ fontSize: '0.75rem', color: '#82828b' }}>{card.sub}</span>
             </div>
           );
         })}

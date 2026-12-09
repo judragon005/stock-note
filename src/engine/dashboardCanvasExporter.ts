@@ -121,10 +121,10 @@ export async function triggerDashboardCanvasPngDownload(
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
 
-    // 1. 深色面板背景繪製
+    // 1. 深色面板背景繪製 (Noir Keynote Carbon Ladder)
     const gradient = ctx.createLinearGradient(0, 0, config.width, config.height);
-    gradient.addColorStop(0, '#0f172a');
-    gradient.addColorStop(1, '#1e293b');
+    gradient.addColorStop(0, '#09090b');
+    gradient.addColorStop(1, '#111114');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, config.width, config.height);
 
@@ -154,7 +154,7 @@ export async function triggerDashboardCanvasPngDownload(
     ctx.fillText(`交易日期：${config.dateText} | 繁中雙市場量化戰情室`, 80, 160);
 
     // 3. 行情卡片 (左側)
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+    ctx.fillStyle = '#18181b';
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -167,7 +167,7 @@ export async function triggerDashboardCanvasPngDownload(
     ctx.fillText('📊 即時盤後行情與主力研判', 120, 280);
 
     // 現價與漲跌
-    ctx.fillStyle = config.isUp ? '#ef4444' : '#22c55e';
+    ctx.fillStyle = config.isUp ? '#f43f5e' : '#10b981';
     ctx.font = `bold 64px ${CANVAS_FONT_FAMILY}`;
     ctx.fillText(config.priceText, 120, 380);
 
@@ -176,8 +176,8 @@ export async function triggerDashboardCanvasPngDownload(
 
     // 處置警示 Badge
     if (cardData.statusTag !== 'NORMAL') {
-      ctx.fillStyle = cardData.statusTag === 'DISPOSITION' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)';
-      ctx.strokeStyle = cardData.statusTag === 'DISPOSITION' ? '#ef4444' : '#f59e0b';
+      ctx.fillStyle = cardData.statusTag === 'DISPOSITION' ? 'rgba(244, 63, 94, 0.2)' : 'rgba(245, 158, 11, 0.2)';
+      ctx.strokeStyle = cardData.statusTag === 'DISPOSITION' ? '#f43f5e' : '#f59e0b';
       ctx.beginPath();
       ctx.roundRect(120, 480, 420, 60, 12);
       ctx.fill();
@@ -197,7 +197,7 @@ export async function triggerDashboardCanvasPngDownload(
     ctx.fillText(cardData.verdictText, 120, 650);
 
     // 4. 7 步投資決策卡 (右側)
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+    ctx.fillStyle = '#18181b';
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
     ctx.beginPath();
     ctx.roundRect(980, 210, 860, 780, 20);
@@ -220,14 +220,14 @@ export async function triggerDashboardCanvasPngDownload(
     ctx.fillStyle = '#94a3b8';
     ctx.font = `24px ${CANVAS_FONT_FAMILY}`;
     ctx.fillText('【目標價位區間】', 1020, 500);
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = '#f43f5e';
     ctx.font = `bold 36px ${CANVAS_FONT_FAMILY}`;
     ctx.fillText(cardData.memoSection.targetPriceText, 1020, 550);
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = `24px ${CANVAS_FONT_FAMILY}`;
     ctx.fillText('【停損風控底線】', 1420, 500);
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = '#10b981';
     ctx.font = `bold 36px ${CANVAS_FONT_FAMILY}`;
     ctx.fillText(cardData.memoSection.stopLossPriceText, 1420, 550);
 
@@ -240,7 +240,7 @@ export async function triggerDashboardCanvasPngDownload(
     ctx.fillText(cardData.memoSection.trackingMetricsText, 1020, 700);
 
     // 底部浮水印
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = '#82828b';
     ctx.font = `20px ${CANVAS_FONT_FAMILY}`;
     ctx.fillText('© 股票交易紀錄與分析儀 | 繁中雙市場版 · 純前端離線私密生成', 1020, 930);
 

@@ -10,10 +10,9 @@ import {
   normalizeWorkspaceTabKey,
   assertActionSurfaceCoverage,
 } from './actionSurfaceLedger';
-import { Header } from '../Header';
-import { WorkspaceTabs } from '../WorkspaceTabs';
+import { CarbonAppShell, buildOverflowActionItems } from './CarbonAppShell';
 
-describe('Spec 0253 T01 (Seam 1): Action Surface Ledger 零功能流失契約', () => {
+describe('Spec 0253 T01 / T12 (Seam 1): Action Surface Ledger 單軌 V10 零功能流失契約', () => {
   it('應宣告全部 18 項頂部動作表面且每一項皆具明確 V10 確定性槽位與鍵盤覆蓋宣告', () => {
     expect(ACTION_SURFACE_IDS).toHaveLength(18);
     expect(new Set(ACTION_SURFACE_IDS).size).toBe(18);
@@ -55,9 +54,18 @@ describe('Spec 0253 T01 (Seam 1): Action Surface Ledger 零功能流失契約', 
     expect(LAZY_MODAL_SURFACE_IDS).toContain('command-palette-modal');
   });
 
-  it('現行 V9 Header 與 WorkspaceTabs 基線應完整呈現關鍵控制項與 14 個工作區頁籤', () => {
-    const headerHtml = renderToStaticMarkup(
-      <Header
+  it('單軌 CarbonAppShell 應完整呈現 18 項動作表面與 14 個工作區頁籤及動態計數徽章', () => {
+    const shellHtml = renderToStaticMarkup(
+      <CarbonAppShell
+        activeTab="portfolio"
+        onChangeTab={vi.fn()}
+        holdingsCount={5}
+        tradesCount={42}
+        accountsCount={2}
+        dividendTradesCount={8}
+        receivableDividendsCount={2}
+        cashTransactionsCount={15}
+        totalSavedFriction={1200}
         currentMarket="ALL"
         onSelectMarket={vi.fn()}
         accounts={[
@@ -80,7 +88,12 @@ describe('Spec 0253 T01 (Seam 1): Action Surface Ledger 零功能流失契約', 
         onToggleColorTheme={vi.fn()}
         accountingView="BROKER"
         onChangeAccountingView={vi.fn()}
+        isPrivacyMasked={false}
+        isRefreshing={false}
+        lastUpdated={null}
+        onTogglePrivacyMask={vi.fn()}
         onRefreshAll={vi.fn()}
+        onOpenCommandPalette={vi.fn()}
         onOpenTradeModal={vi.fn()}
         onOpenScannerModal={vi.fn()}
         onExportJSON={vi.fn()}
@@ -89,37 +102,40 @@ describe('Spec 0253 T01 (Seam 1): Action Surface Ledger 零功能流失契約', 
         onNavigateToSettings={vi.fn()}
         onOpenBrokerAccounts={vi.fn()}
         onOpenFrictionCenter={vi.fn()}
-      />
+      >
+        <div>Workspace Slot</div>
+      </CarbonAppShell>
     );
 
-    expect(headerHtml).toContain('全部市場');
-    expect(headerHtml).toContain('元大證券');
-    expect(headerHtml).toContain('券商核帳');
-    expect(headerHtml).toContain('總報酬');
-    expect(headerHtml).toContain('32.18');
-    expect(headerHtml).toContain('智慧掃描');
-    expect(headerHtml).toContain('新增交易');
-    expect(headerHtml).toContain('JSON');
-    expect(headerHtml).toContain('CSV');
+    expect(shellHtml).toContain('data-ui-shell="v10"');
+    expect(shellHtml).toContain('data-action-surface="market-filter"');
+    expect(shellHtml).toContain('元大證券');
+    expect(shellHtml).toContain('券商核帳');
+    expect(shellHtml).toContain('總報酬');
+    expect(shellHtml).toContain('32.18');
+    expect(shellHtml).toContain('新增交易');
+    expect(shellHtml).toContain('投資組合與庫存');
+    expect(shellHtml).toContain('主力戰情室');
+    expect(shellHtml).toContain('設定與湖倉金鑰');
+    expect(shellHtml).toContain('>5<');
+    expect(shellHtml).toContain('2待');
+    expect(shellHtml).toContain('2帳');
 
-    const tabsHtml = renderToStaticMarkup(
-      <WorkspaceTabs
-        activeTab="portfolio"
-        onChangeTab={vi.fn()}
-        holdingsCount={5}
-        tradesCount={42}
-        accountsCount={2}
-        dividendTradesCount={8}
-        receivableDividendsCount={2}
-        cashTransactionsCount={15}
-        totalSavedFriction={1200}
-      />
-    );
+    const renderedSurfaces = Array.from(shellHtml.matchAll(/data-action-surface="([^"]+)"/g)).map((m) => m[1]);
+    const overflowSurfaces = buildOverflowActionItems({
+      isPrivacyMasked: false,
+      onTogglePrivacyMask: vi.fn(),
+      onOpenScannerModal: vi.fn(),
+      onOpenImportModal: vi.fn(),
+      onExportJSON: vi.fn(),
+      onExportCSV: vi.fn(),
+      onOpenBrokerAccounts: vi.fn(),
+      onOpenFrictionCenter: vi.fn(),
+    }).map((i) => i.id);
 
-    expect(tabsHtml).toContain('投資組合與庫存');
-    expect(tabsHtml).toContain('主力戰情室');
-    expect(tabsHtml).toContain('設定中心');
-    expect(tabsHtml).toContain('5 標的');
-    expect(tabsHtml).toContain('2 待發放');
+    expect(assertActionSurfaceCoverage([...renderedSurfaces, ...overflowSurfaces])).toEqual({
+      complete: true,
+      missing: [],
+    });
   });
 });

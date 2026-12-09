@@ -1,26 +1,7 @@
 /* ============================================================================
- * Spec 0252: Obsidian Dark Cockpit Control Plane Stylesheet
- * 90-8-2 Dark Cockpit Palette | 4-Surface Elevation | Zero External Dependencies
+ * Spec 0252 / Spec 0253 S14: Noir Keynote Single-Rail Control Plane Stylesheet
+ * Pure Neutral Carbon Ladder | Top Horizontal 4-Domain Capsule | Zero Blur
  * ============================================================================ */
-
-:root {
-  --cockpit-bg-0: var(--bg-primary, #09090b);
-  --cockpit-bg-1: var(--bg-card, #111114);
-  --cockpit-bg-2: var(--bg-card-hover, #18181b);
-  --cockpit-bg-3: #222226;
-  --cockpit-border: var(--border-color, rgba(255, 255, 255, 0.08));
-  --cockpit-border-strong: var(--border-hover, rgba(255, 255, 255, 0.16));
-  --cockpit-text-primary: var(--text-primary, #fafafa);
-  --cockpit-text-secondary: var(--text-secondary, #a1a1aa);
-  --cockpit-text-muted: var(--text-muted, #82828b);
-  --cockpit-accent: var(--accent-primary, #ff7a1a);
-  --cockpit-accent-soft: var(--accent-bg, rgba(255, 122, 26, 0.12));
-  --cockpit-ok: #10b981;
-  --cockpit-warn: #f59e0b;
-  --cockpit-danger: #f43f5e;
-  --cockpit-danger-soft: rgba(244, 63, 94, 0.12);
-  --cockpit-focus-ring: 0 0 0 2px #09090b, 0 0 0 4px #ff7a1a;
-}
 
 /* ── Root Shell & 48px Status Strip ─────────────────────────────────────── */
 .settings-cockpit {
@@ -29,7 +10,7 @@
   gap: 16px;
   width: 100%;
   max-width: 100%;
-  color: var(--cockpit-text-primary);
+  color: var(--text-primary);
   box-sizing: border-box;
   overflow-x: clip;
 }
@@ -53,8 +34,8 @@
   gap: 10px 16px;
   min-height: 48px;
   padding: 8px 16px;
-  background: var(--cockpit-bg-1);
-  border: 1px solid var(--cockpit-border);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
 }
 
@@ -73,9 +54,9 @@
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
-  background: var(--cockpit-bg-2);
-  border: 1px solid var(--cockpit-border);
-  color: var(--cockpit-text-secondary);
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
 }
 
 .settings-status-pill--ok {
@@ -93,53 +74,56 @@
   border-color: rgba(244, 63, 94, 0.4);
 }
 
-/* ── 220px Left Sticky Rail + Right Canvas ──────────────────────────────── */
+/* ── Single-Column Body + Top Horizontal 4-Domain Segmented Capsule ─────── */
 .settings-cockpit-body {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: start;
+  min-width: 0;
 }
 
 .settings-rail {
-  position: sticky;
-  top: 12px;
+  position: static;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  overflow-x: auto;
   gap: 6px;
-  padding: 10px;
-  background: var(--cockpit-bg-1);
-  border: 1px solid var(--cockpit-border);
+  padding: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
 }
 
 .settings-rail__btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
-  width: 100%;
-  padding: 10px 12px;
+  width: auto;
+  flex: 1 0 auto;
+  white-space: nowrap;
+  padding: 8px 14px;
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--cockpit-text-secondary);
+  color: var(--text-secondary);
   font-size: 0.86rem;
   font-weight: 600;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .settings-rail__btn:hover {
-  background: var(--cockpit-bg-2);
-  color: var(--cockpit-text-primary);
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
 }
 
 .settings-rail__btn[aria-selected='true'] {
-  background: var(--cockpit-accent-soft);
+  background: var(--accent-bg);
   border-color: var(--accent-border, rgba(255, 122, 26, 0.45));
-  color: var(--cockpit-text-primary);
+  color: var(--text-primary);
 }
 
 .settings-rail__label {
@@ -150,11 +134,11 @@
 }
 
 .settings-rail__badge {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--cockpit-bg-3);
-  color: var(--cockpit-text-secondary);
+  background: #222226;
+  color: var(--text-secondary);
 }
 
 .settings-canvas {
@@ -166,8 +150,8 @@
 
 /* ── Obsidian Card Primitives ───────────────────────────────────────────── */
 .cockpit-card {
-  background: var(--cockpit-bg-1);
-  border: 1px solid var(--cockpit-border);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 18px;
   display: flex;
@@ -177,11 +161,11 @@
 }
 
 .cockpit-card--elevated {
-  background: var(--cockpit-bg-2);
+  background: var(--bg-card-hover);
 }
 
 .cockpit-card--danger {
-  background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--cockpit-bg-1));
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.06), var(--bg-card));
   border-color: rgba(244, 63, 94, 0.35);
 }
 
@@ -200,13 +184,13 @@
   gap: 8px;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--cockpit-text-primary);
+  color: var(--text-primary);
 }
 
 .cockpit-card__subtitle {
   margin: 4px 0 0;
   font-size: 0.8rem;
-  color: var(--cockpit-text-secondary);
+  color: var(--text-secondary);
 }
 
 /* ── Grids, Forms & Controls ────────────────────────────────────────────── */
@@ -224,8 +208,8 @@
 
 .cockpit-kpi {
   padding: 12px 14px;
-  background: var(--cockpit-bg-2);
-  border: 1px solid var(--cockpit-border);
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -235,7 +219,7 @@
 
 .cockpit-kpi__label {
   font-size: 0.76rem;
-  color: var(--cockpit-text-secondary);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -245,7 +229,7 @@
 .cockpit-kpi__value {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--cockpit-text-primary);
+  color: var(--text-primary);
 }
 
 .cockpit-field {
@@ -258,7 +242,7 @@
 .cockpit-field label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--cockpit-text-secondary);
+  color: var(--text-secondary);
 }
 
 .cockpit-input,
@@ -266,9 +250,9 @@
   width: 100%;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--cockpit-border-strong);
-  background: var(--cockpit-bg-0);
-  color: var(--cockpit-text-primary);
+  border: 1px solid var(--border-hover);
+  background: var(--bg-primary);
+  color: var(--text-primary);
   font-size: 0.85rem;
 }
 
@@ -279,9 +263,9 @@
   gap: 6px;
   padding: 7px 12px;
   border-radius: 8px;
-  border: 1px solid var(--cockpit-border-strong);
-  background: var(--cockpit-bg-2);
-  color: var(--cockpit-text-primary);
+  border: 1px solid var(--border-hover);
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -289,7 +273,7 @@
 }
 
 .cockpit-btn:hover:not(:disabled) {
-  background: var(--cockpit-bg-3);
+  background: #222226;
 }
 
 .cockpit-btn:disabled {
@@ -298,8 +282,8 @@
 }
 
 .cockpit-btn--primary {
-  background: var(--cockpit-accent);
-  border-color: var(--cockpit-accent);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
   color: #09090b;
 }
 
@@ -308,7 +292,7 @@
 }
 
 .cockpit-btn--danger {
-  background: var(--cockpit-danger-soft);
+  background: rgba(244, 63, 94, 0.12);
   border-color: rgba(244, 63, 94, 0.45);
   color: #fda4af;
 }
@@ -320,12 +304,12 @@
 .cockpit-btn--ghost {
   background: transparent;
   border-color: transparent;
-  color: var(--cockpit-text-secondary);
+  color: var(--text-secondary);
 }
 
 .cockpit-btn--ghost:hover:not(:disabled) {
-  background: var(--cockpit-bg-2);
-  color: var(--cockpit-text-primary);
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
 }
 
 /* ── Status Dots, Banners & Inline Confirm ──────────────────────────────── */
@@ -337,16 +321,16 @@
   flex-shrink: 0;
 }
 
-.cockpit-dot--ok { background: var(--cockpit-ok); }
-.cockpit-dot--warn { background: var(--cockpit-warn); }
-.cockpit-dot--danger { background: var(--cockpit-danger); }
-.cockpit-dot--idle { background: var(--cockpit-text-muted); }
+.cockpit-dot--ok { background: #10b981; }
+.cockpit-dot--warn { background: #f59e0b; }
+.cockpit-dot--danger { background: #f43f5e; }
+.cockpit-dot--idle { background: var(--text-muted); }
 
 .cockpit-banner {
   padding: 10px 12px;
   border-radius: 9px;
-  border: 1px solid var(--cockpit-border);
-  background: var(--cockpit-bg-2);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-hover);
   font-size: 0.82rem;
   display: flex;
   align-items: center;
@@ -378,8 +362,8 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 4px;
-  background: var(--cockpit-bg-0);
-  border: 1px solid var(--cockpit-border);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
 }
 
@@ -391,16 +375,16 @@
   border-radius: 7px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--cockpit-text-secondary);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .cockpit-segmented__btn[aria-selected='true'] {
-  background: var(--cockpit-bg-2);
+  background: var(--bg-card-hover);
   border-color: var(--accent-border, rgba(255, 122, 26, 0.45));
-  color: var(--cockpit-text-primary);
+  color: var(--text-primary);
 }
 
 /* ── Table / Row List ───────────────────────────────────────────────────── */
@@ -418,8 +402,8 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 9px;
-  background: var(--cockpit-bg-2);
-  border: 1px solid var(--cockpit-border);
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-color);
 }
 
 .cockpit-row--compact {
@@ -447,14 +431,14 @@
 .cockpit-progress {
   width: 100%;
   height: 8px;
-  background: rgba(148, 163, 184, 0.16);
+  background: var(--border-color);
   border-radius: 4px;
   overflow: hidden;
 }
 
 .cockpit-progress__bar {
   height: 100%;
-  background: linear-gradient(90deg, var(--cockpit-accent, #ff7a1a) 0%, #10b981 100%);
+  background: linear-gradient(90deg, var(--accent-primary) 0%, #10b981 100%);
   border-radius: 4px;
   transition: width 0.3s ease;
 }
@@ -463,7 +447,7 @@
   display: block;
   padding: 8px 10px;
   border-radius: 8px;
-  background: var(--cockpit-bg-0);
+  background: var(--bg-primary);
   font-size: 0.75rem;
   overflow-x: auto;
 }
@@ -480,8 +464,8 @@
 .cockpit-kpi__value--sm { font-size: 0.9rem; }
 .cockpit-kpi__value--xs { font-size: 0.78rem; word-break: break-all; }
 .cockpit-select--auto { width: auto; }
-.cockpit-muted { color: var(--cockpit-text-muted); }
-.cockpit-secondary { color: var(--cockpit-text-secondary); }
+.cockpit-muted { color: var(--text-muted); }
+.cockpit-secondary { color: var(--text-secondary); }
 .cockpit-sub-flat { margin: 0; }
 
 /* ── Accessibility: Keyboard Focus Ring & Reduced Motion ────────────────── */
@@ -491,7 +475,7 @@
 .settings-cockpit summary:focus-visible,
 .settings-cockpit [tabindex]:focus-visible {
   outline: none;
-  box-shadow: var(--cockpit-focus-ring);
+  box-shadow: 0 0 0 2px #09090b, 0 0 0 4px #ff7a1a;
 }
 
 @keyframes cockpitSpin {
@@ -512,27 +496,8 @@
   }
 }
 
-/* ── Responsive <= 900px: Horizontal Segmented Pill ─────────────────────── */
+/* ── Responsive <= 900px ────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .settings-cockpit-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .settings-rail {
-    position: static;
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 6px;
-    gap: 6px;
-  }
-
-  .settings-rail__btn {
-    width: auto;
-    flex: 1 0 auto;
-    white-space: nowrap;
-    padding: 8px 12px;
-  }
-
   .cockpit-grid-2 {
     grid-template-columns: minmax(0, 1fr);
   }

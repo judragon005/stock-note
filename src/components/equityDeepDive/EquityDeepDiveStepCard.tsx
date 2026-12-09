@@ -32,12 +32,11 @@ export const EquityDeepDiveStepCard: React.FC<EquityDeepDiveStepCardProps> = ({
     <div
       data-testid={`deep-dive-step-${stepNumber}`}
       style={{
-        backgroundColor: 'rgba(30, 41, 59, 0.7)',
+        backgroundColor: '#18181b',
         borderRadius: '12px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--border-color)',
         marginBottom: '12px',
         overflow: 'hidden',
-        backdropFilter: 'blur(12px)',
         transition: 'all 0.2s ease',
       }}
     >
@@ -99,7 +98,7 @@ export const EquityDeepDiveStepCard: React.FC<EquityDeepDiveStepCardProps> = ({
           >
             {copied ? '✓ 已複製 Prompt' : '📋 複製本步'}
           </button>
-          <span style={{ color: '#64748b', fontSize: '14px' }}>
+          <span style={{ color: '#82828b', fontSize: '14px' }}>
             {isOpen ? '▲' : '▼'}
           </span>
         </div>
@@ -111,8 +110,8 @@ export const EquityDeepDiveStepCard: React.FC<EquityDeepDiveStepCardProps> = ({
           data-testid={`step-${stepNumber}-content`}
           style={{
             padding: '16px 18px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            borderTop: '1px solid var(--border-color)',
+            backgroundColor: '#111114',
           }}
         >
           <pre

@@ -76,11 +76,11 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
       ariaLabel="跨券商持倉對帳審計"
       contentStyle={{
         width: '90%',
-        backgroundColor: 'var(--bg-card, #1e293b)',
-        color: 'var(--text-main, #f8fafc)',
+        backgroundColor: '#111114',
+        color: '#fafafa',
         borderRadius: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.12)',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+        border: '1px solid var(--border-color)',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
       }}
     >
         {/* 頂部標題與關閉按鈕 */}
@@ -139,9 +139,9 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
               style={{
                 padding: '8px 12px',
                 borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                background: 'rgba(15, 23, 42, 0.6)',
-                color: '#fff',
+                border: '1px solid var(--border-color)',
+                background: '#18181b',
+                color: '#fafafa',
                 fontSize: '14px',
                 flex: 1,
               }}
@@ -160,9 +160,9 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                 style={{
                   padding: '8px 12px',
                   borderRadius: '8px',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  background: '#0f172a',
-                  color: '#38bdf8',
+                  border: '1px solid var(--border-color)',
+                  background: '#18181b',
+                  color: '#fafafa',
                   fontSize: '14px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -192,21 +192,21 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
               width: '100%',
               padding: '12px',
               borderRadius: '8px',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              background: 'rgba(15, 23, 42, 0.6)',
-              color: '#e2e8f0',
+              border: '1px solid var(--border-color)',
+              background: '#09090b',
+              color: '#fafafa',
               fontFamily: 'monospace',
               fontSize: '13px',
               resize: 'vertical',
             }}
           />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '12px', color: '#64748b' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '12px', color: '#82828b' }}>
             <span>已成功解析 {parsedSnapshot.length} 檔券商持倉數據</span>
             {rawText && (
               <button
                 type="button"
                 onClick={() => setRawText('')}
-                style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: '#f43f5e', cursor: 'pointer' }}
               >
                 清空文字
               </button>
@@ -222,12 +222,12 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                 style={{
                   padding: '12px',
                   borderRadius: '10px',
-                  background: 'rgba(30, 41, 59, 0.8)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  background: '#18181b',
+                  border: '1px solid var(--border-color)',
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: '12px', color: '#94a3b8' }}>比對標的總數</div>
+                <div style={{ fontSize: '12px', color: '#a1a1aa' }}>比對標的總數</div>
                 <div style={{ fontSize: '20px', fontWeight: 700 }}>{report.totalComparedSymbols} 檔</div>
               </div>
               <div
@@ -246,13 +246,13 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                 style={{
                   padding: '12px',
                   borderRadius: '10px',
-                  background: report.discrepancyCount > 0 ? 'rgba(239, 68, 68, 0.12)' : 'rgba(148, 163, 184, 0.12)',
-                  border: report.discrepancyCount > 0 ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(148, 163, 184, 0.2)',
+                  background: report.discrepancyCount > 0 ? 'rgba(244, 63, 94, 0.12)' : '#18181b',
+                  border: report.discrepancyCount > 0 ? '1px solid rgba(244, 63, 94, 0.35)' : '1px solid var(--border-color)',
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: '12px', color: report.discrepancyCount > 0 ? '#f87171' : '#94a3b8' }}>存在差異</div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: report.discrepancyCount > 0 ? '#ef4444' : '#94a3b8' }}>
+                <div style={{ fontSize: '12px', color: report.discrepancyCount > 0 ? '#fda4af' : '#a1a1aa' }}>存在差異</div>
+                <div style={{ fontSize: '20px', fontWeight: 700, color: report.discrepancyCount > 0 ? '#f43f5e' : '#a1a1aa' }}>
                   {report.discrepancyCount} 檔
                 </div>
               </div>
@@ -275,7 +275,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                   badgeColor = '#3b82f6';
                   badgeText = '系統遺漏';
                 } else if (isOrphan) {
-                  badgeColor = '#64748b';
+                  badgeColor = '#82828b';
                   badgeText = '系統多出';
                 }
 
@@ -288,14 +288,14 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                       justifyContent: 'space-between',
                       padding: '12px 16px',
                       borderRadius: '10px',
-                      background: 'rgba(15, 23, 42, 0.7)',
-                      border: `1px solid ${isMatch ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.3)'}`,
+                      background: '#18181b',
+                      border: `1px solid ${isMatch ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.35)'}`,
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <span
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 700,
                           padding: '3px 8px',
                           borderRadius: '6px',
@@ -308,11 +308,11 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                       </span>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: '15px' }}>{item.symbol}</div>
-                        <div style={{ fontSize: '12px', color: '#94a3b8' }}>
+                        <div style={{ fontSize: '12px', color: '#a1a1aa' }}>
                           系統計算: {item.expectedShares.toLocaleString()} 股 ➔ 券商實際:{' '}
-                          <span style={{ color: '#fff', fontWeight: 600 }}>{item.actualShares.toLocaleString()} 股</span>
+                          <span style={{ color: '#fafafa', fontWeight: 600 }}>{item.actualShares.toLocaleString()} 股</span>
                           {item.diffShares !== 0 && (
-                            <span style={{ marginLeft: '8px', color: item.diffShares > 0 ? '#10b981' : '#ef4444', fontWeight: 700 }}>
+                            <span style={{ marginLeft: '8px', color: item.diffShares > 0 ? '#10b981' : '#f43f5e', fontWeight: 700 }}>
                               ({item.diffShares > 0 ? '+' : ''}
                               {item.diffShares.toLocaleString()} 股)
                             </span>

@@ -1,14 +1,16 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  UI_SHELL_STORAGE_KEY,
   RAIL_COLLAPSED_STORAGE_KEY,
-  resolveUiShellMode,
-  persistUiShellMode,
   resolveInitialRailCollapsed,
 } from './shellPreferences';
 import { CarbonAppShell, buildOverflowActionItems } from './CarbonAppShell';
-import { assertActionSurfaceCoverage } from './actionSurfaceLedger';
+import {
+  assertActionSurfaceCoverage,
+  formatQuoteUpdateTime,
+  getColorThemeLabel,
+  getColorThemeTooltip,
+} from './actionSurfaceLedger';
 import { BACKUP_LOCAL_STORAGE_KEYS } from '../../utils/backupStorageRegistry';
 
 function createMemoryStorage(initial: Record<string, string> = {}) {
@@ -21,17 +23,8 @@ function createMemoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
-describe('Spec 0253 T03: CarbonAppShell 雙軌旁路與 18 項控制無損三層映射', () => {
-  describe('shellPreferences: 雙軌模式與視口自適應左軌折疊契約', () => {
-    it('未指定時預設 v10，?shell=v9 立即覆蓋為 v9，且支援本機儲存寫入與讀取', () => {
-      const storage = createMemoryStorage();
-      expect(resolveUiShellMode('', storage)).toBe('v10');
-      expect(resolveUiShellMode('?shell=v9', storage)).toBe('v9');
-      persistUiShellMode('v9', storage);
-      expect(resolveUiShellMode('', storage)).toBe('v9');
-      expect(resolveUiShellMode('?shell=v10', storage)).toBe('v10');
-    });
-
+describe('Spec 0253 T03 / T12: CarbonAppShell 單軌與 18 項控制無損三層映射', () => {
+  describe('shellPreferences: 視口自適應左軌折疊契約', () => {
     it('1024px–1366px 視口預設折疊為 60px，960px 與 1440px 不預折，且尊重使用者手動偏好', () => {
       expect(resolveInitialRailCollapsed(960, createMemoryStorage())).toBe(false);
       expect(resolveInitialRailCollapsed(1024, createMemoryStorage())).toBe(true);
@@ -48,8 +41,31 @@ describe('Spec 0253 T03: CarbonAppShell 雙軌旁路與 18 項控制無損三層
 
     it('裝置視口偏好鍵不得納入跨裝置帳本 BackupStorageRegistry', () => {
       const backupKeys = BACKUP_LOCAL_STORAGE_KEYS.map((entry) => entry.key);
-      expect(backupKeys).not.toContain(UI_SHELL_STORAGE_KEY);
       expect(backupKeys).not.toContain(RAIL_COLLAPSED_STORAGE_KEY);
+    });
+  });
+
+  describe('極性標籤、Tooltip 與市價更新時間格式化純函式 (PRD #0071 / #0138 / Spec 0253 T02)', () => {
+    it('getColorThemeLabel 應回傳無 Emoji 純淨標籤文案', () => {
+      expect(getColorThemeLabel('taiwan')).toBe('台股紅漲綠跌');
+      expect(getColorThemeLabel('international')).toBe('國際綠漲紅跌');
+    });
+
+    it('getColorThemeTooltip 應提示當前模式與切換目標', () => {
+      const twTooltip = getColorThemeTooltip('taiwan');
+      expect(twTooltip).toContain('目前模式：台股習慣 (紅漲綠跌)');
+      expect(twTooltip).toContain('點擊切換為：國際/美股習慣 (綠漲紅跌)');
+
+      const intlTooltip = getColorThemeTooltip('international');
+      expect(intlTooltip).toContain('目前模式：國際/美股習慣 (綠漲紅跌)');
+      expect(intlTooltip).toContain('點擊切換為：台股習慣 (紅漲綠跌)');
+    });
+
+    it('formatQuoteUpdateTime 應格式化為 HH:mm:ss 並對空值回傳空字串', () => {
+      const timestamp = new Date('2026-09-24T12:50:21+08:00').getTime();
+      expect(formatQuoteUpdateTime(timestamp)).toBe('12:50:21');
+      expect(formatQuoteUpdateTime(null)).toBe('');
+      expect(formatQuoteUpdateTime(undefined)).toBe('');
     });
   });
 
@@ -141,7 +157,6 @@ describe('Spec 0253 T03: CarbonAppShell 雙軌旁路與 18 項控制無損三層
         missing: [],
       });
 
-      // 驗證 Carbon Shell 無裝飾性功能 Emoji（排除外部徽章元件本身未於 Wave 0 抽換之國旗）
       expect(html).not.toContain('🐢');
       expect(html).not.toContain('🔴');
       expect(html).not.toContain('🟢');

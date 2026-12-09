@@ -364,7 +364,7 @@ export const StockHealthWorkspace: React.FC<StockHealthWorkspaceProps> = ({
               <span>{pill.name}</span>
               <span
                 style={{
-                  fontSize: '10px',
+                  fontSize: '12px',
                   opacity: 0.8,
                   fontFamily: 'var(--font-mono, monospace)',
                 }}
@@ -429,7 +429,7 @@ export const StockHealthWorkspace: React.FC<StockHealthWorkspaceProps> = ({
               </h1>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: 700,
                   padding: '2px 8px',
                   borderRadius: '12px',
@@ -443,7 +443,7 @@ export const StockHealthWorkspace: React.FC<StockHealthWorkspaceProps> = ({
               {isCurrentEtf && (
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '12px',
@@ -606,7 +606,6 @@ export const StockHealthWorkspace: React.FC<StockHealthWorkspaceProps> = ({
             border: '1px solid rgba(245, 158, 11, 0.35)',
             borderRadius: '12px',
             padding: '16px 20px',
-            backdropFilter: 'blur(10px)',
           }}
         >
           <AlertTriangle size={24} style={{ color: '#f59e0b', flexShrink: 0, marginTop: '2px' }} />
@@ -748,7 +747,7 @@ export const StockHealthWorkspace: React.FC<StockHealthWorkspaceProps> = ({
                     onClick={() => setActiveFaq(activeFaq === 'q1' ? null : 'q1')}
                     style={{
                       padding: '4px 8px',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       fontWeight: 700,
                       borderRadius: '6px',
                       background: 'var(--bg-secondary)',
@@ -818,7 +817,7 @@ export const StockHealthWorkspace: React.FC<StockHealthWorkspaceProps> = ({
                     onClick={() => setActiveFaq(activeFaq === 'q2' ? null : 'q2')}
                     style={{
                       padding: '4px 8px',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       fontWeight: 700,
                       borderRadius: '6px',
                       background: 'var(--bg-secondary)',
@@ -882,7 +881,7 @@ export const StockHealthWorkspace: React.FC<StockHealthWorkspaceProps> = ({
                     onClick={() => setActiveFaq(activeFaq === 'q3' ? null : 'q3')}
                     style={{
                       padding: '4px 8px',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       fontWeight: 700,
                       borderRadius: '6px',
                       background: 'var(--bg-secondary)',

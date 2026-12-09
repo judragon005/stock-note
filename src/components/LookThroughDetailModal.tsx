@@ -25,15 +25,13 @@ export const LookThroughDetailModal: React.FC<LookThroughDetailModalProps> = ({
       contentStyle={{
         width: '90%',
         maxHeight: '85vh',
-        backgroundColor: 'var(--bg-card, #1e293b)',
-        color: 'var(--text-main, #f8fafc)',
+        backgroundColor: '#111114',
+        color: '#fafafa',
         borderRadius: '16px',
         border: exposure.isConcentrationAlert
           ? '2px solid rgba(245, 158, 11, 0.8)'
-          : '1px solid rgba(255, 255, 255, 0.12)',
-        boxShadow: exposure.isConcentrationAlert
-          ? '0 0 25px rgba(245, 158, 11, 0.3)'
-          : '0 20px 40px rgba(0, 0, 0, 0.4)',
+          : '1px solid var(--border-color)',
+        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
       }}
     >
         {/* 頂部 Header */}
@@ -41,22 +39,22 @@ export const LookThroughDetailModal: React.FC<LookThroughDetailModalProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '20px', fontWeight: 800 }}>{exposure.symbol}</span>
-              <span style={{ fontSize: '15px', color: '#94a3b8' }}>{exposure.name}</span>
+              <span style={{ fontSize: '15px', color: '#a1a1aa' }}>{exposure.name}</span>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: 600,
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                  color: '#60a5fa',
-                  border: '1px solid rgba(59, 130, 246, 0.3)',
+                  backgroundColor: 'rgba(255, 122, 26, 0.14)',
+                  color: '#ff7a1a',
+                  border: '1px solid rgba(255, 122, 26, 0.35)',
                 }}
               >
                 {exposure.sector}
               </span>
             </div>
-            <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+            <div style={{ fontSize: '13px', color: '#82828b', marginTop: '4px' }}>
               市場：{exposure.market === 'TW' ? '🇹🇼 台股市場' : '🇺🇸 美股市場'}
             </div>
           </div>
@@ -109,12 +107,12 @@ export const LookThroughDetailModal: React.FC<LookThroughDetailModalProps> = ({
             style={{
               padding: '14px',
               borderRadius: '10px',
-              backgroundColor: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: '#18181b',
+              border: '1px solid var(--border-color)',
             }}
           >
-            <div style={{ fontSize: '12px', color: '#94a3b8' }}>實質穿透總曝險市值</div>
-            <div style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px', color: '#f8fafc' }}>
+            <div style={{ fontSize: '12px', color: '#a1a1aa' }}>實質穿透總曝險市值</div>
+            <div style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px', color: '#fafafa' }}>
               NT$ {Math.round(exposure.totalEffectiveValue).toLocaleString()}
             </div>
           </div>
@@ -122,11 +120,11 @@ export const LookThroughDetailModal: React.FC<LookThroughDetailModalProps> = ({
             style={{
               padding: '14px',
               borderRadius: '10px',
-              backgroundColor: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              backgroundColor: '#18181b',
+              border: '1px solid var(--border-color)',
             }}
           >
-            <div style={{ fontSize: '12px', color: '#94a3b8' }}>整戶淨資產 (NAV) 佔比</div>
+            <div style={{ fontSize: '12px', color: '#a1a1aa' }}>整戶淨資產 (NAV) 佔比</div>
             <div
               style={{
                 fontSize: '20px',
@@ -161,8 +159,8 @@ export const LookThroughDetailModal: React.FC<LookThroughDetailModalProps> = ({
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '13px' }}>🎯 直接持有 (現股/個股買進)</div>
-                  <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                  <div style={{ fontWeight: 600, fontSize: '13px' }}>直接持有 (現股/個股買進)</div>
+                  <div style={{ fontSize: '12px', color: '#a1a1aa' }}>
                     佔本公司總曝險 {((exposure.directMarketValue / exposure.totalEffectiveValue) * 100).toFixed(1)}%
                   </div>
                 </div>
@@ -182,15 +180,15 @@ export const LookThroughDetailModal: React.FC<LookThroughDetailModalProps> = ({
                   alignItems: 'center',
                   padding: '10px 14px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  backgroundColor: '#18181b',
+                  border: '1px solid var(--border-color)',
                 }}
               >
                 <div>
                   <div style={{ fontWeight: 600, fontSize: '13px' }}>
-                    📦 來自 {src.etfSymbol} ({src.etfName})
+                    來自 {src.etfSymbol} ({src.etfName})
                   </div>
-                  <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                  <div style={{ fontSize: '12px', color: '#a1a1aa' }}>
                     成分權重: {src.weightInETF.toFixed(1)}% · 佔本公司曝險{' '}
                     {((src.indirectValue / exposure.totalEffectiveValue) * 100).toFixed(1)}%
                   </div>
