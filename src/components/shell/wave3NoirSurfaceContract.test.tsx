@@ -10,108 +10,30 @@ import { DRIPCompoundingChart } from '../fire/DRIPCompoundingChart';
 import { MonteCarloFanChart } from '../fire/MonteCarloFanChart';
 import { TradeHistoryTable } from '../TradeHistoryTable';
 import { EnhancedImportModal } from '../EnhancedImportModal';
+import { SettingsWorkspace } from '../SettingsWorkspace';
 import type {
   BrokerAccount,
   CashTransaction,
-  HoldingPosition,
   LoanRecord,
   TradeRecord,
 } from '../../types/stock';
+import {
+  REPO_ROOT,
+  SAMPLE_HOLDING,
+  collectRelFiles,
+  scanNoirSurfaceFiles,
+} from './noirSurfaceAuditTestHelper';
 
 declare const require: (id: string) => any;
-declare const __dirname: string;
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../../..');
-const BLUR_RE = /backdropFilter|backdrop-filter/i;
-const SLATE_RE =
-  /#0f172a|#1e293b|#334155|#475569|#080c14|15,\s*23,\s*42|30,\s*41,\s*59|51,\s*65,\s*85|71,\s*85,\s*105/i;
-const DARK_BLUE_RE =
-  /rgba\(\s*(?:3\s*,\s*7\s*,\s*18|10\s*,\s*15\s*,\s*29|8\s*,\s*12\s*,\s*20|8\s*,\s*10\s*,\s*16|10\s*,\s*16\s*,\s*30|19\s*,\s*29\s*,\s*49)\s*,|#030712|#040711|#0a0f1d|#0b1120/i;
-const MUTED_SLATE_RE = /#64748b|100,\s*116,\s*139|148,\s*163,\s*184/i;
-const LEGACY_RED_RE = /#ef4444|239,\s*68,\s*68/i;
-const UI_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2793}\u{2795}-\u{27BF}]/u;
-const MICRO_FONT_RE =
-  /fontSize\s*[:=]\s*(?:['"`]?(?:0\.[0-6]\d*rem|0\.7(?:[0-4]\d*)?rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)['"`]?|\{?\s*(?:[1-9]|1[01])(?:\.\d+)?\s*\}?(?=[,\s}]))/;
-const SVG_SMALL_FONT_RE =
-  /fontSize\s*=\s*(?:['"`](?:[1-9]|1[01])['"`]|\{[^}\n]*['"`]?(?:[1-9]|1[01])['"`]?[^}\n]*\})/;
-const SVG_NON_UNIFORM_RE = /preserveAspectRatio\s*=\s*['"]none['"]/;
-
-function collectRelFiles(relDir: string): string[] {
-  const absDir = path.join(ROOT, relDir);
-  const out: string[] = [];
-  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-    const rel = path.join(relDir, entry.name).replace(/\\/g, '/');
-    if (entry.isDirectory()) {
-      out.push(...collectRelFiles(rel));
-    } else if (/\.(tsx|ts)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
-      out.push(rel);
-    }
-  }
-  return out;
-}
-
-function scanWave3Files(relPaths: string[]): {
-  blur: string[];
-  slate: string[];
-  darkBlue: string[];
-  mutedSlate: string[];
-  legacyRed: string[];
-  uiEmoji: string[];
-  micro: string[];
-  svgSmallFont: string[];
-  nonUniformSvg: string[];
-} {
-  const blur: string[] = [];
-  const slate: string[] = [];
-  const darkBlue: string[] = [];
-  const mutedSlate: string[] = [];
-  const legacyRed: string[] = [];
-  const uiEmoji: string[] = [];
-  const micro: string[] = [];
-  const svgSmallFont: string[] = [];
-  const nonUniformSvg: string[] = [];
-
-  for (const rel of relPaths) {
-    const abs = path.join(ROOT, rel);
-    const lines: string[] = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
-    lines.forEach((line: string, idx: number) => {
-      const loc = `${rel}:${idx + 1}`;
-      const trimmed = line.trim();
-      const isComment =
-        trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('{/*');
-      if (BLUR_RE.test(line)) blur.push(loc);
-      if (SLATE_RE.test(line)) slate.push(loc);
-      if (DARK_BLUE_RE.test(line)) darkBlue.push(loc);
-      if (MUTED_SLATE_RE.test(line)) mutedSlate.push(loc);
-      if (LEGACY_RED_RE.test(line)) legacyRed.push(loc);
-      if (
-        !isComment &&
-        !/\balert\s*\(/.test(line) &&
-        !line.includes('🎯 生活費線') &&
-        UI_EMOJI_RE.test(line)
-      ) {
-        uiEmoji.push(loc);
-      }
-      if (MICRO_FONT_RE.test(line)) micro.push(loc);
-      if (SVG_SMALL_FONT_RE.test(line)) svgSmallFont.push(loc);
-      if (SVG_NON_UNIFORM_RE.test(line)) nonUniformSvg.push(loc);
-    });
-  }
-
-  return {
-    blur,
-    slate,
-    darkBlue,
-    mutedSlate,
-    legacyRed,
-    uiEmoji,
-    micro,
-    svgSmallFont,
-    nonUniformSvg,
-  };
-}
+const scanWave3Files = (relPaths: string[]) =>
+  scanNoirSurfaceFiles(relPaths, {
+    strictSlate: true,
+    strictMutedSlate: true,
+    ignoreEmojiMatchers: [(line) => line.includes('🎯 生活費線')],
+  });
 
 const SAMPLE_ACCOUNTS: BrokerAccount[] = [
   {
@@ -126,34 +48,6 @@ const SAMPLE_ACCOUNTS: BrokerAccount[] = [
     createdAt: 1,
   },
 ];
-
-const SAMPLE_HOLDING: HoldingPosition = {
-  symbol: '2330',
-  name: '台積電',
-  market: 'TW',
-  currency: 'TWD',
-  shares: 1000,
-  avgCost: 900,
-  totalCostBasis: 900000,
-  adjustedCostBasis: 885000,
-  currentPrice: 1050,
-  marketValue: 1050000,
-  grossMarketValue: 1050000,
-  estimatedSellTax: 3150,
-  estimatedSellFee: 1496,
-  netMarketValue: 1045354,
-  unrealizedPnL: 150000,
-  unrealizedPnLPercent: 16.67,
-  unrealizedPnLBroker: 145354,
-  unrealizedPnLBrokerPercent: 16.15,
-  realizedPnL: 0,
-  totalDividends: 15000,
-  totalCapitalReturned: 0,
-  totalStockDividendsShares: 0,
-  totalReturnPnL: 165000,
-  totalReturnPercent: 18.33,
-  yieldOnCostPercent: 1.67,
-};
 
 const SAMPLE_CASH_TRANSACTIONS: CashTransaction[] = [
   {
@@ -515,6 +409,64 @@ describe('Spec 0253 Wave 3a — Noir Keynote 表面零債與渲染契約 (T10 / 
       expect(importHtml).toContain('步驟 1: 上傳與自動辨識');
       expect(importHtml).toContain('步驟 3: 逐行預覽與去重入庫');
       expect(importHtml).toContain('點擊此處或拖曳 CSV / JSON 檔案至此');
+    });
+  });
+
+  describe('T12 (#633): S14 設定中心單軌收斂、殘留頁面清零與全域終局零債契約', () => {
+    const T12_FILES = [
+      'src/components/common/ModalShell.tsx',
+      'src/components/common/TermTooltip.tsx',
+      'src/components/common/Tooltip.tsx',
+      'src/components/MarketSyncStatusBadge.tsx',
+      'src/components/GlobalProxyConfigCard.tsx',
+      'src/components/settings/ConfirmActionModal.tsx',
+      'src/components/CorporateActionScannerModal.tsx',
+      'src/components/LookThroughDetailModal.tsx',
+      'src/components/ReconciliationModal.tsx',
+      'src/components/XirrDetailModal.tsx',
+      ...collectRelFiles('src/components/equityDeepDive'),
+      ...collectRelFiles('src/components/financial'),
+      ...collectRelFiles('src/components/health'),
+      'src/engine/dashboardCanvasExporter.ts',
+      'src/engine/exportReportPipeline.ts',
+      'src/engine/volumeProfileEngine.ts',
+    ];
+
+    it('全部殘餘對話層、財務排雷、健康檢查與引擎匯出檔案達成零模糊、零暗藍/藍灰、零舊紅與零 <12px 微字', () => {
+      const debt = scanNoirSurfaceFiles(T12_FILES, {
+        strictSlate: true,
+        strictMutedSlate: true,
+      });
+      expect(debt.blur).toEqual([]);
+      expect(debt.slate).toEqual([]);
+      expect(debt.darkBlue).toEqual([]);
+      expect(debt.mutedSlate).toEqual([]);
+      expect(debt.legacyRed).toEqual([]);
+      expect(debt.micro).toEqual([]);
+      expect(debt.svgSmallFont).toEqual([]);
+      expect(debt.nonUniformSvg).toEqual([]);
+    });
+
+    it('S14 設定中心僅呈現單一頂部橫向四域膠囊（無雙重 220px 左軌與冗餘 --cockpit-* 變數）', () => {
+      const settingsCss = fs.readFileSync(path.join(REPO_ROOT, 'src/styles/settings.css'), 'utf8');
+      expect(settingsCss).not.toMatch(/220px/);
+      expect(settingsCss).not.toMatch(/--cockpit-/);
+      expect(settingsCss).not.toMatch(/148,\s*163,\s*184/);
+
+      const html = renderToStaticMarkup(
+        <SettingsWorkspace
+          trades={SAMPLE_TRADES}
+          accounts={SAMPLE_ACCOUNTS}
+          apiKeys={{}}
+          onSaveAccounts={vi.fn()}
+          onSaveApiKeys={vi.fn()}
+        />
+      );
+      expect(html).toContain('role="tablist"');
+      expect(html).toContain('data-testid="settings-rail-brokers"');
+      expect(html).toContain('data-testid="settings-rail-credentials"');
+      expect(html).toContain('data-testid="settings-rail-lakehouse"');
+      expect(html).toContain('data-testid="settings-rail-vault"');
     });
   });
 });

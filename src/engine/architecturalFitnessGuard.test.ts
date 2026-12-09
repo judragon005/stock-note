@@ -458,7 +458,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       ...collectFiles(path.join(ROOT, 'src'), '.ts'),
       ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
       ...collectFiles(path.join(ROOT, 'src'), '.css'),
-    ].filter((f) => !/\.test\./.test(f));
+    ].filter((f) => !/\.test\.|TestHelper\.ts$/.test(f));
 
     let blurCount = 0;
     for (const file of srcFiles) {
@@ -470,8 +470,8 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       }
     }
 
-    // Wave 3a (#631/#632) 收斂後上限 = 9（Wave 2=17 / Wave 1=28 / Wave 0=63 / 原基線 71；Wave 3b #633 終局鎖死 0）
-    expect(blurCount).toBeLessThanOrEqual(9);
+    // Wave 3b (#633) 終局鎖死 0（Wave 3a=9 / Wave 2=17 / Wave 1=28 / Wave 0=63 / 原基線 71）
+    expect(blurCount).toBe(0);
   });
 
   it('不變量 25 (Spec 0253 T01 Visual Token Ratchet): 全前端非測試碼之硬編碼暗藍底色總數受棘輪天花板保護（單調遞減至 0）', () => {
@@ -479,7 +479,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       ...collectFiles(path.join(ROOT, 'src'), '.ts'),
       ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
       ...collectFiles(path.join(ROOT, 'src'), '.css'),
-    ].filter((f) => !/\.test\./.test(f));
+    ].filter((f) => !/\.test\.|TestHelper\.ts$/.test(f));
 
     let slateCount = 0;
     for (const file of srcFiles) {
@@ -491,8 +491,8 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       }
     }
 
-    // Wave 3a (#631/#632) 收斂後上限 = 95（Wave 2=172 / Wave 1=269 / Wave 0=598 / 原基線 612；Wave 3b #633 終局鎖死 0）
-    expect(slateCount).toBeLessThanOrEqual(95);
+    // Wave 3b (#633) 終局鎖死 0（Wave 3a=95 / Wave 2=172 / Wave 1=269 / Wave 0=598 / 原基線 612）
+    expect(slateCount).toBe(0);
   });
 
   it('不變量 26 (Spec 0253 T01): 嚴禁於 index.html 或 src 原始碼引入 Tailwind CDN 或 Material Symbols 外連圖示', () => {
@@ -503,7 +503,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       ...collectFiles(path.join(ROOT, 'src'), '.ts'),
       ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
       ...collectFiles(path.join(ROOT, 'src'), '.css'),
-    ].filter((f) => !/\.test\./.test(f));
+    ].filter((f) => !/\.test\.|TestHelper\.ts$/.test(f));
 
     const offenders: string[] = [];
     for (const file of srcFiles) {
@@ -546,8 +546,31 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
       });
     }
 
-    // Wave 3a (#631/#632) 收斂後上限 = 70（Wave 2=232 / Wave 1=377 / Wave 0=468；隨 Wave 3b #633 單調遞減至 0）；V10 Shell 恆為 0
+    // Wave 3b (#633) 終局鎖死 0（Wave 3a=70 / Wave 2=232 / Wave 1=377 / Wave 0=468）；V10 Shell 恆為 0
     expect(shellViolations).toEqual([]);
-    expect(totalMicro).toBeLessThanOrEqual(70);
+    expect(totalMicro).toBe(0);
+  });
+
+  it('不變量 29 (Spec 0253 T12): V9 舊外殼與雙軌切換旗標已物理刪除，且設定中心收斂為單軌無冗餘 --cockpit-* 變數', () => {
+    expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'Header.tsx'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'WorkspaceTabs.tsx'))).toBe(false);
+
+    const srcFiles = [
+      ...collectFiles(path.join(ROOT, 'src'), '.ts'),
+      ...collectFiles(path.join(ROOT, 'src'), '.tsx'),
+    ].filter((f) => !/\.test\./.test(f));
+
+    const legacyRefs: string[] = [];
+    for (const file of srcFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/resolveUiShellMode|UI_SHELL_STORAGE_KEY|shell=v9/.test(content)) {
+        legacyRefs.push(path.relative(ROOT, file));
+      }
+    }
+    expect(legacyRefs).toEqual([]);
+
+    const settingsCss = fs.readFileSync(path.join(ROOT, 'src', 'styles', 'settings.css'), 'utf8');
+    expect(settingsCss).not.toMatch(/--cockpit-/);
+    expect(settingsCss).not.toMatch(/220px/);
   });
 });

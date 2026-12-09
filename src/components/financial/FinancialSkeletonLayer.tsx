@@ -6,7 +6,7 @@ import React from 'react';
  */
 export const FinancialSkeletonLayer: React.FC = () => {
   const pulseStyle: React.CSSProperties = {
-    backgroundColor: 'rgba(30, 41, 59, 0.6)',
+    backgroundColor: '#18181b',
     borderRadius: '8px',
     animation: 'skeletonPulse 1.8s ease-in-out infinite',
   };
@@ -22,8 +22,8 @@ export const FinancialSkeletonLayer: React.FC = () => {
     >
       <style>{`
         @keyframes skeletonPulse {
-          0%, 100% { opacity: 0.85; background-color: rgba(30, 41, 59, 0.5); }
-          50% { opacity: 0.35; background-color: rgba(51, 65, 85, 0.6); }
+          0%, 100% { opacity: 0.85; background-color: #18181b; }
+          50% { opacity: 0.45; background-color: #27272a; }
         }
       `}</style>
 
@@ -34,9 +34,9 @@ export const FinancialSkeletonLayer: React.FC = () => {
           flexDirection: 'column',
           gap: '16px',
           padding: '20px',
-          backgroundColor: 'rgba(15, 23, 42, 0.85)',
+          backgroundColor: '#111114',
           borderRadius: '14px',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          border: '1px solid var(--border-color)',
         }}
       >
         {/* 頂部標題與週期佔位條 */}
@@ -70,7 +70,7 @@ export const FinancialSkeletonLayer: React.FC = () => {
                 ...pulseStyle,
                 height: '130px',
                 borderRadius: '12px',
-                border: '1px solid rgba(51, 65, 85, 0.4)',
+                border: '1px solid var(--border-color)',
               }}
             />
           ))}
@@ -84,9 +84,9 @@ export const FinancialSkeletonLayer: React.FC = () => {
           flexDirection: 'column',
           gap: '16px',
           padding: '20px',
-          backgroundColor: 'rgba(15, 23, 42, 0.85)',
+          backgroundColor: '#111114',
           borderRadius: '14px',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          border: '1px solid var(--border-color)',
         }}
       >
         {/* 頁籤佔位 */}
@@ -114,7 +114,7 @@ export const FinancialSkeletonLayer: React.FC = () => {
           width: '100%',
           height: '110px',
           borderRadius: '14px',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          border: '1px solid var(--border-color)',
         }}
       />
     </div>

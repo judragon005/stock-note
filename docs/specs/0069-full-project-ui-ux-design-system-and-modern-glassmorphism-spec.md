@@ -40,11 +40,11 @@ flowchart TD
 ```
 
 ### 3.1 階段 1：導覽列與投資組合總覽 (已就緒)
-- **[Header.tsx](file:///d:/APP/股票紀錄/src/components/Header.tsx)**：
+- **`Header.tsx`** *(已於 Spec 0253 退役至 `CarbonAppShell.tsx`)*：
   - 品牌區：微光 Logo + 脈衝點 + PRO 徽章。
   - 控制區：市場、帳戶、會計口徑切換為 Pill 膠囊；匯率與盤中狀態升級為金融 HUD 晶片。
   - 操作區：突顯 ✨ 智慧掃描 與 ➕ 新增交易，收斂 JSON/CSV 匯出入按鈕。
-- **[WorkspaceTabs.tsx](file:///d:/APP/股票紀錄/src/components/WorkspaceTabs.tsx)**：
+- **`WorkspaceTabs.tsx`** *(已於 Spec 0253 退役至 `CarbonAppShell.tsx`)*：
   - 6 大活頁標籤升級為深藍發光膠囊底座，Badge 徽章色彩對比增強。
 - **[SummaryCards.tsx](file:///d:/APP/股票紀錄/src/components/SummaryCards.tsx)**：
   - 大字排版 + 柔和邊框 + 淨槓桿率/XIRR/利息膠囊整合。

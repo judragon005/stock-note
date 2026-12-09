@@ -95,9 +95,9 @@ export function getAuditOpinionBadgeInfo(opinion: AuditOpinionType): {
         text: '查核意見審核中',
         isClean: true,
         colorClass: 'text-slate-400 bg-slate-500/10 border-slate-500/30',
-        color: '#94a3b8',
-        backgroundColor: 'rgba(100, 116, 139, 0.15)',
-        borderColor: 'rgba(100, 116, 139, 0.35)',
+        color: '#a1a1aa',
+        backgroundColor: 'rgba(161, 161, 170, 0.14)',
+        borderColor: 'rgba(161, 161, 170, 0.35)',
       };
   }
 }
@@ -136,11 +136,10 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
         flexDirection: 'column',
         gap: '18px',
         padding: '20px',
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(10px)',
+        backgroundColor: '#111114',
         borderRadius: '14px',
-        border: '1px solid rgba(51, 65, 85, 0.6)',
-        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.3)',
+        border: '1px solid var(--border-color)',
+        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.35)',
       }}
     >
       {/* 頂部標題與複製戰報按鈕 */}
@@ -151,7 +150,7 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '10px',
-          borderBottom: '1px solid rgba(51, 65, 85, 0.5)',
+          borderBottom: '1px solid var(--border-color)',
           paddingBottom: '12px',
         }}
       >
@@ -170,9 +169,9 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
             gap: '6px',
             padding: '6px 12px',
             borderRadius: '8px',
-            backgroundColor: copied ? 'rgba(16, 185, 129, 0.2)' : 'rgba(51, 65, 85, 0.6)',
-            border: copied ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(100, 116, 139, 0.4)',
-            color: copied ? '#34d399' : '#cbd5e1',
+            backgroundColor: copied ? 'rgba(16, 185, 129, 0.2)' : '#18181b',
+            border: copied ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid var(--border-hover)',
+            color: copied ? '#34d399' : '#fafafa',
             fontSize: '0.75rem',
             fontWeight: 600,
             cursor: 'pointer',
@@ -201,14 +200,14 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
           flexDirection: 'column',
           padding: '14px 16px',
           borderRadius: '12px',
-          backgroundColor: 'rgba(30, 41, 59, 0.45)',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          backgroundColor: '#18181b',
+          border: '1px solid var(--border-color)',
           gap: '10px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <FileCheck style={{ width: '16px', height: '16px', color: '#60a5fa' }} />
-          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#e2e8f0' }}>
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fafafa' }}>
             會計師查核防線與意見認證 (Audit Opinion Defense)
           </span>
         </div>
@@ -223,7 +222,7 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.78rem', color: '#cbd5e1' }}>
+            <span style={{ fontSize: '0.78rem', color: '#a1a1aa' }}>
               簽證事務所：<strong style={{ color: '#ffffff' }}>{auditFirm}</strong>
             </span>
             {isBigFour ? (
@@ -232,7 +231,7 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   padding: '2px 8px',
                   borderRadius: '9999px',
                   backgroundColor: 'rgba(99, 102, 241, 0.2)',
@@ -247,7 +246,7 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
             ) : (
               <span
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   padding: '2px 8px',
                   borderRadius: '9999px',
                   backgroundColor: 'rgba(245, 158, 11, 0.2)',
@@ -284,19 +283,19 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
           flexDirection: 'column',
           padding: '14px 16px',
           borderRadius: '12px',
-          backgroundColor: 'rgba(30, 41, 59, 0.45)',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          backgroundColor: '#18181b',
+          border: '1px solid var(--border-color)',
           gap: '12px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <AlertOctagon style={{ width: '16px', height: '16px', color: '#fb7185' }} />
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#e2e8f0' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fafafa' }}>
               逆向背離與財務粉飾防雷雷達 ({report.anomalies.length} 項警示)
             </span>
           </div>
-          <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+          <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>
             塞貨 ｜ 假獲利 ｜ 借債配息 ｜ 存貨減損
           </span>
         </div>
@@ -313,7 +312,7 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
                     flexDirection: 'column',
                     padding: '10px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
+                    backgroundColor: '#111114',
                     border: `1px solid ${sev.borderColor}`,
                     gap: '4px',
                   }}
@@ -327,7 +326,7 @@ export const FinancialForensicDeepAuditLayer: React.FC<FinancialForensicDeepAudi
                     </div>
                     <span
                       style={{
-                        fontSize: '0.68rem',
+                        fontSize: '0.75rem',
                         padding: '1px 6px',
                         borderRadius: '9999px',
                         border: `1px solid ${sev.borderColor}`,

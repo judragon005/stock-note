@@ -42,7 +42,7 @@ describe('Spec 0252 Seam 4: SettingsWorkspace Obsidian Dark Cockpit 四域控制
     vi.restoreAllMocks();
   });
 
-  it('應渲染 48px 健康摘要條與 4 域左軌導覽（brokers / credentials / lakehouse / vault）', () => {
+  it('應渲染 48px 健康摘要條與頂部橫向 4 域膠囊導覽（brokers / credentials / lakehouse / vault）', () => {
     expect(SETTINGS_DOMAIN_NAV.map((n) => n.id)).toEqual([
       'brokers',
       'credentials',

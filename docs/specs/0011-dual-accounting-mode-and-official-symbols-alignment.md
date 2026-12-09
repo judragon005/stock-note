@@ -97,7 +97,7 @@ graph TD
 ## 4. UI/UX 雙層看板與互動規格 (UI/UX Specifications)
 
 1. **頂部導覽列切換開關 (Accounting View Toggle)**：
-   - 位於 [Header.tsx](file:///d:/APP/股票紀錄/src/components/Header.tsx)，提供膠囊型按鈕：
+   - 位於 `Header.tsx`（已於 Spec 0253 退役至 `CarbonAppShell.tsx`），提供膠囊型按鈕：
      - `🏢 券商核帳 (不含息/含稅)` ⇋ `📈 總報酬 (含息/毛市值)`
    - 狀態持久化儲存於 `localStorage` (`STOCK_TRACKER_ACCOUNTING_VIEW_V1`)。
 2. **總覽資產卡片 (SummaryCards.tsx)**：

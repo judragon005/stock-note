@@ -33,16 +33,16 @@ export const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
       maxWidth="460px"
       ariaLabel={title}
       contentStyle={{
-        background: '#0f172a',
-        border: danger ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid rgba(148, 163, 184, 0.25)',
+        background: '#111114',
+        border: danger ? '1px solid rgba(244, 63, 94, 0.45)' : '1px solid var(--border-color)',
         borderRadius: '14px',
         padding: '20px',
-        color: '#f8fafc',
+        color: '#fafafa',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <AlertTriangle size={20} color={danger ? '#f87171' : '#38bdf8'} aria-hidden="true" />
+          <AlertTriangle size={20} color={danger ? '#f43f5e' : '#ff7a1a'} aria-hidden="true" />
           <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>{title}</h3>
         </div>
         <button
