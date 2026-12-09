@@ -222,10 +222,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
           style={{
             display: 'flex',
             gap: '4px',
-            background: 'rgba(30, 41, 59, 0.7)',
+            background: '#18181b',
             padding: '4px',
             borderRadius: '10px',
-            border: '1px solid rgba(51, 65, 85, 0.5)',
+            border: '1px solid var(--border-color)',
           }}
         >
           <button
@@ -302,15 +302,14 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 1: 預估自由達成年 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
+            background: '#111114',
             border: '1px solid rgba(16, 185, 129, 0.25)',
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
-            <span>🎯 財務自由達成預估</span>
+            <span>財務自由達成預估</span>
             <Tooltip content="依據 DRIP 股息再投資模型計算，被動月股息達到月領 10 萬 (FIRE門檻) 的預計年份。">
               <Info size={14} style={{ cursor: 'pointer' }} />
             </Tooltip>
@@ -322,7 +321,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
           </div>
           <div style={{ fontSize: '12px', color: '#34d399' }}>
             {fireMilestone?.yearsSaved
-              ? `⚡ DRIP 替您提早 ${fireMilestone.yearsSaved} 年退休`
+              ? `DRIP 替您提早 ${fireMilestone.yearsSaved} 年退休`
               : '持之以恆定期定額與再投資'}
           </div>
         </div>
@@ -330,15 +329,14 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 2: 複利放大倍數 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
+            background: '#111114',
             border: '1px solid rgba(245, 158, 11, 0.25)',
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
-            <span>⚡ {yearsToProject} 年複利放大倍數</span>
+            <span>{yearsToProject} 年複利放大倍數</span>
             <Tooltip content="計算公式為 DRIP 總市值 / 單利提領總市值。衡量股息全額再買進相較直接領出花掉所放大的超額資產倍數。">
               <Info size={14} style={{ cursor: 'pointer' }} />
             </Tooltip>
@@ -354,15 +352,14 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 3: 蒙地卡羅退休存活率 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
+            background: '#111114',
             border: '1px solid rgba(99, 102, 241, 0.25)',
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
-            <span>🛡️ 30 年退休存續成功率</span>
+            <span>30 年退休存續成功率</span>
             <Tooltip content="1,000 次幾何布朗運動路徑隨機抽樣中，經歷市場極端牛熊波動在 30 年內資產未耗盡 (NAV > 0) 的路徑百分比。">
               <Info size={14} style={{ cursor: 'pointer' }} />
             </Tooltip>
@@ -378,15 +375,14 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* KPI 4: 30天 DCA 交割防透支 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.65)',
-            border: `1px solid ${hasOverdraftRisk ? 'rgba(239, 68, 68, 0.4)' : 'rgba(56, 189, 248, 0.25)'}`,
+            background: '#111114',
+            border: `1px solid ${hasOverdraftRisk ? 'rgba(244, 63, 94, 0.4)' : 'rgba(56, 189, 248, 0.25)'}`,
             borderRadius: '12px',
             padding: '16px',
-            backdropFilter: 'blur(12px)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '12px' }}>
-            <span>⚠️ 未來 30 天交割防透支</span>
+            <span>未來 30 天交割防透支</span>
             <Tooltip content="依據約定定投扣款日推演交割戶餘額水位，若低於 0 元則即時示警以防違約交割。">
               <Info size={14} style={{ cursor: 'pointer' }} />
             </Tooltip>
@@ -395,11 +391,11 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
             style={{
               fontSize: '24px',
               fontWeight: 700,
-              color: hasOverdraftRisk ? '#ef4444' : '#38bdf8',
+              color: hasOverdraftRisk ? '#f43f5e' : '#38bdf8',
               margin: '8px 0 4px 0',
             }}
           >
-            {hasOverdraftRisk ? '透支高風險' : '🟢 水位安全充裕'}
+            {hasOverdraftRisk ? '透支高風險' : '水位安全充裕'}
           </div>
           <div style={{ fontSize: '12px', color: hasOverdraftRisk ? '#f87171' : '#7dd3fc' }}>
             {hasOverdraftRisk
@@ -421,11 +417,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* 左側視覺化圖表與子分頁內容 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: '#111114',
             borderRadius: '16px',
-            border: '1px solid rgba(51, 65, 85, 0.4)',
+            border: '1px solid var(--border-color)',
             padding: '20px',
-            backdropFilter: 'blur(14px)',
           }}
         >
           {/* 子分頁 1: DRIP 複利滾雪球 */}
@@ -434,7 +429,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#f8fafc', margin: 0 }}>
-                    📈 股息提領花掉 vs. DRIP 複利滾雪球 (30年雙軌軌跡)
+                    股息提領花掉 vs. DRIP 複利滾雪球 (30年雙軌軌跡)
                   </h3>
                   <span style={{ fontSize: '12px', color: '#94a3b8' }}>
                     翡翠綠實線為 DRIP 再投資；灰色虛線為領出花掉；綠色陰影代表複利為您多賺的超額財富
@@ -447,15 +442,15 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               {/* 4 階里程碑階梯 */}
               <div>
                 <h4 style={{ fontSize: '14px', fontWeight: 600, color: '#e2e8f0', marginBottom: '12px' }}>
-                  🏆 被動收入自由度里程碑階梯
+                  被動收入自由度里程碑階梯
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                   {milestones.map((m) => (
                     <div
                       key={m.tierId}
                       style={{
-                        background: m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.12)' : 'rgba(30, 41, 59, 0.5)',
-                        border: `1px solid ${m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.4)' : 'rgba(51, 65, 85, 0.4)'}`,
+                        background: m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.12)' : '#18181b',
+                        border: `1px solid ${m.isCurrentlyAchieved ? 'rgba(16, 185, 129, 0.4)' : 'var(--border-color)'}`,
                         borderRadius: '10px',
                         padding: '12px',
                       }}
@@ -469,13 +464,13 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                       </div>
                       <div style={{ fontSize: '12px', marginTop: '6px' }}>
                         {m.isCurrentlyAchieved ? (
-                          <span style={{ color: '#10b981', fontWeight: 600 }}>🟢 當前已達成！</span>
+                          <span style={{ color: '#10b981', fontWeight: 600 }}>當前已達成！</span>
                         ) : m.achievedYearDRIP !== null ? (
                           <span style={{ color: '#38bdf8' }}>
                             第 {m.achievedYearDRIP} 年達標 {m.yearsSaved ? `(提早 ${m.yearsSaved}年)` : ''}
                           </span>
                         ) : (
-                          <span style={{ color: '#64748b' }}>需更長年期累積</span>
+                          <span style={{ color: '#82828b' }}>需更長年期累積</span>
                         )}
                       </div>
                     </div>
@@ -490,7 +485,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
                 <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#f8fafc', margin: 0 }}>
-                  🎲 蒙地卡羅 1,000 次隨機路徑資產錐形圖 (Fan Chart)
+                  蒙地卡羅 1,000 次隨機路徑資產錐形圖 (Fan Chart)
                 </h3>
                 <span style={{ fontSize: '12px', color: '#94a3b8' }}>
                   亮紫線為中位數 (P50)；深色帶為 50% 核心區間 (P25~P75)；淺色外圍為 80% 擴散區 (P10~P90)
@@ -503,7 +498,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  background: 'rgba(30, 41, 59, 0.4)',
+                  background: '#18181b',
                   padding: '12px 16px',
                   borderRadius: '10px',
                   fontSize: '12px',
@@ -528,7 +523,7 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
                 <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#f8fafc', margin: 0 }}>
-                  📅 未來 30 天定期定額約定扣款時序與防透支預警
+                  未來 30 天定期定額約定扣款時序與防透支預警
                 </h3>
                 <span style={{ fontSize: '12px', color: '#94a3b8' }}>
                   逢週末或國定休市日自動順延至下一撮合日 ($T$ 日)，並精準推導交割扣款時序
@@ -548,8 +543,8 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                         justifyContent: 'space-between',
                         padding: '12px 16px',
                         borderRadius: '10px',
-                        background: isRisk ? 'rgba(239, 68, 68, 0.12)' : 'rgba(30, 41, 59, 0.4)',
-                        border: `1px solid ${isRisk ? 'rgba(239, 68, 68, 0.35)' : 'rgba(51, 65, 85, 0.3)'}`,
+                        background: isRisk ? 'rgba(244, 63, 94, 0.12)' : '#18181b',
+                        border: `1px solid ${isRisk ? 'rgba(244, 63, 94, 0.35)' : 'var(--border-color)'}`,
                       }}
                     >
                       <div>
@@ -566,9 +561,9 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
                         <div style={{ fontWeight: 700, color: '#38bdf8', fontSize: '14px' }}>
                           NT$ {s.amountTwd.toLocaleString()}
                         </div>
-                        <div style={{ fontSize: '12px', color: isRisk ? '#ef4444' : '#64748b' }}>
+                        <div style={{ fontSize: '12px', color: isRisk ? '#f43f5e' : '#82828b' }}>
                           預計交割: {s.settlementDate}{' '}
-                          {isRisk && <strong style={{ color: '#f87171' }}>⚠️ 恐透支缺口 {forecast.shortfallAmountTwd.toLocaleString()} 元</strong>}
+                          {isRisk && <strong style={{ color: '#f87171' }}>恐透支缺口 {forecast.shortfallAmountTwd.toLocaleString()} 元</strong>}
                         </div>
                       </div>
                     </div>
@@ -582,11 +577,10 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
         {/* 右側參數微調控制台 */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: '#111114',
             borderRadius: '16px',
-            border: '1px solid rgba(51, 65, 85, 0.4)',
+            border: '1px solid var(--border-color)',
             padding: '20px',
-            backdropFilter: 'blur(14px)',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
@@ -608,8 +602,8 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               onChange={(e) => setInitialNav(Number(e.target.value))}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
-                border: '1px solid rgba(71, 85, 105, 0.6)',
+                background: '#18181b',
+                border: '1px solid var(--border-color)',
                 borderRadius: '8px',
                 padding: '8px 12px',
                 color: '#ffffff',
@@ -630,8 +624,8 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               onChange={(e) => setMonthlyContribution(Number(e.target.value))}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
-                border: '1px solid rgba(71, 85, 105, 0.6)',
+                background: '#18181b',
+                border: '1px solid var(--border-color)',
                 borderRadius: '8px',
                 padding: '8px 12px',
                 color: '#ffffff',
@@ -707,8 +701,8 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               }}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
-                border: '1px solid rgba(71, 85, 105, 0.6)',
+                background: '#18181b',
+                border: '1px solid var(--border-color)',
                 borderRadius: '8px',
                 padding: '8px 12px',
                 color: '#ffffff',
@@ -796,8 +790,8 @@ export const FirePlanningWorkspace: React.FC<FirePlanningWorkspaceProps> = ({
               onChange={(e) => setWithdrawalStrategy(e.target.value as WithdrawalStrategyType)}
               style={{
                 width: '100%',
-                background: 'rgba(30, 41, 59, 0.8)',
-                border: '1px solid rgba(71, 85, 105, 0.6)',
+                background: '#18181b',
+                border: '1px solid var(--border-color)',
                 borderRadius: '8px',
                 padding: '8px 12px',
                 color: '#ffffff',

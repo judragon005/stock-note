@@ -50,6 +50,10 @@ import {
   CreditCard,
   Receipt,
   Clock,
+  TrendingUp,
+  TrendingDown,
+  Tag,
+  Package,
 } from 'lucide-react';
 
 interface CashLedgerWorkspaceProps {
@@ -585,7 +589,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
 
     if (cat === 'TAX' || isTaxNote) {
       return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
           <Receipt size={12} /> 預扣稅費
         </span>
       );
@@ -594,83 +598,83 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
     switch (cat) {
       case 'DEPOSIT':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
             <ArrowDownRight size={12} /> 外部入金
           </span>
         );
       case 'WITHDRAWAL':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
             <ArrowUpRight size={12} /> 外部出金
           </span>
         );
       case 'STOCK_BUY':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.3)' }}>
-            ⚡ 買進交割扣款
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.3)' }}>
+            <Zap size={12} /> 買進交割扣款
           </span>
         );
       case 'STOCK_SELL':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(6, 182, 212, 0.15)', color: '#22d3ee', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
-            ⚡ 賣出交割入帳
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(6, 182, 212, 0.15)', color: '#22d3ee', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
+            <Zap size={12} /> 賣出交割入帳
           </span>
         );
       case 'DIVIDEND_PAYOUT':
       case 'DIVIDEND':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-            💰 股息入帳
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+            <Coins size={12} /> 股息入帳
           </span>
         );
       case 'CAPITAL_RETURN':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-            📦 減資退款
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
+            <Package size={12} /> 減資退款
           </span>
         );
       case 'INTEREST_INCOME':
       case 'INTEREST':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(20, 184, 166, 0.15)', color: '#2dd4bf', border: '1px solid rgba(20, 184, 166, 0.3)' }}>
-            📈 活存利息
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(20, 184, 166, 0.15)', color: '#2dd4bf', border: '1px solid rgba(20, 184, 166, 0.3)' }}>
+            <TrendingUp size={12} /> 活存利息
           </span>
         );
       case 'FINANCING_FEE':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa', border: '1px solid rgba(139, 92, 246, 0.3)' }}>
-            📉 融資/借款利息
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa', border: '1px solid rgba(139, 92, 246, 0.3)' }}>
+            <TrendingDown size={12} /> 融資/借款利息
           </span>
         );
       case 'WIRE_FEE':
       case 'FEE':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(100, 116, 139, 0.2)', color: '#cbd5e1', border: '1px solid rgba(100, 116, 139, 0.3)' }}>
-            🏷️ 規費/手續費
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(161, 161, 170, 0.16)', color: '#cbd5e1', border: '1px solid rgba(161, 161, 170, 0.3)' }}>
+            <Tag size={12} /> 規費/手續費
           </span>
         );
       case 'FX_TRANSFER_IN':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(6, 182, 212, 0.15)', color: '#67e8f9', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(6, 182, 212, 0.15)', color: '#67e8f9', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
             <ArrowLeftRight size={12} /> 換匯/調撥轉入
           </span>
         );
       case 'FX_TRANSFER_OUT':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(100, 116, 139, 0.2)', color: '#94a3b8', border: '1px solid rgba(100, 116, 139, 0.3)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(161, 161, 170, 0.16)', color: '#94a3b8', border: '1px solid rgba(161, 161, 170, 0.3)' }}>
             <ArrowLeftRight size={12} /> 換匯/調撥轉出
           </span>
         );
       case 'LOAN_DISBURSEMENT':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(147, 51, 234, 0.15)', color: '#c084fc', border: '1px solid rgba(147, 51, 234, 0.3)' }}>
-            🏦 借款撥款
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(147, 51, 234, 0.15)', color: '#c084fc', border: '1px solid rgba(147, 51, 234, 0.3)' }}>
+            <Landmark size={12} /> 借款撥款
           </span>
         );
       case 'LOAN_REPAYMENT':
         return (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
-            💳 還本扣款
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 7px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(244, 63, 94, 0.15)', color: '#fb7185', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+            <CreditCard size={12} /> 還本扣款
           </span>
         );
       default:
@@ -739,7 +743,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
           style={{
             padding: '16px 18px',
             borderRadius: '14px',
-            background: 'linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%)',
+            background: '#111114',
             border: '1px solid rgba(16, 185, 129, 0.35)',
             boxShadow: '0 4px 16px rgba(16, 185, 129, 0.08)',
           }}
@@ -748,8 +752,8 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
             <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#34d399', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Wallet size={15} /> 實質可用現金 (可提領)
             </span>
-            <span style={{ fontSize: '0.68rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              ✅ 已交割到位
+            <span style={{ fontSize: '0.75rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+              已交割到位
             </span>
           </div>
           <div
@@ -766,11 +770,11 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
               ? `$${balancesSummary.totalUSD.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
               : `NT$ ${Math.round(balancesSummary.totalSettledCashInTWD).toLocaleString()}`}
           </div>
-          <div className="mono" style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'flex', gap: '8px', marginTop: '4px' }}>
+          <div className="mono" style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', gap: '8px', marginTop: '4px' }}>
             {currentMarket === 'ALL' && (
               <>
                 <span>台幣 NT$ {Math.round(balancesSummary.totalTWD).toLocaleString()}</span>
-                <span style={{ color: '#475569' }}>|</span>
+                <span style={{ color: '#82828b' }}>|</span>
                 <span>美金 ${balancesSummary.totalUSD.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </>
             )}
@@ -786,7 +790,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
           style={{
             padding: '16px 18px',
             borderRadius: '14px',
-            background: 'linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%)',
+            background: '#111114',
             border: '1px solid rgba(245, 158, 11, 0.35)',
             cursor: 'pointer',
             boxShadow: '0 4px 16px rgba(245, 158, 11, 0.08)',
@@ -796,8 +800,8 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
             <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <ArrowDownRight size={15} /> 在途應收 (待入帳)
             </span>
-            <span style={{ fontSize: '0.68rem', color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-              ⏳ {pendingTimelineGroup.totalInflowInTWD > 0 ? `${(pendingTimelineGroup.today.length + pendingTimelineGroup.tomorrow.length + pendingTimelineGroup.thisWeek.length + pendingTimelineGroup.future.length)} 筆在途` : '無待入帳'}
+            <span style={{ fontSize: '0.75rem', color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+              {pendingTimelineGroup.totalInflowInTWD > 0 ? `${(pendingTimelineGroup.today.length + pendingTimelineGroup.tomorrow.length + pendingTimelineGroup.thisWeek.length + pendingTimelineGroup.future.length)} 筆在途` : '無待入帳'}
             </span>
           </div>
           <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#fbbf24', margin: '2px 0', lineHeight: 1.2 }}>
@@ -805,7 +809,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
               ? `+$${(balancesSummary.totalPendingReceivablesInTWD / usdToTwdRate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
               : `+NT$ ${Math.round(balancesSummary.totalPendingReceivablesInTWD).toLocaleString()}`}
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
             <span>賣出待交割 + 股息預計發放</span>
             <span style={{ color: '#fbbf24', fontWeight: 600 }}>{isTimelineDrawerOpen ? '收合排程 ▴' : '展開排程 ▾'}</span>
           </div>
@@ -818,18 +822,18 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
           style={{
             padding: '16px 18px',
             borderRadius: '14px',
-            background: 'linear-gradient(180deg, rgba(239, 68, 68, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
+            background: '#111114',
+            border: '1px solid rgba(244, 63, 94, 0.35)',
             cursor: 'pointer',
-            boxShadow: '0 4px 16px rgba(239, 68, 68, 0.08)',
+            boxShadow: '0 4px 16px rgba(244, 63, 94, 0.08)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
             <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#f87171', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <ArrowUpRight size={15} /> 在途應付 (待扣款)
             </span>
-            <span style={{ fontSize: '0.68rem', color: '#f87171', background: 'rgba(239, 68, 68, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
-              🔒 買進交割備款
+            <span style={{ fontSize: '0.75rem', color: '#f87171', background: 'rgba(244, 63, 94, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(244, 63, 94, 0.3)' }}>
+              買進交割備款
             </span>
           </div>
           <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#f87171', margin: '2px 0', lineHeight: 1.2 }}>
@@ -837,7 +841,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
               ? `-$${(balancesSummary.totalPendingPayablesInTWD / usdToTwdRate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
               : `-NT$ ${Math.round(balancesSummary.totalPendingPayablesInTWD).toLocaleString()}`}
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
             <span>預估交割後淨額: {currentMarket === 'US' ? `$${(balancesSummary.totalProjectedCashInTWD / usdToTwdRate).toFixed(2)}` : `NT$ ${Math.round(balancesSummary.totalProjectedCashInTWD).toLocaleString()}`}</span>
             <span style={{ color: '#f87171', fontWeight: 600 }}>{isTimelineDrawerOpen ? '▴' : '▾'}</span>
           </div>
@@ -849,7 +853,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
           style={{
             padding: '16px 18px',
             borderRadius: '14px',
-            background: 'linear-gradient(180deg, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 0.85) 100%)',
+            background: '#111114',
             border: '1px solid rgba(59, 130, 246, 0.4)',
             boxShadow: '0 4px 16px rgba(59, 130, 246, 0.1)',
           }}
@@ -858,8 +862,8 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
             <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Zap size={15} /> 交易購買力 (Buying Power)
             </span>
-            <span style={{ fontSize: '0.68rem', color: '#60a5fa', background: 'rgba(59, 130, 246, 0.2)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(59, 130, 246, 0.4)' }}>
-              ⚡ 賣出立即釋放
+            <span style={{ fontSize: '0.75rem', color: '#60a5fa', background: 'rgba(59, 130, 246, 0.2)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(59, 130, 246, 0.4)' }}>
+              賣出立即釋放
             </span>
           </div>
           <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#38bdf8', margin: '2px 0', lineHeight: 1.2 }}>
@@ -867,7 +871,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
               ? `$${(totalBuyingPowerInTWD / usdToTwdRate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
               : `NT$ ${Math.round(totalBuyingPowerInTWD).toLocaleString()}`}
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
             <span>可用現金 + 賣出在途 - 買進在途</span>
             <span style={{ color: '#38bdf8', fontWeight: 600 }}>即時可下單額度</span>
           </div>
@@ -877,57 +881,57 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
       {/* 2.1 全域淨資產 (NAV) 與槓桿負債風控列 */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
         {/* 全域淨資產 */}
-        <div className="glass-card" style={{ padding: '12px 18px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.75)', border: '1px solid var(--border-color)' }}>
+        <div className="glass-card" style={{ padding: '12px 18px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#111114', border: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Landmark size={18} color="#60a5fa" />
             <div>
-              <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>全域淨資產 (NAV = 股市+現金-借款)</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>全域淨資產 (NAV = 股市+現金-借款)</div>
               <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc' }}>
                 {currentMarket === 'US' ? `$${(leverageMetrics.netAssetValueInTWD / usdToTwdRate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `NT$ ${Math.round(leverageMetrics.netAssetValueInTWD).toLocaleString()}`}
               </div>
             </div>
           </div>
-          <div style={{ textAlign: 'right', fontSize: '0.72rem', color: '#94a3b8' }}>
+          <div style={{ textAlign: 'right', fontSize: '0.75rem', color: '#94a3b8' }}>
             <div>總市值: NT$ {Math.round(totalStockMarketValueInTWD).toLocaleString()}</div>
             <div>借款負債: NT$ {Math.round(leverageMetrics.totalDebtInTWD).toLocaleString()}</div>
           </div>
         </div>
 
         {/* 槓桿負債比 LTV */}
-        <div className="glass-card" style={{ padding: '12px 18px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.75)', border: '1px solid var(--border-color)' }}>
+        <div className="glass-card" style={{ padding: '12px 18px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#111114', border: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Percent size={18} color="#fbbf24" />
             <div>
-              <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>整體槓桿負債比 (LTV)</div>
-              <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: leverageMetrics.debtRatioPercent > 50 ? '#ef4444' : leverageMetrics.debtRatioPercent > 30 ? '#f59e0b' : '#34d399' }}>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>整體槓桿負債比 (LTV)</div>
+              <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: leverageMetrics.debtRatioPercent > 50 ? '#f43f5e' : leverageMetrics.debtRatioPercent > 30 ? '#f59e0b' : '#34d399' }}>
                 {leverageMetrics.debtRatioPercent.toFixed(2)}%
               </div>
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', background: leverageMetrics.debtRatioPercent > 50 ? 'rgba(239, 68, 68, 0.2)' : leverageMetrics.debtRatioPercent > 30 ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: leverageMetrics.debtRatioPercent > 50 ? '#ef4444' : leverageMetrics.debtRatioPercent > 30 ? '#f59e0b' : '#34d399' }}>
-              {leverageMetrics.debtRatioPercent <= 30 ? '🟢 槓桿安全' : leverageMetrics.debtRatioPercent <= 50 ? '🟡 槓桿適中' : '🔴 槓桿偏高'}
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '6px', background: leverageMetrics.debtRatioPercent > 50 ? 'rgba(244, 63, 94, 0.2)' : leverageMetrics.debtRatioPercent > 30 ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: leverageMetrics.debtRatioPercent > 50 ? '#f43f5e' : leverageMetrics.debtRatioPercent > 30 ? '#f59e0b' : '#34d399' }}>
+              {leverageMetrics.debtRatioPercent <= 30 ? '槓桿安全' : leverageMetrics.debtRatioPercent <= 50 ? '槓桿適中' : '槓桿偏高'}
             </span>
-            <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>預估年息 ~NT$ {Math.round(leverageMetrics.estimatedAnnualInterestInTWD).toLocaleString()}</div>
+            <div style={{ fontSize: '0.75rem', color: '#82828b', marginTop: '2px' }}>預估年息 ~NT$ {Math.round(leverageMetrics.estimatedAnnualInterestInTWD).toLocaleString()}</div>
           </div>
         </div>
       </div>
 
       {/* 2.2 在途交割時序排程看板 */}
       {isTimelineDrawerOpen && (
-        <div className="glass-card" style={{ padding: '16px 20px', borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.35)', background: 'linear-gradient(180deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)' }}>
+        <div className="glass-card" style={{ padding: '16px 20px', borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.35)', background: '#111114' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Clock size={18} color="#fbbf24" />
               <h3 style={{ fontSize: '0.96rem', fontWeight: 700, margin: 0, color: '#ffffff' }}>
-                ⏳ 在途資金交割時序排程 (Settlement Timeline)
+                在途資金交割時序排程 (Settlement Timeline)
               </h3>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.76rem' }}>
               <span style={{ color: '#34d399' }}>預估入帳: +NT$ {Math.round(pendingTimelineGroup.totalInflowInTWD).toLocaleString()}</span>
-              <span style={{ color: '#475569' }}>|</span>
+              <span style={{ color: '#82828b' }}>|</span>
               <span style={{ color: '#f87171' }}>預估扣款: -NT$ {Math.round(pendingTimelineGroup.totalOutflowInTWD).toLocaleString()}</span>
-              <span style={{ color: '#475569' }}>|</span>
+              <span style={{ color: '#82828b' }}>|</span>
               <span style={{ color: '#fbbf24', fontWeight: 700 }}>淨現金流: {pendingTimelineGroup.netInflowInTWD >= 0 ? '+' : ''}NT$ {Math.round(pendingTimelineGroup.netInflowInTWD).toLocaleString()}</span>
             </div>
           </div>
@@ -938,24 +942,24 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
           pendingTimelineGroup.thisWeek.length === 0 &&
           pendingTimelineGroup.future.length === 0 &&
           pendingTimelineGroup.overdue.length === 0 ? (
-            <div style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '0.85rem' }}>
-              ✨ 目前無任何在途待交割款項，所有資金皆已實質交割到位！
+            <div style={{ padding: '24px', textAlign: 'center', color: '#82828b', fontSize: '0.85rem' }}>
+              目前無任何在途待交割款項，所有資金皆已實質交割到位！
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {[
-                { title: '🔴 已逾期待核銷 (Overdue)', items: pendingTimelineGroup.overdue, bg: 'rgba(239, 68, 68, 0.1)', border: 'rgba(239, 68, 68, 0.3)', color: '#f87171' },
-                { title: '⚡ 今日到期交割 (Today)', items: pendingTimelineGroup.today, bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.35)', color: '#fbbf24' },
-                { title: '📅 明日預計交割 (Tomorrow)', items: pendingTimelineGroup.tomorrow, bg: 'rgba(59, 130, 246, 0.1)', border: 'rgba(59, 130, 246, 0.3)', color: '#60a5fa' },
-                { title: '🗓️ 本週排程 (This Week)', items: pendingTimelineGroup.thisWeek, bg: 'rgba(30, 41, 59, 0.5)', border: 'rgba(51, 65, 85, 0.5)', color: '#cbd5e1' },
-                { title: '🔮 未來排程 (Future)', items: pendingTimelineGroup.future, bg: 'rgba(15, 23, 42, 0.6)', border: 'rgba(51, 65, 85, 0.4)', color: '#94a3b8' },
+                { title: '已逾期待核銷 (Overdue)', items: pendingTimelineGroup.overdue, bg: 'rgba(244, 63, 94, 0.1)', border: 'rgba(244, 63, 94, 0.3)', color: '#f87171' },
+                { title: '今日到期交割 (Today)', items: pendingTimelineGroup.today, bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.35)', color: '#fbbf24' },
+                { title: '明日預計交割 (Tomorrow)', items: pendingTimelineGroup.tomorrow, bg: 'rgba(59, 130, 246, 0.1)', border: 'rgba(59, 130, 246, 0.3)', color: '#60a5fa' },
+                { title: '本週排程 (This Week)', items: pendingTimelineGroup.thisWeek, bg: '#18181b', border: 'var(--border-color)', color: '#cbd5e1' },
+                { title: '未來排程 (Future)', items: pendingTimelineGroup.future, bg: '#18181b', border: 'var(--border-color)', color: '#94a3b8' },
               ]
                 .filter((group) => group.items.length > 0)
                 .map((group) => (
                   <div key={group.title} style={{ background: group.bg, border: `1px solid ${group.border}`, borderRadius: '10px', padding: '10px 14px' }}>
                     <div style={{ fontSize: '0.76rem', fontWeight: 700, color: group.color, marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span>{group.title} ({group.items.length} 筆)</span>
-                      <span style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600 }}>
+                      <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>
                         {(() => {
                           const groupNet = group.items.reduce((sum, it) => sum + (it.currency === 'USD' ? it.amount * usdToTwdRate : it.amount), 0);
                           return (
@@ -988,7 +992,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Building2 size={18} color="#10b981" />
             <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#ffffff' }}>
-              🏛️ 各券商交割戶資金狀態 ({scopedAccounts.length} 帳戶)
+              各券商交割戶資金狀態 ({scopedAccounts.length} 帳戶)
             </h3>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -1029,7 +1033,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                 key={acc.id}
                 className="glass-card"
                 style={{
-                  background: 'rgba(15, 23, 42, 0.85)',
+                  background: '#111114',
                   border: '1px solid var(--border-color)',
                   borderRadius: '14px',
                   padding: '16px',
@@ -1060,9 +1064,9 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                   {/* 帳戶結餘 */}
                   <div style={{ margin: '8px 0' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
-                      <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>可用現金餘額 (已交割)</span>
+                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>可用現金餘額 (已交割)</span>
                       {Boolean(summary.pendingSettlementAmount) && (
-                        <span style={{ fontSize: '0.68rem', color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '1px 6px', borderRadius: '4px' }}>
+                        <span style={{ fontSize: '0.75rem', color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '1px 6px', borderRadius: '4px' }}>
                           在途待交割: {summary.pendingSettlementAmount > 0 ? '+' : ''}{isTW ? `NT$ ${Math.round(summary.pendingSettlementAmount).toLocaleString()}` : `$${summary.pendingSettlementAmount.toFixed(2)}`}
                         </span>
                       )}
@@ -1072,7 +1076,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       style={{
                         fontSize: '1.45rem',
                         fontWeight: 800,
-                        color: summary.balance < 0 ? '#ef4444' : '#ffffff',
+                        color: summary.balance < 0 ? '#f43f5e' : '#ffffff',
                         lineHeight: 1.2,
                       }}
                     >
@@ -1081,7 +1085,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                         : `$${summary.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                     </div>
                     {Boolean(summary.pendingSettlementAmount) && (
-                      <div className="mono" style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '2px' }}>
+                      <div className="mono" style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
                         預估交割後餘額: <span style={{ color: summary.projectedBalance < 0 ? '#f87171' : '#e2e8f0', fontWeight: 600 }}>{isTW ? `NT$ ${Math.round(summary.projectedBalance).toLocaleString()}` : `$${summary.projectedBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</span>
                       </div>
                     )}
@@ -1094,10 +1098,10 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr',
                       gap: '6px',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       color: '#94a3b8',
                       paddingTop: '8px',
-                      borderTop: '1px solid rgba(51, 65, 85, 0.5)',
+                      borderTop: '1px solid var(--border-color)',
                     }}
                   >
                     <div>累計入金: <span style={{ color: '#e2e8f0' }}>{isTW ? `NT$ ${Math.round(summary.totalDeposits).toLocaleString()}` : `$${summary.totalDeposits.toLocaleString()}`}</span></div>
@@ -1108,14 +1112,14 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                 </div>
 
                 {/* 快捷操作列 */}
-                <div style={{ display: 'flex', gap: '8px', paddingTop: '10px', borderTop: '1px solid rgba(51, 65, 85, 0.4)' }}>
+                <div style={{ display: 'flex', gap: '8px', paddingTop: '10px', borderTop: '1px solid var(--border-color)' }}>
                   <button
                     className="btn btn-primary btn-sm"
                     onClick={() => handleOpenReconcile(acc)}
                     style={{ flex: 1.2, justifyContent: 'center', background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)', fontWeight: 700 }}
                     title="輸入目前交割銀行帳戶的真實可用現金，系統將自動回推並補登初始入金！"
                   >
-                    ✏️ 校正/輸入真實現金
+                    <Edit2 size={12} /> 校正/輸入真實現金
                   </button>
                   <button
                     className="btn btn-secondary btn-sm"
@@ -1151,9 +1155,9 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
             <ShieldAlert size={18} color="#c084fc" />
             <div>
               <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#ffffff' }}>
-                🛡️ {currentMarket === 'US' ? '美股進行中借貸' : currentMarket === 'TW' ? '台股進行中股票質押與借款' : '全域股票質押借款與槓桿風控'} ({activeLoans.length} 筆進行中)
+                {currentMarket === 'US' ? '美股進行中借貸' : currentMarket === 'TW' ? '台股進行中股票質押與借款' : '全域股票質押借款與槓桿風控'} ({activeLoans.length} 筆進行中)
               </h3>
-              <p style={{ fontSize: '0.74rem', color: '#94a3b8', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '2px 0 0 0' }}>
                 動態試算擔保維持率、截至今日應計利息、本利和應還款金額與設質規費 (僅監控未還清負債)
               </p>
             </div>
@@ -1192,7 +1196,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                 <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#fef08a' }}>
                   【帳本平帳提示】偵測到 {missingDisbursementLoans.length} 筆已還款之借貸（含 2026-07-28 股票質押）缺少當初借款入帳流水！
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#cbd5e1', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#cbd5e1', marginTop: '2px' }}>
                   因當初未建立撥款現金流入但已扣減還款，導致可用現金帳戶虛減。點擊右側按鈕可一鍵自動補登借款起日之撥款入帳流水。
                 </div>
               </div>
@@ -1202,7 +1206,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
               onClick={handleReconcileMissingDisbursements}
               style={{ background: 'linear-gradient(135deg, #eab308 0%, #ca8a04 100%)', color: '#000000', fontWeight: 800, border: 'none', boxShadow: '0 2px 8px rgba(234, 179, 8, 0.3)' }}
             >
-              ⚡ 一鍵自動補登撥款入帳 (平帳)
+              <Zap size={13} /> 一鍵自動補登撥款入帳 (平帳)
             </button>
           </div>
         )}
@@ -1235,7 +1239,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                   key={loan.id}
                   className="glass-card"
                   style={{
-                    background: 'rgba(15, 23, 42, 0.85)',
+                    background: '#111114',
                     border: '1px solid rgba(168, 85, 247, 0.35)',
                     borderRadius: '14px',
                     padding: '16px',
@@ -1249,11 +1253,11 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <span style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff' }}>{loan.name}</span>
-                        <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 600, background: 'rgba(168, 85, 247, 0.2)', color: '#c084fc' }}>
+                        <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 600, background: 'rgba(168, 85, 247, 0.2)', color: '#c084fc' }}>
                           {loan.loanType === 'PLEDGE' ? '股票質押' : loan.loanType === 'MARGIN' ? '券商融資' : '信用貸款'}
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '2px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
                         <span>年利率: <b style={{ color: '#f8fafc' }}>{loan.annualInterestRate || (loan.interestRate ? loan.interestRate * 100 : 0)}%</b></span>
                         <span>·</span>
                         <span>起日: {loan.startDate || loan.date || '-'}</span>
@@ -1287,7 +1291,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                   </div>
 
                   {/* 1. 未還借款本金 */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', paddingTop: '6px', borderTop: '1px solid rgba(51, 65, 85, 0.4)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', paddingTop: '6px', borderTop: '1px solid var(--border-color)' }}>
                     <span style={{ color: '#94a3b8' }}>未還借款本金:</span>
                     <span className="mono" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#c084fc' }}>
                       {isTW ? `NT$ ${Math.round(loan.principal).toLocaleString()}` : `$${loan.principal.toLocaleString()}`}
@@ -1297,7 +1301,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                   {/* 2. 當前應返還利息、設質三大規費 與 應還款金額 */}
                   <div
                     style={{
-                      background: 'rgba(3, 7, 18, 0.65)',
+                      background: '#09090b',
                       padding: '12px 14px',
                       borderRadius: '10px',
                       border: '1px solid rgba(168, 85, 247, 0.25)',
@@ -1309,11 +1313,11 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                     {/* 利息 */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem' }}>
                       <span style={{ color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        💰 當前應返還利息 (計息 {interestMetrics.daysElapsed} 天):
+                        當前應返還利息 (計息 {interestMetrics.daysElapsed} 天):
                       </span>
                       <span className="mono" style={{ fontWeight: 700, color: '#fbbf24' }}>
                         {isTW ? `NT$ ${interestMetrics.accruedInterest.toLocaleString()}` : `$${interestMetrics.accruedInterest.toLocaleString()}`}
-                        <span style={{ fontSize: '0.7rem', color: '#94a3b8', marginLeft: '4px' }}>
+                        <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginLeft: '4px' }}>
                           (月息 ~{isTW ? `NT$${interestMetrics.monthlyEstimatedInterest.toLocaleString()}` : `$${interestMetrics.monthlyEstimatedInterest}`})
                         </span>
                       </span>
@@ -1321,13 +1325,13 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
 
                     {/* 設質三大規費 (僅台股且規費大於 0 時顯示，美股零規費) */}
                     {isPledge && isTW && totalPledgeFee > 0 && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', paddingTop: '4px', borderTop: '1px dashed rgba(51, 65, 85, 0.4)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', paddingTop: '4px', borderTop: '1px dashed rgba(255, 255, 255, 0.12)' }}>
                         <span style={{ color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Receipt size={12} /> 設質三大規費:
                         </span>
                         <span className="mono" style={{ color: '#fcd34d', fontWeight: 600 }}>
                           NT$ {totalPledgeFee.toLocaleString()}
-                          <span style={{ fontSize: '0.68rem', color: '#94a3b8', marginLeft: '4px' }}>
+                          <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginLeft: '4px' }}>
                             (撥券 ${loan.transferFee ?? 0} · 設質 ${loan.pledgeRegistryFee ?? 0} · 手續費 ${loan.handlingFee ?? 0})
                           </span>
                         </span>
@@ -1337,7 +1341,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                     {/* 應還款總金額 (本利和 + 設質規費) */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', paddingTop: '6px', borderTop: '1px solid rgba(168, 85, 247, 0.35)' }}>
                       <span style={{ color: '#f8fafc', fontWeight: 700 }}>
-                        💳 當前應還款總金額 (本利和+規費):
+                        當前應還款總金額 (本利和+規費):
                       </span>
                       <span className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: '#38bdf8' }}>
                         {isTW ? `NT$ ${interestMetrics.totalPayoffAmount.toLocaleString()}` : `$${interestMetrics.totalPayoffAmount.toLocaleString()}`}
@@ -1363,26 +1367,26 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                             padding: '2px 8px',
                             borderRadius: '4px',
                             fontWeight: 700,
-                            background: ratioResult.status === 'DANGER' ? 'rgba(239, 68, 68, 0.2)' : ratioResult.status === 'WARNING' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)',
-                            color: ratioResult.status === 'DANGER' ? '#ef4444' : ratioResult.status === 'WARNING' ? '#f59e0b' : '#34d399',
-                            border: `1px solid ${ratioResult.status === 'DANGER' ? 'rgba(239, 68, 68, 0.4)' : ratioResult.status === 'WARNING' ? 'rgba(245, 158, 11, 0.4)' : 'rgba(16, 185, 129, 0.4)'}`,
+                            background: ratioResult.status === 'DANGER' ? 'rgba(244, 63, 94, 0.2)' : ratioResult.status === 'WARNING' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)',
+                            color: ratioResult.status === 'DANGER' ? '#f43f5e' : ratioResult.status === 'WARNING' ? '#f59e0b' : '#34d399',
+                            border: `1px solid ${ratioResult.status === 'DANGER' ? 'rgba(244, 63, 94, 0.4)' : ratioResult.status === 'WARNING' ? 'rgba(245, 158, 11, 0.4)' : 'rgba(16, 185, 129, 0.4)'}`,
                           }}
                         >
                           {ratioResult.maintenanceRatio === Infinity
                             ? '無負債 (安全)'
                             : `${ratioResult.maintenanceRatio.toFixed(1)}% (${
-                                ratioResult.status === 'DANGER' ? '🔴 追繳斷頭' : ratioResult.status === 'WARNING' ? '🟡 警戒關注' : '🟢 安全'
+                                ratioResult.status === 'DANGER' ? '追繳斷頭' : ratioResult.status === 'WARNING' ? '警戒關注' : '安全'
                               })`}
                         </span>
                       </div>
 
-                      <div style={{ width: '100%', height: '6px', background: 'rgba(30, 41, 59, 0.8)', borderRadius: '3px', overflow: 'hidden' }}>
+                      <div style={{ width: '100%', height: '6px', background: '#27272a', borderRadius: '3px', overflow: 'hidden' }}>
                         <div
                           style={{
                             height: '100%',
                             borderRadius: '3px',
                             width: `${Math.min(100, (ratioResult.maintenanceRatio / 200) * 100)}%`,
-                            background: ratioResult.status === 'DANGER' ? '#ef4444' : ratioResult.status === 'WARNING' ? '#f59e0b' : '#10b981',
+                            background: ratioResult.status === 'DANGER' ? '#f43f5e' : ratioResult.status === 'WARNING' ? '#f59e0b' : '#10b981',
                             transition: 'width 0.4s ease',
                           }}
                         />
@@ -1391,7 +1395,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       {loan.pledgedCollateral && loan.pledgedCollateral.length > 0 && (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
                           {loan.pledgedCollateral.map((c, i) => (
-                            <span key={i} className="mono" style={{ fontSize: '0.68rem', padding: '2px 6px', background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(51, 65, 85, 0.6)', borderRadius: '4px', color: '#cbd5e1' }}>
+                            <span key={i} className="mono" style={{ fontSize: '0.75rem', padding: '2px 6px', background: '#18181b', border: '1px solid var(--border-color)', borderRadius: '4px', color: '#cbd5e1' }}>
                               {c.symbol} × {c.shares.toLocaleString()} 股
                             </span>
                           ))}
@@ -1401,20 +1405,20 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                   )}
 
                   {/* 快捷操作：還款/繳息 (單一入口) / 一鍵結清 (Spec 0119 Ticket 02) */}
-                  <div style={{ display: 'flex', gap: '8px', paddingTop: '8px', borderTop: '1px solid rgba(51, 65, 85, 0.4)' }}>
+                  <div style={{ display: 'flex', gap: '8px', paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => handleOpenPayLoan(loan, 'UNIFIED_REPAY')}
                       style={{ flex: 1.4, justifyContent: 'center', color: '#38bdf8', fontSize: '0.78rem', fontWeight: 700, padding: '5px 8px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.3)' }}
                     >
-                      💳 還款 / 繳息
+                      <CreditCard size={13} /> 還款 / 繳息
                     </button>
                     <button
                       className="btn btn-primary btn-sm"
                       onClick={() => handleOpenPayLoan(loan, 'FULL_PAYOFF')}
                       style={{ flex: 1.2, justifyContent: 'center', background: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', color: '#ffffff', fontSize: '0.78rem', fontWeight: 800, padding: '5px 8px', border: 'none' }}
                     >
-                      ⚡ 一鍵結清
+                      <Zap size={13} /> 一鍵結清
                     </button>
                   </div>
                 </div>
@@ -1425,7 +1429,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
 
         {/* 5. 歷史借貸與質押已結清紀錄 (可折疊清單) */}
         {closedLoans.length > 0 && (
-          <div style={{ marginTop: '20px', borderTop: '1px solid rgba(51, 65, 85, 0.5)', paddingTop: '16px' }}>
+          <div style={{ marginTop: '20px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
             <div
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', userSelect: 'none' }}
               onClick={() => setIsClosedLoansExpanded(!isClosedLoansExpanded)}
@@ -1433,9 +1437,9 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Receipt size={16} color="#34d399" />
                 <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#e2e8f0' }}>
-                  📜 歷史借貸與質押已結清紀錄 ({closedLoans.length} 筆)
+                  歷史借貸與質押已結清紀錄 ({closedLoans.length} 筆)
                 </span>
-                <span style={{ fontSize: '0.7rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.75rem', color: '#10b981', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(16, 185, 129, 0.3)', fontWeight: 600 }}>
                   本金皆已清償歸零
                 </span>
               </div>
@@ -1457,8 +1461,8 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       style={{
                         padding: '14px 16px',
                         borderRadius: '10px',
-                        background: 'rgba(15, 23, 42, 0.65)',
-                        border: '1px solid rgba(51, 65, 85, 0.6)',
+                        background: '#18181b',
+                        border: '1px solid var(--border-color)',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
@@ -1469,18 +1473,18 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       <div style={{ flex: 1, minWidth: '280px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <span style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.94rem' }}>{loan.name}</span>
-                          <span style={{ fontSize: '0.7rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', fontWeight: 600 }}>
-                            ✅ 已全額結清
+                          <span style={{ fontSize: '0.75rem', padding: '1px 6px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', fontWeight: 600 }}>
+                            已全額結清
                           </span>
-                          <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
+                          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                             {loan.loanType === 'PLEDGE' ? '股票質押' : loan.loanType === 'MARGIN' ? '券商融資' : '信用貸款'}
                           </span>
                         </div>
 
                         {/* 借款時態與總借款成本 */}
-                        <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '6px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '6px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
                           <span>借款起日: <b style={{ color: '#cbd5e1' }}>{loan.startDate || loan.date || '-'}</b></span>
-                          <span>結清還款日: <b style={{ color: '#34d399' }}>{summary.payoffDate}</b> <span style={{ color: '#64748b' }}>(歷時 {summary.borrowDays} 天)</span></span>
+                          <span>結清還款日: <b style={{ color: '#34d399' }}>{summary.payoffDate}</b> <span style={{ color: '#82828b' }}>(歷時 {summary.borrowDays} 天)</span></span>
                           <span>年利率: <b style={{ color: '#cbd5e1' }}>{loan.annualInterestRate || (loan.interestRate ? loan.interestRate * 100 : 0)}%</b></span>
                           <span>初始借款: <b style={{ color: '#c084fc' }}>{sym} {Math.round(loan.initialPrincipal || loan.principal).toLocaleString()}</b></span>
                           <span>總借貸支出成本: <b style={{ color: '#f59e0b', fontSize: '0.8rem' }}>{sym} {summary.totalBorrowingCost.toLocaleString()}</b></span>
@@ -1488,27 +1492,27 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
 
                         {/* 官方標準規費與利息明細膠囊 */}
                         <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#64748b' }}>已付費用明細:</span>
-                          <span style={{ fontSize: '0.68rem', padding: '2px 8px', background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '4px', color: '#fbbf24' }}>
-                            💰 {isUSD ? '融資利息' : '已付利息'}: <b className="mono">{sym} {summary.paidInterest.toLocaleString()}</b>
+                          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>已付費用明細:</span>
+                          <span style={{ fontSize: '0.75rem', padding: '2px 8px', background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '4px', color: '#fbbf24' }}>
+                            {isUSD ? '融資利息' : '已付利息'}: <b className="mono">{sym} {summary.paidInterest.toLocaleString()}</b>
                           </span>
-                          <span style={{ fontSize: '0.68rem', padding: '2px 8px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.2)', borderRadius: '4px', color: '#7dd3fc' }}>
-                            🏛️ 已付設質費: <b className="mono">{sym} {summary.paidPledgeRegistryFee.toLocaleString()}</b>
+                          <span style={{ fontSize: '0.75rem', padding: '2px 8px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.2)', borderRadius: '4px', color: '#7dd3fc' }}>
+                            已付設質費: <b className="mono">{sym} {summary.paidPledgeRegistryFee.toLocaleString()}</b>
                           </span>
-                          <span style={{ fontSize: '0.68rem', padding: '2px 8px', background: 'rgba(147, 51, 234, 0.1)', border: '1px solid rgba(147, 51, 234, 0.2)', borderRadius: '4px', color: '#c084fc' }}>
-                            📄 已付撥券費: <b className="mono">{sym} {summary.paidTransferFee.toLocaleString()}</b>
+                          <span style={{ fontSize: '0.75rem', padding: '2px 8px', background: 'rgba(147, 51, 234, 0.1)', border: '1px solid rgba(147, 51, 234, 0.2)', borderRadius: '4px', color: '#c084fc' }}>
+                            已付撥券費: <b className="mono">{sym} {summary.paidTransferFee.toLocaleString()}</b>
                           </span>
-                          <span style={{ fontSize: '0.68rem', padding: '2px 8px', background: 'rgba(100, 116, 139, 0.12)', border: '1px solid rgba(100, 116, 139, 0.2)', borderRadius: '4px', color: '#94a3b8' }}>
-                            🏷️ 已付手續費: <b className="mono">{sym} {summary.paidHandlingFee.toLocaleString()}</b>
+                          <span style={{ fontSize: '0.75rem', padding: '2px 8px', background: 'rgba(161, 161, 170, 0.16)', border: '1px solid rgba(161, 161, 170, 0.3)', borderRadius: '4px', color: '#94a3b8' }}>
+                            已付手續費: <b className="mono">{sym} {summary.paidHandlingFee.toLocaleString()}</b>
                           </span>
                         </div>
 
                         {/* 擔保品清單 */}
                         {loan.pledgedCollateral && loan.pledgedCollateral.length > 0 && (
                           <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <span style={{ fontSize: '0.7rem', color: '#64748b' }}>原質押擔保品:</span>
+                            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>原質押擔保品:</span>
                             {loan.pledgedCollateral.map((c, idx) => (
-                              <span key={idx} className="mono" style={{ fontSize: '0.68rem', padding: '1px 6px', background: 'rgba(30, 41, 59, 0.8)', borderRadius: '4px', color: '#cbd5e1' }}>
+                              <span key={idx} className="mono" style={{ fontSize: '0.75rem', padding: '1px 6px', background: '#27272a', borderRadius: '4px', color: '#cbd5e1' }}>
                                 {c.symbol} × {c.shares.toLocaleString()} 股
                               </span>
                             ))}
@@ -1523,14 +1527,14 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                           setEditingLoan(loan);
                           setIsLoanModalOpen(true);
                         }}
-                        style={{ padding: '4px 8px', fontSize: '0.72rem' }}
+                        style={{ padding: '4px 8px', fontSize: '0.75rem' }}
                       >
                         <Edit2 size={12} /> 編輯
                       </button>
                       <button
                         className="btn btn-secondary btn-sm"
                         onClick={() => handleDeleteLoan(loan.id)}
-                        style={{ padding: '4px 8px', fontSize: '0.72rem', color: '#f87171' }}
+                        style={{ padding: '4px 8px', fontSize: '0.75rem', color: '#f87171' }}
                       >
                         <Trash2 size={12} /> 刪除
                       </button>
@@ -1550,17 +1554,17 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Coins size={18} color="#34d399" />
             <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#ffffff' }}>
-              📜 {currentMarket === 'US' ? '美股現金流水帳本' : currentMarket === 'TW' ? '台股現金流水帳本' : '全量現金流水帳本'} ({filteredTransactions.length} 筆)
+              {currentMarket === 'US' ? '美股現金流水帳本' : currentMarket === 'TW' ? '台股現金流水帳本' : '全量現金流水帳本'} ({filteredTransactions.length} 筆)
             </h3>
           </div>
 
           {/* 三態快速切換膠囊按鈕組 */}
-          <div style={{ display: 'flex', gap: '4px', background: 'rgba(19, 29, 49, 0.85)', padding: '3px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+          <div style={{ display: 'flex', gap: '4px', background: '#18181b', padding: '3px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
             <button
               type="button"
               className={`btn btn-sm ${selectedSettlementFilter === 'ALL' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setSelectedSettlementFilter('ALL')}
-              style={{ fontSize: '0.74rem', padding: '4px 10px', borderRadius: '7px' }}
+              style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '7px' }}
             >
               全部 ({scopedTransactions.length})
             </button>
@@ -1568,17 +1572,17 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
               type="button"
               className={`btn btn-sm ${selectedSettlementFilter === 'SETTLED' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setSelectedSettlementFilter('SETTLED')}
-              style={{ fontSize: '0.74rem', padding: '4px 10px', borderRadius: '7px', color: selectedSettlementFilter === 'SETTLED' ? '#fff' : '#34d399' }}
+              style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '7px', color: selectedSettlementFilter === 'SETTLED' ? '#fff' : '#34d399' }}
             >
-              ✅ 已交割 ({scopedTransactions.filter((t) => t.settlementStatus !== 'PENDING').length})
+              已交割 ({scopedTransactions.filter((t) => t.settlementStatus !== 'PENDING').length})
             </button>
             <button
               type="button"
               className={`btn btn-sm ${selectedSettlementFilter === 'PENDING' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setSelectedSettlementFilter('PENDING')}
-              style={{ fontSize: '0.74rem', padding: '4px 10px', borderRadius: '7px', color: selectedSettlementFilter === 'PENDING' ? '#fff' : '#fbbf24' }}
+              style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '7px', color: selectedSettlementFilter === 'PENDING' ? '#fff' : '#fbbf24' }}
             >
-              ⏳ 在途待交割 ({scopedTransactions.filter((t) => t.settlementStatus === 'PENDING' || (Boolean(t.settlementDate) && t.settlementDate! > new Date().toISOString().split('T')[0])).length})
+              在途待交割 ({scopedTransactions.filter((t) => t.settlementStatus === 'PENDING' || (Boolean(t.settlementDate) && t.settlementDate! > new Date().toISOString().split('T')[0])).length})
             </button>
           </div>
 
@@ -1614,7 +1618,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
 
             {/* 關鍵字搜尋 */}
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-              <Search size={14} color="#64748b" style={{ position: 'absolute', left: '8px' }} />
+              <Search size={14} color="#82828b" style={{ position: 'absolute', left: '8px' }} />
               <input
                 type="text"
                 placeholder="搜尋日期、備註..."
@@ -1638,7 +1642,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8rem' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)', background: 'rgba(19, 29, 49, 0.4)', color: '#94a3b8' }}>
+              <tr style={{ borderBottom: '1px solid var(--border-color)', background: '#18181b', color: '#94a3b8' }}>
                 <th style={{ padding: '10px 14px' }}>成交日 ➔ 預計交割日</th>
                 <th style={{ padding: '10px 14px' }}>券商帳戶</th>
                 <th style={{ padding: '10px 14px' }}>金流類別</th>
@@ -1650,7 +1654,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
             <tbody className="mono">
               {filteredTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>
+                  <td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#82828b' }}>
                     無符合條件之現金流水紀錄
                   </td>
                 </tr>
@@ -1663,12 +1667,12 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                   const hasSettlementDate = Boolean(tx.settlementDate);
 
                   return (
-                    <tr key={tx.id} style={{ borderBottom: '1px solid rgba(51, 65, 85, 0.3)', transition: 'background 0.2s', background: isPending ? 'rgba(245, 158, 11, 0.04)' : undefined }}>
+                    <tr key={tx.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)', transition: 'background 0.2s', background: isPending ? 'rgba(245, 158, 11, 0.04)' : undefined }}>
                       <td style={{ padding: '10px 14px', color: '#cbd5e1' }}>
                         <div>
                           <span>{tx.tradeDate || tx.date}</span>
                           {hasSettlementDate && (
-                            <div style={{ fontSize: '0.72rem', color: isPending ? '#fbbf24' : '#94a3b8', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                            <div style={{ fontSize: '0.75rem', color: isPending ? '#fbbf24' : '#94a3b8', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
                               <span>➔ 交割: <b>{tx.settlementDate}</b></span>
                               <button
                                 type="button"
@@ -1676,7 +1680,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                                 style={{
                                   padding: '1px 6px',
                                   borderRadius: '4px',
-                                  fontSize: '0.65rem',
+                                  fontSize: '0.75rem',
                                   fontWeight: 600,
                                   cursor: 'pointer',
                                   background: isPending ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.15)',
@@ -1685,7 +1689,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                                 }}
                                 title="點擊切換交割狀態 (待交割 ↔ 已交割)"
                               >
-                                {isPending ? '⏳ 待交割' : '✅ 已交割'}
+                                {isPending ? '待交割' : '已交割'}
                               </button>
                             </div>
                           )}
@@ -1710,7 +1714,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       </td>
                       <td style={{ padding: '10px 14px', color: '#94a3b8', fontSize: '0.75rem', fontFamily: 'sans-serif', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {tx.note || '-'}
-                        {tx.fxRate && <span style={{ marginLeft: '6px', color: '#64748b' }} className="mono">(匯率: {tx.fxRate})</span>}
+                        {tx.fxRate && <span style={{ marginLeft: '6px', color: '#82828b' }} className="mono">(匯率: {tx.fxRate})</span>}
                       </td>
                       <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                         <div style={{ display: 'flex', justifyContent: 'center', gap: '6px' }}>
@@ -1753,13 +1757,13 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
         ariaLabel="交割戶真實現金餘額校正"
         contentStyle={{
           borderRadius: '18px',
-          background: 'rgba(15, 23, 42, 0.95)',
+          background: '#111114',
           border: '1px solid rgba(59, 130, 246, 0.5)',
         }}
       >
         {reconcileTarget && (
           <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', paddingBottom: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(59, 130, 246, 0.15)', border: '1px solid rgba(59, 130, 246, 0.3)', color: '#60a5fa' }}>
                   <CheckCircle2 size={20} />
@@ -1782,7 +1786,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
             </div>
 
             <form onSubmit={handleConfirmReconcile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(15, 23, 42, 0.6)', border: '1px solid rgba(51, 65, 85, 0.6)' }}>
+              <div style={{ padding: '12px', borderRadius: '10px', background: '#18181b', border: '1px solid var(--border-color)' }}>
                 <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' }}>目前系統計算結餘（扣除歷史買賣後）</div>
                 <div className="mono" style={{ fontSize: '1.2rem', fontWeight: 700, color: reconcileTarget.currentBalance < 0 ? '#f87171' : '#34d399' }}>
                   {reconcileTarget.currency === 'USD' ? '$' : 'NT$'} {reconcileTarget.currentBalance.toLocaleString()}
@@ -1812,7 +1816,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                 const diff = targetVal - reconcileTarget.currentBalance;
                 return (
                   <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', fontSize: '0.78rem', color: '#34d399' }}>
-                    ✨ 系統將自動為您補登一筆 <b>初始外部入金 (Deposit)</b>：
+                    系統將自動為您補登一筆 <b>初始外部入金 (Deposit)</b>：
                     <div className="mono" style={{ fontSize: '0.95rem', fontWeight: 700, color: '#10b981', marginTop: '2px' }}>
                       +{reconcileTarget.currency === 'USD' ? '$' : 'NT$'} {Math.abs(Math.round(diff)).toLocaleString()}
                     </div>
@@ -1866,18 +1870,18 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
             ariaLabel={isFullPayoff ? '一鍵全額結清借款' : '貸款還款 / 繳息沖償'}
             contentStyle={{
               borderRadius: '18px',
-              background: 'rgba(15, 23, 42, 0.95)',
+              background: '#111114',
               border: `1px solid ${isFullPayoff ? 'rgba(56, 189, 248, 0.5)' : 'rgba(168, 85, 247, 0.5)'}`,
             }}
           >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(51, 65, 85, 0.5)', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <div style={{ padding: '8px', borderRadius: '10px', background: isFullPayoff ? 'rgba(56, 189, 248, 0.15)' : 'rgba(168, 85, 247, 0.15)', border: `1px solid ${isFullPayoff ? 'rgba(56, 189, 248, 0.3)' : 'rgba(168, 85, 247, 0.3)'}`, color: isFullPayoff ? '#38bdf8' : '#c084fc' }}>
                     <CreditCard size={20} />
                   </div>
                   <div>
                     <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc' }}>
-                      {isFullPayoff ? '⚡ 一鍵全額結清借款' : '💳 貸款還款 / 繳息沖償'}
+                      {isFullPayoff ? '一鍵全額結清借款' : '貸款還款 / 繳息沖償'}
                     </h3>
                     <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: '#94a3b8' }}>
                       {payLoanTarget.loan.name}
@@ -1912,7 +1916,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '4px' }}>
-                    📅 還款扣款生效日 (預設今日，補登可選昨天或歷史日期):
+                    還款扣款生效日 (預設今日，補登可選昨天或歷史日期):
                   </label>
                   <input
                     type="date"
@@ -1936,7 +1940,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                 {isFullPayoff && (
                   <div
                     style={{
-                      background: 'rgba(3, 7, 18, 0.65)',
+                      background: '#09090b',
                       border: '1px solid rgba(56, 189, 248, 0.3)',
                       borderRadius: '10px',
                       padding: '12px 14px',
@@ -1946,7 +1950,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       fontSize: '0.78rem',
                     }}
                   >
-                    <div style={{ color: '#38bdf8', fontWeight: 700, marginBottom: '2px' }}>📊 結清應還明細拆分：</div>
+                    <div style={{ color: '#38bdf8', fontWeight: 700, marginBottom: '2px' }}>結清應還明細拆分：</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
                       <span>1. 償還本金 (LOAN_REPAYMENT):</span>
                       <span className="mono" style={{ fontWeight: 600 }}>{currSym} {payLoanTarget.loan.principal.toLocaleString()}</span>
@@ -1985,17 +1989,17 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                           const interestAmt = payoffMetrics.accruedInterest > 0 ? payoffMetrics.accruedInterest : payoffMetrics.monthlyEstimatedInterest;
                           setPayAmountInput(interestAmt.toString());
                         }}
-                        style={{ fontSize: '0.72rem', padding: '3px 8px', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.35)', borderRadius: '6px' }}
+                        style={{ fontSize: '0.75rem', padding: '3px 8px', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.35)', borderRadius: '6px' }}
                       >
-                        💰 帶入本期利息 ({currSym} {(payoffMetrics.accruedInterest > 0 ? payoffMetrics.accruedInterest : payoffMetrics.monthlyEstimatedInterest).toLocaleString()})
+                        帶入本期利息 ({currSym} {(payoffMetrics.accruedInterest > 0 ? payoffMetrics.accruedInterest : payoffMetrics.monthlyEstimatedInterest).toLocaleString()})
                       </button>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
                         onClick={() => setPayAmountInput(payoffMetrics.totalPayoffAmount.toString())}
-                        style={{ fontSize: '0.72rem', padding: '3px 8px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.35)', borderRadius: '6px' }}
+                        style={{ fontSize: '0.75rem', padding: '3px 8px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.35)', borderRadius: '6px' }}
                       >
-                        ⚡ 帶入本息總額 ({currSym} {payoffMetrics.totalPayoffAmount.toLocaleString()})
+                        帶入本息總額 ({currSym} {payoffMetrics.totalPayoffAmount.toLocaleString()})
                       </button>
                     </div>
                   )}
@@ -2010,8 +2014,8 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                     style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', background: 'var(--bg-input)', border: `1px solid ${isFullPayoff ? '#38bdf8' : '#a855f7'}`, color: '#ffffff', fontSize: '1.1rem', fontWeight: 700, outline: 'none' }}
                   />
                   {isFullPayoff && (
-                    <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
-                      💡 確認後系統將自動於現金帳本拆分產生各項獨立流水，並將借款本金歸零。
+                    <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px' }}>
+                      確認後系統將自動於現金帳本拆分產生各項獨立流水，並將借款本金歸零。
                     </div>
                   )}
                 </div>
@@ -2027,7 +2031,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                   return (
                     <div
                       style={{
-                        background: 'rgba(3, 7, 18, 0.65)',
+                        background: '#09090b',
                         border: '1px solid rgba(168, 85, 247, 0.3)',
                         borderRadius: '10px',
                         padding: '12px 14px',
@@ -2038,7 +2042,7 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                       }}
                     >
                       <div style={{ color: '#c084fc', fontWeight: 700, marginBottom: '2px' }}>
-                        ⚖️ 法定清償順序即時試算 (費用 ➔ 利息 ➔ 本金)：
+                        法定清償順序即時試算 (費用 ➔ 利息 ➔ 本金)：
                       </div>
                       {preview.feesPaid > 0 && (
                         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#fcd34d' }}>
@@ -2054,13 +2058,13 @@ export const CashLedgerWorkspace: React.FC<CashLedgerWorkspaceProps> = ({
                         <span>{preview.feesPaid > 0 ? '3.' : '2.'} 實際沖償本金:</span>
                         <span className="mono" style={{ fontWeight: 700 }}>- {currSym} {preview.principalPaid.toLocaleString()}</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', paddingTop: '6px', borderTop: '1px dashed rgba(51, 65, 85, 0.5)', marginTop: '2px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', paddingTop: '6px', borderTop: '1px dashed rgba(255, 255, 255, 0.12)', marginTop: '2px' }}>
                         <span>預估還款後剩餘借款本金:</span>
                         <span className="mono" style={{ color: '#f8fafc', fontWeight: 700 }}>{currSym} {preview.remainingPrincipal.toLocaleString()}</span>
                       </div>
                       {preview.remainingPledgeFees === 0 && payoffMetrics.pledgeFees > 0 && (
-                        <div style={{ fontSize: '0.72rem', color: '#34d399', marginTop: '2px' }}>
-                          ✨ 設質規費在本次還款中已全額結清，後續結清將不再重複計費！
+                        <div style={{ fontSize: '0.75rem', color: '#34d399', marginTop: '2px' }}>
+                          設質規費在本次還款中已全額結清，後續結清將不再重複計費！
                         </div>
                       )}
                     </div>

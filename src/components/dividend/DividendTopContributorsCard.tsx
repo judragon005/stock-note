@@ -37,7 +37,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
       style={{
         padding: '20px',
         borderRadius: '16px',
-        background: 'rgba(15, 23, 42, 0.85)',
+        background: '#111114',
         border: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
@@ -60,7 +60,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
           <div
             style={{
               display: 'flex',
-              background: 'rgba(19, 29, 49, 0.8)',
+              background: '#18181b',
               padding: '2px',
               borderRadius: '8px',
               border: '1px solid var(--border-color)',
@@ -75,7 +75,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
                 border: 'none',
                 background: rankMode === 'YEAR' ? 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)' : 'transparent',
                 color: rankMode === 'YEAR' ? '#ffffff' : '#94a3b8',
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
                 fontWeight: rankMode === 'YEAR' ? 700 : 500,
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -92,7 +92,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
                 border: 'none',
                 background: rankMode === 'ALL_TIME' ? 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)' : 'transparent',
                 color: rankMode === 'ALL_TIME' ? '#ffffff' : '#94a3b8',
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
                 fontWeight: rankMode === 'ALL_TIME' ? 700 : 500,
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -105,7 +105,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '190px', overflowY: 'auto' }}>
           {activeContributors.length === 0 ? (
-            <div style={{ fontSize: '0.8rem', color: '#64748b', textAlign: 'center', padding: '30px 0' }}>
+            <div style={{ fontSize: '0.8rem', color: '#82828b', textAlign: 'center', padding: '30px 0' }}>
               {rankMode === 'YEAR' ? `${selectedYear} 年度尚無股息記錄` : '尚無股息發放紀錄'}
             </div>
           ) : (
@@ -121,9 +121,9 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
                           width: '18px',
                           height: '18px',
                           borderRadius: '50%',
-                          background: idx === 0 ? '#f59e0b' : idx === 1 ? '#94a3b8' : '#334155',
+                          background: idx === 0 ? '#f59e0b' : idx === 1 ? '#94a3b8' : '#27272a',
                           color: '#ffffff',
-                          fontSize: '0.65rem',
+                          fontSize: '0.75rem',
                           fontWeight: 700,
                           display: 'flex',
                           alignItems: 'center',
@@ -150,7 +150,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
                       {holdingCost > 0 && holding?.yieldOnCostPercent ? (
                         <span
                           style={{
-                            fontSize: '0.65rem',
+                            fontSize: '0.75rem',
                             color: '#38bdf8',
                             background: 'rgba(56, 189, 248, 0.15)',
                             padding: '1px 4px',
@@ -177,7 +177,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
                   </div>
 
                   {/* 進度條 */}
-                  <div style={{ width: '100%', height: '5px', background: 'rgba(51, 65, 85, 0.5)', borderRadius: '4px', overflow: 'hidden' }}>
+                  <div style={{ width: '100%', height: '5px', background: '#27272a', borderRadius: '4px', overflow: 'hidden' }}>
                     <div
                       style={{
                         height: '100%',
@@ -194,7 +194,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
         </div>
       </div>
 
-      <div style={{ fontSize: '0.72rem', color: '#64748b', paddingTop: '8px', borderTop: '1px solid rgba(51, 65, 85, 0.4)' }}>
+      <div style={{ fontSize: '0.75rem', color: '#82828b', paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
         {rankMode === 'YEAR' ? `${selectedYear} 年度共 ${activeContributors.length} 檔標的貢獻` : `全歷史共 ${activeContributors.length} 檔標的貢獻`}
       </div>
     </div>

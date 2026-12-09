@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass } from 'lucide-react';
+import { Compass, Calendar, Lightbulb } from 'lucide-react';
 import { ProjectedCashflowResult, ComplementaryRecommendation } from '../../engine/projectedCashflowEngine';
 import { DividendTaxDeductionStats } from '../../engine/taxOptimizationGuard';
 
@@ -53,14 +53,14 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
       style={{
         padding: '20px',
         borderRadius: '16px',
-        backgroundColor: 'rgba(15, 23, 42, 0.75)',
-        border: '1px solid rgba(56, 189, 248, 0.3)',
+        backgroundColor: '#111114',
+        border: '1px solid var(--border-color)',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '20px' }}>📅</span>
+          <Calendar size={20} color="#38bdf8" aria-hidden={true} />
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f8fafc' }}>
@@ -68,7 +68,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
               </h3>
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   padding: '1px 6px',
                   borderRadius: '6px',
                   background: 'rgba(56, 189, 248, 0.15)',
@@ -88,7 +88,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                   {' '}· 生活費覆蓋: <strong style={{ color: fiCoverageRatioPct >= 100 ? '#34d399' : '#f59e0b', fontVariantNumeric: 'tabular-nums' }}>{fiCoverageRatioPct.toFixed(1)}%</strong>
                   {onTargetExpenseChange && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', marginLeft: '6px' }}>
-                      <span style={{ fontSize: '11px', color: '#64748b' }}>(目標:</span>
+                      <span style={{ fontSize: '12px', color: '#82828b' }}>(目標:</span>
                       {PRESET_EXPENSE_TARGETS.map((amt) => {
                         const isSelected = targetMonthlyExpenseTwd === amt && !isEditingCustom;
                         return (
@@ -105,7 +105,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                               color: isSelected ? '#38bdf8' : '#94a3b8',
                               borderRadius: '4px',
                               padding: '1px 5px',
-                              fontSize: '10px',
+                              fontSize: '12px',
                               cursor: 'pointer',
                               fontWeight: isSelected ? 700 : 500,
                               fontVariantNumeric: 'tabular-nums',
@@ -130,10 +130,10 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                             style={{
                               width: '65px',
                               padding: '1px 4px',
-                              fontSize: '10px',
+                              fontSize: '12px',
                               borderRadius: '3px',
                               border: '1px solid #38bdf8',
-                              background: 'rgba(15, 23, 42, 0.9)',
+                              background: '#09090b',
                               color: '#ffffff',
                               outline: 'none',
                             }}
@@ -145,11 +145,11 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                             onClick={handleCustomSubmit}
                             style={{
                               background: '#38bdf8',
-                              color: '#0f172a',
+                              color: '#09090b',
                               border: 'none',
                               borderRadius: '3px',
                               padding: '1px 4px',
-                              fontSize: '10px',
+                              fontSize: '12px',
                               fontWeight: 700,
                               cursor: 'pointer',
                             }}
@@ -170,7 +170,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                             color: !PRESET_EXPENSE_TARGETS.includes(targetMonthlyExpenseTwd) ? '#38bdf8' : '#94a3b8',
                             borderRadius: '4px',
                             padding: '1px 5px',
-                            fontSize: '10px',
+                            fontSize: '12px',
                             cursor: 'pointer',
                             fontWeight: !PRESET_EXPENSE_TARGETS.includes(targetMonthlyExpenseTwd) ? 700 : 500,
                           }}
@@ -181,7 +181,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                             : '自訂'}
                         </button>
                       )}
-                      <span style={{ fontSize: '11px', color: '#64748b' }}>)</span>
+                      <span style={{ fontSize: '12px', color: '#82828b' }}>)</span>
                     </span>
                   )}
                 </span>
@@ -192,7 +192,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '12px', color: '#94a3b8', marginRight: '6px' }}>
-            8.5% 綜所稅抵扣額剩餘: <strong style={{ color: taxStats.isCapReached ? '#ef4444' : '#34d399', fontVariantNumeric: 'tabular-nums' }}>NT$ {taxStats.remainingDeductionCapacityTwd.toLocaleString()}</strong> (上限8萬)
+            8.5% 綜所稅抵扣額剩餘: <strong style={{ color: taxStats.isCapReached ? '#f43f5e' : '#34d399', fontVariantNumeric: 'tabular-nums' }}>NT$ {taxStats.remainingDeductionCapacityTwd.toLocaleString()}</strong> (上限8萬)
           </span>
           <button
             type="button"
@@ -222,16 +222,16 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                   key={m.yearMonth}
                   style={{
                     backgroundColor: m.isDrySeason
-                      ? 'rgba(239, 68, 68, 0.12)'
+                      ? 'rgba(244, 63, 94, 0.12)'
                       : isCovered
                       ? 'rgba(16, 185, 129, 0.12)'
-                      : 'rgba(30, 41, 59, 0.65)',
+                      : '#18181b',
                     border: `1px solid ${
                       m.isDrySeason
-                        ? 'rgba(239, 68, 68, 0.35)'
+                        ? 'rgba(244, 63, 94, 0.35)'
                         : isCovered
                         ? 'rgba(16, 185, 129, 0.35)'
-                        : 'rgba(255, 255, 255, 0.08)'
+                        : 'var(--border-color)'
                     }`,
                     borderRadius: '8px',
                     padding: '10px 12px',
@@ -248,13 +248,13 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                     {m.isDrySeason ? (
                       <span
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 700,
                           color: '#f87171',
-                          backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                          backgroundColor: 'rgba(244, 63, 94, 0.2)',
                           padding: '1px 6px',
                           borderRadius: '4px',
-                          border: '1px solid rgba(239, 68, 68, 0.35)',
+                          border: '1px solid rgba(244, 63, 94, 0.35)',
                         }}
                       >
                         枯水期
@@ -262,7 +262,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                     ) : isCovered ? (
                       <span
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 700,
                           color: '#34d399',
                           backgroundColor: 'rgba(16, 185, 129, 0.2)',
@@ -284,7 +284,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                         ? m.isDrySeason
                           ? '#fbbf24'
                           : '#34d399'
-                        : '#64748b',
+                        : '#82828b',
                       fontVariantNumeric: 'tabular-nums',
                       letterSpacing: '-0.2px',
                       marginBottom: '4px',
@@ -292,7 +292,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
                   >
                     {m.estimatedTotalTwd > 0 ? `NT$ ${Math.round(m.estimatedTotalTwd).toLocaleString()}` : '-'}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ fontSize: '12px', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>{m.breakdown.length > 0 ? `${m.breakdown.length} 筆配息` : '無預估入帳'}</span>
                     {targetMonthlyExpenseTwd > 0 && m.estimatedTotalTwd > 0 && (
                       <span style={{ color: isCovered ? '#34d399' : '#94a3b8', fontWeight: 600 }}>
@@ -307,8 +307,9 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
 
           {/* 枯水期互補推薦 */}
           {projectedCashflow.drySeasonMonths.length > 0 && complementaryRecommendations.length > 0 && (
-            <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', fontSize: '12px', color: '#fde68a', marginBottom: '8px' }}>
-              💡 <strong>現金流互補配置推薦：</strong> 您在 {projectedCashflow.drySeasonMonths.join('、')} 月為現金流枯水期，可評估納入 <strong>{complementaryRecommendations.slice(0, 3).map((r) => `${r.name} (${r.symbol})`).join('、')}</strong> 以填補月度開銷缺口。
+            <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', fontSize: '12px', color: '#fde68a', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Lightbulb size={14} color="#fbbf24" style={{ flexShrink: 0 }} aria-hidden={true} />
+              <span><strong>現金流互補配置推薦：</strong> 您在 {projectedCashflow.drySeasonMonths.join('、')} 月為現金流枯水期，可評估納入 <strong>{complementaryRecommendations.slice(0, 3).map((r) => `${r.name} (${r.symbol})`).join('、')}</strong> 以填補月度開銷缺口。</span>
             </div>
           )}
 
@@ -318,7 +319,7 @@ export const DividendCalendarCard: React.FC<DividendCalendarCardProps> = ({
               style={{
                 padding: '10px 14px',
                 borderRadius: '10px',
-                background: 'linear-gradient(90deg, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%)',
+                background: '#18181b',
                 border: '1px solid rgba(56, 189, 248, 0.3)',
                 fontSize: '12px',
                 color: '#e2e8f0',

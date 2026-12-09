@@ -102,15 +102,15 @@ export const MonteCarloFanChart: React.FC<MonteCarloFanChartProps> = ({
                 y1={y}
                 x2={chartWidth - padding.right}
                 y2={y}
-                stroke={i === 0 ? '#ef4444' : 'rgba(51, 65, 85, 0.3)'}
+                stroke={i === 0 ? '#f43f5e' : 'rgba(255, 255, 255, 0.08)'}
                 strokeWidth={i === 0 ? 1.5 : 1}
                 strokeDasharray={i === 0 ? undefined : '4,4'}
               />
               <text
                 x={padding.left - 10}
                 y={y + 4}
-                fill={i === 0 ? '#f87171' : '#64748b'}
-                fontSize="11"
+                fill={i === 0 ? '#f87171' : '#82828b'}
+                fontSize="12"
                 textAnchor="end"
                 fontFamily="sans-serif"
               >
@@ -129,7 +129,7 @@ export const MonteCarloFanChart: React.FC<MonteCarloFanChartProps> = ({
               x={getX(d.year)}
               y={chartHeight - 10}
               fill="#94a3b8"
-              fontSize="11"
+              fontSize="12"
               textAnchor="middle"
               fontFamily="sans-serif"
             >
@@ -203,7 +203,7 @@ export const MonteCarloFanChart: React.FC<MonteCarloFanChartProps> = ({
             position: 'absolute',
             top: '12px',
             right: '24px',
-            background: 'rgba(15, 23, 42, 0.92)',
+            background: '#111114',
             border: '1px solid rgba(99, 102, 241, 0.35)',
             borderRadius: '8px',
             padding: '10px 14px',
@@ -211,23 +211,22 @@ export const MonteCarloFanChart: React.FC<MonteCarloFanChartProps> = ({
             fontSize: '12px',
             color: '#e2e8f0',
             pointerEvents: 'none',
-            backdropFilter: 'blur(8px)',
           }}
         >
           <div style={{ fontWeight: 600, color: '#a5b4fc', marginBottom: '6px' }}>
-            🎲 第 {hoveredItem.year} 年退休資產分佈
+            第 {hoveredItem.year} 年退休資產分佈
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#38bdf8' }}>🌟 P90 (樂觀繁榮):</span>
+            <span style={{ color: '#38bdf8' }}>P90 (樂觀繁榮):</span>
             <span>NT$ {hoveredItem.p90.toLocaleString()}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#818cf8', fontWeight: 600 }}>🎯 P50 (中位數路徑):</span>
+            <span style={{ color: '#818cf8', fontWeight: 600 }}>P50 (中位數路徑):</span>
             <span style={{ fontWeight: 600, color: '#818cf8' }}>NT$ {hoveredItem.p50.toLocaleString()}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#f87171' }}>⚠️ P10 (悲觀極端):</span>
-            <span style={{ color: hoveredItem.p10 <= 0 ? '#ef4444' : '#e2e8f0' }}>
+            <span style={{ color: '#f87171' }}>P10 (悲觀極端):</span>
+            <span style={{ color: hoveredItem.p10 <= 0 ? '#f43f5e' : '#e2e8f0' }}>
               {hoveredItem.p10 <= 0 ? '已破產 (0)' : `NT$ ${hoveredItem.p10.toLocaleString()}`}
             </span>
           </div>

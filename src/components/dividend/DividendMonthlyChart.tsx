@@ -86,8 +86,8 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
 
   return (
     <div style={{ padding: '4px', display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '190px' }}>
-      <div style={{ fontWeight: 700, color: hasReceived ? '#34d399' : (hasPending ? '#f59e0b' : '#94a3b8'), borderBottom: '1px solid rgba(51,65,85,0.6)', paddingBottom: '4px' }}>
-        📅 {selectedYear} 年 {distribution.monthLabel} 股息明細
+      <div style={{ fontWeight: 700, color: hasReceived ? '#34d399' : (hasPending ? '#f59e0b' : '#94a3b8'), borderBottom: '1px solid var(--border-color)', paddingBottom: '4px' }}>
+        {selectedYear} 年 {distribution.monthLabel} 股息明細
       </div>
       {hasAnyData ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.75rem' }}>
@@ -95,7 +95,7 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
             <span style={{ color: '#94a3b8' }}>
               {dividendDisplayMode === 'GROSS' ? '應發毛額：' : '實領入帳：'}
             </span>
-            <b className="mono" style={{ color: hasReceived ? '#34d399' : '#64748b', fontVariantNumeric: 'tabular-nums' }}>
+            <b className="mono" style={{ color: hasReceived ? '#34d399' : '#82828b', fontVariantNumeric: 'tabular-nums' }}>
               NT$ {receivedVal.toLocaleString()}
             </b>
           </div>
@@ -122,8 +122,8 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
                 marginBottom: '2px',
               }}
             >
-              <div style={{ color: '#f59e0b', fontSize: '0.68rem', fontWeight: 600 }}>
-                ⏳ 待入帳標的清單：
+              <div style={{ color: '#f59e0b', fontSize: '0.75rem', fontWeight: 600 }}>
+                待入帳標的清單：
               </div>
               {distribution.pendingItems.map((item, pIdx) => {
                 const payDateStr = item.payDate ? item.payDate.slice(5) : '待定';
@@ -133,7 +133,7 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      fontSize: '0.68rem',
+                      fontSize: '0.75rem',
                       color: '#cbd5e1',
                     }}
                   >
@@ -149,7 +149,7 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
             </div>
           )}
           {hasPending && hasReceived && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(51,65,85,0.6)', paddingTop: '2px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(255, 255, 255, 0.12)', paddingTop: '2px' }}>
               <span style={{ color: '#38bdf8' }}>預期入帳總額：</span>
               <b className="mono" style={{ color: '#38bdf8', fontVariantNumeric: 'tabular-nums' }}>
                 NT$ {totalVal.toLocaleString()}
@@ -157,7 +157,7 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
             </div>
           )}
           {!hasReceived && hasPending && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(51,65,85,0.6)', paddingTop: '2px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed rgba(255, 255, 255, 0.12)', paddingTop: '2px' }}>
               <span style={{ color: '#38bdf8' }}>預期入帳總額：</span>
               <b className="mono" style={{ color: '#38bdf8', fontVariantNumeric: 'tabular-nums' }}>
                 NT$ {totalVal.toLocaleString()}
@@ -183,7 +183,7 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
             </span>
           </div>
           {targetMonthlyExpenseTwd > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(51,65,85,0.5)', paddingTop: '3px', marginTop: '2px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '3px', marginTop: '2px' }}>
               <span style={{ color: '#38bdf8' }}>生活費覆蓋率：</span>
               <b className="mono" style={{ color: meetsExpense ? '#34d399' : '#f59e0b', fontVariantNumeric: 'tabular-nums' }}>
                 {((totalVal / targetMonthlyExpenseTwd) * 100).toFixed(1)}%
@@ -231,7 +231,7 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
       style={{
         padding: '20px',
         borderRadius: '16px',
-        background: 'rgba(15, 23, 42, 0.85)',
+        background: '#111114',
         border: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
@@ -248,7 +248,7 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
             {selectedYear} 各月份現金流分佈 (1~12 月)
           </h3>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.74rem', color: '#94a3b8' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.75rem', color: '#94a3b8' }}>
           {targetMonthlyExpenseTwd > 0 && (
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38bdf8' }}>
               <Target size={13} />
@@ -264,7 +264,7 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
         style={{
           position: 'relative',
           height: '180px',
-          borderBottom: '1px solid rgba(51, 65, 85, 0.6)',
+          borderBottom: '1px solid var(--border-color)',
           paddingBottom: '8px',
           paddingTop: '20px',
         }}
@@ -288,9 +288,9 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
           >
             <span
               style={{
-                fontSize: '0.68rem',
+                fontSize: '0.75rem',
                 color: '#38bdf8',
-                background: 'rgba(15, 23, 42, 0.85)',
+                background: '#111114',
                 padding: '0 4px',
                 borderRadius: '4px',
                 transform: 'translateY(-50%)',
@@ -423,7 +423,7 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
                         maxWidth: '36px',
                         height: '6px',
                         borderRadius: '6px 6px 2px 2px',
-                        background: 'rgba(51, 65, 85, 0.3)',
+                        background: '#27272a',
                         cursor: 'pointer',
                         transition: 'all 0.3s ease',
                       }}
@@ -432,9 +432,9 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
                 </Tooltip>
                 <span
                   style={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     marginTop: '6px',
-                    color: hasReceived ? '#34d399' : (hasPending ? '#f59e0b' : '#64748b'),
+                    color: hasReceived ? '#34d399' : (hasPending ? '#f59e0b' : '#82828b'),
                     fontWeight: hasAnyData ? 700 : 500,
                   }}
                 >
@@ -446,10 +446,10 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
         </div>
       </div>
 
-      <div style={{ fontSize: '0.74rem', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-        <span>💡 提示：綠色代表已實領入帳，金黃色代表待入帳應收股利。滑鼠懸浮柱狀條可檢視三態細節與扣稅拆解。</span>
+      <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+        <span>提示：綠色代表已實領入帳，金黃色代表待入帳應收股利。滑鼠懸浮柱狀條可檢視三態細節與扣稅拆解。</span>
         {targetMonthlyExpenseTwd > 0 && (
-          <span style={{ color: '#38bdf8' }}>🎯 藍色虛線為每月 NT$ {targetMonthlyExpenseTwd.toLocaleString()} 生活開銷門檻</span>
+          <span style={{ color: '#38bdf8' }}>藍色虛線為每月 NT$ {targetMonthlyExpenseTwd.toLocaleString()} 生活開銷門檻</span>
         )}
       </div>
     </div>

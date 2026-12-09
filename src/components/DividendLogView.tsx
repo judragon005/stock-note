@@ -362,7 +362,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
         style={{
           padding: '16px 22px',
           borderRadius: '16px',
-          background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%)',
+          background: '#111114',
           border: '1px solid rgba(16, 185, 129, 0.35)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -395,7 +395,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
               </h2>
               <span
                 style={{
-                  fontSize: '0.74rem',
+                  fontSize: '0.75rem',
                   padding: '2px 8px',
                   borderRadius: '10px',
                   background: 'rgba(16, 185, 129, 0.2)',
@@ -409,7 +409,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
               {market !== 'ALL' && (
                 <span
                   style={{
-                    fontSize: '0.74rem',
+                    fontSize: '0.75rem',
                     padding: '2px 8px',
                     borderRadius: '10px',
                     background: 'rgba(59, 130, 246, 0.2)',
@@ -418,7 +418,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
                     fontWeight: 700,
                   }}
                 >
-                  {market === 'TW' ? '🇹🇼 台股市場' : '🇺🇸 美股市場'}
+                  {market === 'TW' ? 'TW 台股市場' : 'US 美股市場'}
                 </span>
               )}
             </div>
@@ -456,7 +456,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              background: 'rgba(19, 29, 49, 0.85)',
+              background: '#18181b',
               padding: '3px 6px',
               borderRadius: '10px',
               border: '1px solid var(--border-color)',
@@ -465,7 +465,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
             <button
               onClick={() => setSelectedYear((y) => y - 1)}
               style={{
-                background: 'rgba(51, 65, 85, 0.5)',
+                background: '#27272a',
                 border: 'none',
                 borderRadius: '6px',
                 padding: '5px 7px',
@@ -484,7 +484,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
             <button
               onClick={() => setSelectedYear((y) => y + 1)}
               style={{
-                background: 'rgba(51, 65, 85, 0.5)',
+                background: '#27272a',
                 border: 'none',
                 borderRadius: '6px',
                 padding: '5px 7px',
@@ -581,7 +581,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
         style={{
           padding: '20px 22px',
           borderRadius: '16px',
-          background: 'linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, rgba(15, 23, 42, 0.85) 100%)',
+          background: '#111114',
           border: '1px solid rgba(245, 158, 11, 0.35)',
           display: 'flex',
           flexDirection: 'column',
@@ -592,7 +592,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Clock size={18} color="#f59e0b" />
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#fef3c7' }}>
-              ⚡ 除息待入帳行事曆 (Receivable Dividends Pending Payment)
+              除息待入帳行事曆 (Receivable Dividends Pending Payment)
             </h3>
             <span style={{ fontSize: '0.75rem', color: '#fbbf24', fontWeight: 600 }}>
               ({activeReceivables.length} 筆待入帳)
@@ -600,7 +600,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
           </div>
           <span
             style={{
-              fontSize: '0.74rem',
+              fontSize: '0.75rem',
               padding: '3px 10px',
               borderRadius: '8px',
               background: 'rgba(245, 158, 11, 0.2)',
@@ -618,7 +618,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
             style={{
               padding: '28px 20px',
               textAlign: 'center',
-              background: 'rgba(15, 23, 42, 0.5)',
+              background: '#18181b',
               borderRadius: '12px',
               border: '1px dashed rgba(245, 158, 11, 0.3)',
               display: 'flex',
@@ -645,7 +645,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
                 <div
                   key={rec.id}
                   style={{
-                    background: 'rgba(15, 23, 42, 0.85)',
+                    background: '#18181b',
                     padding: '14px 16px',
                     borderRadius: '12px',
                     border: '1px solid rgba(245, 158, 11, 0.3)',
@@ -660,7 +660,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
                       <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>{rec.name}</span>
                       <span
                         style={{
-                          fontSize: '0.65rem',
+                          fontSize: '0.75rem',
                           padding: '1px 5px',
                           borderRadius: '4px',
                           background: rec.dateSource === 'OFFICIAL' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(56, 189, 248, 0.15)',
@@ -676,7 +676,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 12px', fontSize: '0.74rem', color: '#94a3b8' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 12px', fontSize: '0.75rem', color: '#94a3b8' }}>
                     <div>除息基準日: <b className="mono" style={{ color: '#ffffff' }}>{rec.exDate}</b></div>
                     <div>預計入帳日: <b className="mono" style={{ color: '#fbbf24' }}>{rec.payDate}</b></div>
                     <div>在庫股數: <b className="mono" style={{ color: '#ffffff' }}>{rec.sharesHeldOnExDate.toLocaleString()} 股</b></div>
@@ -698,7 +698,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
                           border: '1px solid rgba(16, 185, 129, 0.5)',
                           background: 'rgba(16, 185, 129, 0.2)',
                           color: '#34d399',
-                          fontSize: '0.72rem',
+                          fontSize: '0.75rem',
                           fontWeight: 700,
                           cursor: 'pointer',
                         }}
