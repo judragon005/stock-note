@@ -61,14 +61,14 @@ const FILL_STATUS_STYLE_MAP: Record<string, FillStatusStyle> = {
     border: '1px solid rgba(16, 185, 129, 0.4)',
   },
   UNFILLED: {
-    bg: 'rgba(239, 68, 68, 0.15)',
+    bg: 'rgba(244, 63, 94, 0.15)',
     color: '#f87171',
-    border: '1px solid rgba(239, 68, 68, 0.3)',
+    border: '1px solid rgba(244, 63, 94, 0.3)',
   },
   CLOSED_POSITION: {
-    bg: 'rgba(100, 116, 139, 0.2)',
+    bg: 'rgba(161, 161, 170, 0.18)',
     color: '#94a3b8',
-    border: '1px solid rgba(100, 116, 139, 0.4)',
+    border: '1px solid rgba(161, 161, 170, 0.35)',
   },
   PENDING_DATA: {
     bg: 'rgba(245, 158, 11, 0.15)',
@@ -142,7 +142,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
           padding: '20px',
           borderRadius: '16px',
           background: '#111114',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: '1px solid var(--border-color)',
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',
@@ -165,7 +165,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
                 background: '#18181b',
                 padding: '2px',
                 borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--border-color)',
               }}
             >
               <button
@@ -214,7 +214,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
                 gap: '5px',
                 padding: '4px 10px',
                 borderRadius: '8px',
-                border: showReconciliationPanel ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.08)',
+                border: showReconciliationPanel ? '1px solid #10b981' : '1px solid var(--border-color)',
                 background: showReconciliationPanel ? 'rgba(16, 185, 129, 0.2)' : '#18181b',
                 color: showReconciliationPanel ? '#34d399' : '#cbd5e1',
                 fontSize: '0.75rem',
@@ -239,7 +239,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
                 style={{
                   padding: '6px 12px 6px 30px',
                   background: '#18181b',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: '8px',
                   fontSize: '0.75rem',
                   color: '#ffffff',
@@ -262,13 +262,13 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
             padding: '8px 12px',
             borderRadius: '8px',
             background: '#18181b',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid var(--border-color)',
             fontSize: '0.75rem',
             color: '#cbd5e1',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', flex: 1 }}>
-            <span style={{ color: '#38bdf8', fontWeight: 700 }}>📌 統計口徑說明：本表為銀行已入帳實領流水</span>
+            <span style={{ color: '#38bdf8', fontWeight: 700 }}>統計口徑說明：本表為銀行已入帳實領流水</span>
             <span style={{ color: '#94a3b8' }}>
               （已到期並完成交割之正式入帳紀錄）。若有除息基準日已過、款項尚未撥入銀行之股票，請參閱上方「除息待入帳行事曆」；收到網銀通知時可一鍵轉化入帳。
             </span>
@@ -316,7 +316,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Clock size={16} color="#fbbf24" />
                 <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#fef3c7' }}>
-                  ⚡ 官方已發放·待核對入帳款項 (共 {dueReceivables.length} 筆已到期)
+                  官方已發放·待核對入帳款項 (共 {dueReceivables.length} 筆已到期)
                 </span>
                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                   （官方發放日已過，網銀確認入帳後請點擊「確認入帳」直接轉為正式交易）
@@ -417,7 +417,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#34d399' }}>
-                  📊 {selectedYear} 年度各標的券商對帳小計 (共 {reconciliationList.length} 檔)
+                  {selectedYear} 年度各標的券商對帳小計 (共 {reconciliationList.length} 檔)
                 </span>
                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                   (已依應發毛額排序 · 方便比對券商 APP 累積股利清單)
@@ -438,7 +438,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
                     background: '#18181b',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    border: '1px solid var(--border-color)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '4px',
@@ -474,7 +474,7 @@ export const DividendHistoryTable: React.FC<DividendHistoryTableProps> = ({
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8rem' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', color: '#94a3b8', background: '#18181b' }}>
+              <tr style={{ borderBottom: '1px solid var(--border-color)', color: '#94a3b8', background: '#18181b' }}>
                 <th style={{ padding: '10px 12px', fontWeight: 600 }}>入帳日期</th>
                 <th style={{ padding: '10px 12px', fontWeight: 600 }}>標的代碼 / 名稱</th>
                 <th style={{ padding: '10px 12px', fontWeight: 600, textAlign: 'right' }}>除息股數</th>

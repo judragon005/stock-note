@@ -38,7 +38,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
         padding: '20px',
         borderRadius: '16px',
         background: '#111114',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -63,7 +63,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
               background: '#18181b',
               padding: '2px',
               borderRadius: '8px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: '1px solid var(--border-color)',
             }}
           >
             <button
@@ -194,7 +194,7 @@ export const DividendTopContributorsCard: React.FC<DividendTopContributorsCardPr
         </div>
       </div>
 
-      <div style={{ fontSize: '0.75rem', color: '#82828b', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+      <div style={{ fontSize: '0.75rem', color: '#82828b', paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
         {rankMode === 'YEAR' ? `${selectedYear} 年度共 ${activeContributors.length} 檔標的貢獻` : `全歷史共 ${activeContributors.length} 檔標的貢獻`}
       </div>
     </div>

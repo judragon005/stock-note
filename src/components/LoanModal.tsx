@@ -196,7 +196,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
       }}
     >
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(168, 85, 247, 0.15)', border: '1px solid rgba(168, 85, 247, 0.3)', color: '#c084fc' }}>
               <ShieldAlert size={20} />
@@ -351,7 +351,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
               style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: '#38bdf8', fontSize: '0.85rem', outline: 'none' }}
             />
             <span style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px' }}>
-              💡 系統利息計算之起算點。若曾於特定日期還款或繳息，可於此校正以對齊真實起息日。
+              系統利息計算之起算點。若曾於特定日期還款或繳息，可於此校正以對齊真實起息日。
             </span>
           </div>
 
@@ -359,7 +359,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
           {parseFloat(principal) === 0 && (
             <div style={{ padding: '8px 12px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#34d399', marginBottom: '4px' }}>
-                ✅ 結清還款日 / 終止日 (已結清借貸)
+                結清還款日 / 終止日 (已結清借貸)
               </label>
               <input
                 type="date"
@@ -385,7 +385,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
                   style={{ accentColor: '#0ea5e9', marginTop: '2px' }}
                 />
                 <span>
-                  🏦 建立時自動於關聯帳戶記錄<b>借款撥款入帳 (LOAN_DISBURSEMENT)</b>
+                  建立時自動於關聯帳戶記錄<b>借款撥款入帳 (LOAN_DISBURSEMENT)</b>
                   <span style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
                     入帳金額為 +{currency === 'USD' ? '$' : 'NT$'} {parseFloat(principal) || 0}，日期對齊借款起日，確保現金帳本平衡。
                   </span>
@@ -400,7 +400,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
               style={{
                 padding: '14px',
                 borderRadius: '10px',
-                background: 'rgba(3, 7, 18, 0.6)',
+                background: '#09090b',
                 border: '1px solid rgba(168, 85, 247, 0.3)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -461,7 +461,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
               )}
 
               {/* 股票質押三大規費細項 (撥券費、設質費、手續費) */}
-              <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ paddingTop: '10px', borderTop: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Receipt size={14} /> 股票質押三大規費明細 (合計: NT$ {totalFees.toLocaleString()}):
@@ -523,7 +523,7 @@ export const LoanModal: React.FC<LoanModalProps> = ({
               </div>
 
               {/* 警戒線 */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', paddingTop: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', paddingTop: '8px', borderTop: '1px solid var(--border-color)' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '2px' }}>
                     追繳警戒線 (%)

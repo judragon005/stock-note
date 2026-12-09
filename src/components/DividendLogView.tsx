@@ -418,7 +418,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
                     fontWeight: 700,
                   }}
                 >
-                  {market === 'TW' ? '🇹🇼 台股市場' : '🇺🇸 美股市場'}
+                  {market === 'TW' ? 'TW 台股市場' : 'US 美股市場'}
                 </span>
               )}
             </div>
@@ -592,7 +592,7 @@ export const DividendLogView: React.FC<DividendLogViewProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Clock size={18} color="#f59e0b" />
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#fef3c7' }}>
-              ⚡ 除息待入帳行事曆 (Receivable Dividends Pending Payment)
+              除息待入帳行事曆 (Receivable Dividends Pending Payment)
             </h3>
             <span style={{ fontSize: '0.75rem', color: '#fbbf24', fontWeight: 600 }}>
               ({activeReceivables.length} 筆待入帳)

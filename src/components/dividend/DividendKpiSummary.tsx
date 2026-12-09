@@ -71,7 +71,7 @@ export const DividendKpiSummary: React.FC<DividendKpiSummaryProps> = ({
           <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#34d399', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Coins size={15} /> {selectedYear} 年度配息總額
           </span>
-          <div style={{ display: 'inline-flex', padding: '2px', background: '#18181b', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ display: 'inline-flex', padding: '2px', background: '#18181b', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
             <button
               onClick={() => onToggleDisplayMode('GROSS')}
               style={{
@@ -132,7 +132,7 @@ export const DividendKpiSummary: React.FC<DividendKpiSummaryProps> = ({
           <Tooltip
             content={
               <div style={{ padding: '4px', fontSize: '0.75rem', maxWidth: '280px', lineHeight: 1.45 }}>
-                💡 <b>券商對帳口徑 (Gross) vs 存摺實領 (Net)</b>：<br />
+                <b>券商對帳口徑 (Gross) vs 存摺實領 (Net)</b>：<br />
                 • <b>券商對帳 (應發毛額)</b>：吻合券商 APP 總額（未扣除健保補充保費與匯費）。<br />
                 • <b>存摺實領 (實領淨額)</b>：銀行實際入帳金額（{market === 'US' ? '已扣除 30% IRS 預扣稅' : market === 'TW' ? '已扣除 2.11% 二代健保與匯費' : '已扣除二代健保、匯費與 30% IRS 預扣稅'}）。
               </div>
@@ -217,7 +217,7 @@ export const DividendKpiSummary: React.FC<DividendKpiSummaryProps> = ({
             <Clock size={15} /> 待發放應收股利 (平滑中)
           </span>
           <span style={{ fontSize: '0.75rem', color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-            ⚡ 假性虧損平滑
+            假性虧損平滑
           </span>
         </div>
         <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#fcd34d', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>

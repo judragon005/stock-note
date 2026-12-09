@@ -43,7 +43,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
         padding: '20px',
         borderRadius: '16px',
         backgroundColor: '#111114',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--border-color)',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
         marginBottom: '20px',
       }}
@@ -111,7 +111,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                 background: '#18181b',
                 padding: '2px',
                 borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--border-color)',
               }}
             >
               <button
@@ -181,7 +181,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
           padding: '12px 16px',
           borderRadius: '12px',
           background: '#18181b',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: '1px solid var(--border-color)',
           marginBottom: isExpanded ? '16px' : '0',
         }}
       >
@@ -267,7 +267,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                       padding: '12px 16px',
                       borderRadius: '12px',
                       background: isToday
-                        ? 'rgba(239, 68, 68, 0.12)'
+                        ? 'rgba(244, 63, 94, 0.12)'
                         : isUrgent
                         ? 'rgba(245, 158, 11, 0.08)'
                         : '#18181b',
@@ -275,7 +275,7 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                         ? '1px solid rgba(244, 63, 94, 0.4)'
                         : isUrgent
                         ? '1px solid rgba(245, 158, 11, 0.3)'
-                        : '1px solid rgba(255, 255, 255, 0.08)',
+                        : '1px solid var(--border-color)',
                       flexWrap: 'wrap',
                       gap: '12px',
                     }}
@@ -291,13 +291,13 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                           fontSize: '12px',
                           fontWeight: 700,
                           background: isToday
-                            ? 'rgba(239, 68, 68, 0.25)'
+                            ? 'rgba(244, 63, 94, 0.25)'
                             : isUrgent
                             ? 'rgba(245, 158, 11, 0.2)'
                             : 'rgba(56, 189, 248, 0.15)',
                           color: isToday ? '#f87171' : isUrgent ? '#fbbf24' : '#38bdf8',
                           border: isToday
-                            ? '1px solid rgba(239, 68, 68, 0.5)'
+                            ? '1px solid rgba(244, 63, 94, 0.5)'
                             : isUrgent
                             ? '1px solid rgba(245, 158, 11, 0.4)'
                             : '1px solid rgba(56, 189, 248, 0.3)',
@@ -387,8 +387,8 @@ export const ExDividendRadarCard: React.FC<ExDividendRadarCardProps> = ({
                             fontSize: '12px',
                             padding: '1px 5px',
                             borderRadius: '4px',
-                            background: item.scheduleType === 'CONFIRMED' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
-                            border: item.scheduleType === 'CONFIRMED' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(148, 163, 184, 0.3)',
+                            background: item.scheduleType === 'CONFIRMED' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(161, 161, 170, 0.15)',
+                            border: item.scheduleType === 'CONFIRMED' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(161, 161, 170, 0.3)',
                             color: item.scheduleType === 'CONFIRMED' ? '#34d399' : '#94a3b8',
                           }}
                         >

@@ -13,7 +13,7 @@ export interface PendingSettlementCardProps {
 export function getCategoryBadge(type: string, category?: string) {
   const cat = category || type;
   if (cat === 'STOCK_BUY' || type === 'STOCK_BUY') {
-    return { label: '股票買進', color: '#f87171', bg: 'rgba(239, 68, 68, 0.15)', border: 'rgba(239, 68, 68, 0.35)' };
+    return { label: '股票買進', color: '#f87171', bg: 'rgba(244, 63, 94, 0.15)', border: 'rgba(244, 63, 94, 0.35)' };
   }
   if (cat === 'STOCK_SELL' || type === 'STOCK_SELL') {
     return { label: '股票賣出', color: '#34d399', bg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.35)' };
@@ -30,7 +30,7 @@ export function getCategoryBadge(type: string, category?: string) {
   if (cat === 'WITHDRAWAL' || type === 'WITHDRAWAL') {
     return { label: '資金提領', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', border: 'rgba(249, 115, 22, 0.35)' };
   }
-  return { label: '資金異動', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', border: 'rgba(148, 163, 184, 0.35)' };
+  return { label: '資金異動', color: '#94a3b8', bg: 'rgba(161, 161, 170, 0.15)', border: 'rgba(161, 161, 170, 0.35)' };
 }
 
 /**
@@ -38,7 +38,7 @@ export function getCategoryBadge(type: string, category?: string) {
  */
 export function getCountdownBadge(days: number) {
   if (days < 0) {
-    return { text: `逾期 ${Math.abs(days)} 天`, color: '#f87171', bg: 'rgba(239, 68, 68, 0.2)' };
+    return { text: `逾期 ${Math.abs(days)} 天`, color: '#f87171', bg: 'rgba(244, 63, 94, 0.2)' };
   }
   if (days === 0) {
     return { text: '今日到期', color: '#fbbf24', bg: 'rgba(245, 158, 11, 0.25)' };
@@ -46,7 +46,7 @@ export function getCountdownBadge(days: number) {
   if (days === 1) {
     return { text: '明日到期', color: '#60a5fa', bg: 'rgba(59, 130, 246, 0.2)' };
   }
-  return { text: `${days} 天後`, color: '#cbd5e1', bg: 'rgba(51, 65, 85, 0.5)' };
+  return { text: `${days} 天後`, color: '#cbd5e1', bg: '#27272a' };
 }
 
 /**
@@ -65,8 +65,8 @@ export const PendingSettlementCard: React.FC<PendingSettlementCardProps> = ({
   return (
     <div
       style={{
-        background: 'rgba(17, 17, 20, 0.65)',
-        border: '1px solid rgba(51, 65, 85, 0.5)',
+        background: '#111114',
+        border: '1px solid var(--border-color)',
         borderRadius: '10px',
         padding: '10px 14px',
         display: 'flex',
@@ -117,7 +117,7 @@ export const PendingSettlementCard: React.FC<PendingSettlementCardProps> = ({
       {/* 2. 中間：券商帳戶 + 備註說明 */}
       <div style={{ minWidth: 0, flex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0, maxWidth: '220px' }}>
-          <Building2 size={13} color="#64748b" />
+          <Building2 size={13} color="#82828b" />
           <span
             style={{
               fontSize: '0.82rem',

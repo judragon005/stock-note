@@ -222,11 +222,11 @@ export const CashTransactionModal: React.FC<CashTransactionModalProps> = ({
       contentStyle={{
         borderRadius: '18px',
         background: '#111114',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--border-color)',
       }}
     >
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#34d399' }}>
               <Landmark size={20} />
@@ -266,7 +266,7 @@ export const CashTransactionModal: React.FC<CashTransactionModalProps> = ({
               gap: '6px',
             }}
           >
-            <span>💡 此筆為股票/股息自動連動交易，修改實收金額後將同步更新原始紀錄與全域總淨值。</span>
+            <span>此筆為股票/股息自動連動交易，修改實收金額後將同步更新原始紀錄與全域總淨值。</span>
           </div>
         )}
 
@@ -326,7 +326,7 @@ export const CashTransactionModal: React.FC<CashTransactionModalProps> = ({
                           fontSize: '0.75rem',
                           fontWeight: isSelected ? 700 : 500,
                           background: isSelected ? 'rgba(59, 130, 246, 0.25)' : '#18181b',
-                          border: isSelected ? '1px solid #3b82f6' : '1px solid rgba(255, 255, 255, 0.08)',
+                          border: isSelected ? '1px solid #3b82f6' : '1px solid var(--border-color)',
                           color: isSelected ? '#ffffff' : '#94a3b8',
                           cursor: 'pointer',
                         }}
@@ -414,7 +414,7 @@ export const CashTransactionModal: React.FC<CashTransactionModalProps> = ({
               </div>
 
               {/* Settlement Date & Status Override */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px', background: '#18181b', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px', background: '#18181b', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                 <div>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', fontWeight: 600, color: '#60a5fa', marginBottom: '4px' }}>
                     <Clock size={12} /> 預計交割日 (可自訂覆寫)
@@ -438,8 +438,8 @@ export const CashTransactionModal: React.FC<CashTransactionModalProps> = ({
                     onChange={(e) => setSettlementStatus(e.target.value as 'PENDING' | 'SETTLED')}
                     style={{ width: '100%', padding: '6px 10px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', color: settlementStatus === 'PENDING' ? '#fbbf24' : '#34d399', fontSize: '0.82rem', fontWeight: 600, outline: 'none' }}
                   >
-                    <option value="SETTLED">✅ 已交割 (入帳/扣款)</option>
-                    <option value="PENDING">⏳ 待交割 (在途鎖定)</option>
+                    <option value="SETTLED">已交割 (入帳/扣款)</option>
+                    <option value="PENDING">待交割 (在途鎖定)</option>
                   </select>
                 </div>
               </div>
@@ -448,7 +448,7 @@ export const CashTransactionModal: React.FC<CashTransactionModalProps> = ({
             /* 換匯/調撥模式 */
             <>
               <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(59, 130, 246, 0.12)', border: '1px solid rgba(59, 130, 246, 0.3)', fontSize: '0.78rem', color: '#93c5fd' }}>
-                💡 跨帳戶換匯將同時生成一筆<b>轉出扣款</b>與一筆<b>轉入入帳</b>流水，支援記錄成交匯率與手續費。
+                跨帳戶換匯將同時生成一筆<b>轉出扣款</b>與一筆<b>轉入入帳</b>流水，支援記錄成交匯率與手續費。
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>

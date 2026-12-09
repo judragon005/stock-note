@@ -86,8 +86,8 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
 
   return (
     <div style={{ padding: '4px', display: 'flex', flexDirection: 'column', gap: '6px', minWidth: '190px' }}>
-      <div style={{ fontWeight: 700, color: hasReceived ? '#34d399' : (hasPending ? '#f59e0b' : '#94a3b8'), borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '4px' }}>
-        📅 {selectedYear} 年 {distribution.monthLabel} 股息明細
+      <div style={{ fontWeight: 700, color: hasReceived ? '#34d399' : (hasPending ? '#f59e0b' : '#94a3b8'), borderBottom: '1px solid var(--border-color)', paddingBottom: '4px' }}>
+        {selectedYear} 年 {distribution.monthLabel} 股息明細
       </div>
       {hasAnyData ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.75rem' }}>
@@ -123,7 +123,7 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
               }}
             >
               <div style={{ color: '#f59e0b', fontSize: '0.75rem', fontWeight: 600 }}>
-                ⏳ 待入帳標的清單：
+                待入帳標的清單：
               </div>
               {distribution.pendingItems.map((item, pIdx) => {
                 const payDateStr = item.payDate ? item.payDate.slice(5) : '待定';
@@ -183,7 +183,7 @@ export const MonthDividendTooltipContent: React.FC<MonthDividendTooltipContentPr
             </span>
           </div>
           {targetMonthlyExpenseTwd > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '3px', marginTop: '2px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '3px', marginTop: '2px' }}>
               <span style={{ color: '#38bdf8' }}>生活費覆蓋率：</span>
               <b className="mono" style={{ color: meetsExpense ? '#34d399' : '#f59e0b', fontVariantNumeric: 'tabular-nums' }}>
                 {((totalVal / targetMonthlyExpenseTwd) * 100).toFixed(1)}%
@@ -232,7 +232,7 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
         padding: '20px',
         borderRadius: '16px',
         background: '#111114',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -264,7 +264,7 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
         style={{
           position: 'relative',
           height: '180px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid var(--border-color)',
           paddingBottom: '8px',
           paddingTop: '20px',
         }}
@@ -447,9 +447,9 @@ export const DividendMonthlyChart: React.FC<DividendMonthlyChartProps> = ({
       </div>
 
       <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-        <span>💡 提示：綠色代表已實領入帳，金黃色代表待入帳應收股利。滑鼠懸浮柱狀條可檢視三態細節與扣稅拆解。</span>
+        <span>提示：綠色代表已實領入帳，金黃色代表待入帳應收股利。滑鼠懸浮柱狀條可檢視三態細節與扣稅拆解。</span>
         {targetMonthlyExpenseTwd > 0 && (
-          <span style={{ color: '#38bdf8' }}>🎯 藍色虛線為每月 NT$ {targetMonthlyExpenseTwd.toLocaleString()} 生活開銷門檻</span>
+          <span style={{ color: '#38bdf8' }}>藍色虛線為每月 NT$ {targetMonthlyExpenseTwd.toLocaleString()} 生活開銷門檻</span>
         )}
       </div>
     </div>

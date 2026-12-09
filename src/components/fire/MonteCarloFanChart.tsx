@@ -214,18 +214,18 @@ export const MonteCarloFanChart: React.FC<MonteCarloFanChartProps> = ({
           }}
         >
           <div style={{ fontWeight: 600, color: '#a5b4fc', marginBottom: '6px' }}>
-            🎲 第 {hoveredItem.year} 年退休資產分佈
+            第 {hoveredItem.year} 年退休資產分佈
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#38bdf8' }}>🌟 P90 (樂觀繁榮):</span>
+            <span style={{ color: '#38bdf8' }}>P90 (樂觀繁榮):</span>
             <span>NT$ {hoveredItem.p90.toLocaleString()}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#818cf8', fontWeight: 600 }}>🎯 P50 (中位數路徑):</span>
+            <span style={{ color: '#818cf8', fontWeight: 600 }}>P50 (中位數路徑):</span>
             <span style={{ fontWeight: 600, color: '#818cf8' }}>NT$ {hoveredItem.p50.toLocaleString()}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#f87171' }}>⚠️ P10 (悲觀極端):</span>
+            <span style={{ color: '#f87171' }}>P10 (悲觀極端):</span>
             <span style={{ color: hoveredItem.p10 <= 0 ? '#f43f5e' : '#e2e8f0' }}>
               {hoveredItem.p10 <= 0 ? '已破產 (0)' : `NT$ ${hoveredItem.p10.toLocaleString()}`}
             </span>

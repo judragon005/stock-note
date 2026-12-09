@@ -214,26 +214,26 @@ export const DRIPCompoundingChart: React.FC<DRIPCompoundingChartProps> = ({
           }}
         >
           <div style={{ fontWeight: 600, color: '#38bdf8', marginBottom: '6px' }}>
-            📅 第 {hoveredItem.year} 年預測對照
+            第 {hoveredItem.year} 年預測對照
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#10b981' }}>⚡ DRIP 總市值:</span>
+            <span style={{ color: '#10b981' }}>DRIP 總市值:</span>
             <span style={{ fontWeight: 600 }}>NT$ {hoveredItem.dripPortfolioValue.toLocaleString()}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#94a3b8' }}>領 提領總市值:</span>
+            <span style={{ color: '#94a3b8' }}>提領總市值:</span>
             <span>NT$ {hoveredItem.cashOutPortfolioValue.toLocaleString()}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '4px' }}>
-            <span style={{ color: '#fbbf24' }}>🚀 複利放大倍數:</span>
+            <span style={{ color: '#fbbf24' }}>複利放大倍數:</span>
             <span style={{ fontWeight: 600, color: '#fbbf24' }}>{hoveredItem.compoundingMultiplier}x</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
-            <span style={{ color: '#34d399' }}>💰 額外多賺資產:</span>
+            <span style={{ color: '#34d399' }}>額外多賺資產:</span>
             <span style={{ fontWeight: 600, color: '#34d399' }}>+NT$ {hoveredItem.wealthDeltaTwd.toLocaleString()}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginTop: '4px' }}>
-            <span style={{ color: '#93c5fd' }}>💵 預估月配現金流:</span>
+            <span style={{ color: '#93c5fd' }}>預估月配現金流:</span>
             <span>NT$ {hoveredItem.dripMonthlyIncomeNet.toLocaleString()}/月</span>
           </div>
         </div>

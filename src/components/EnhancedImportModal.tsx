@@ -10,6 +10,9 @@ import {
   Sparkles,
   Save,
   Layers,
+  AlertTriangle,
+  XCircle,
+  Package,
 } from 'lucide-react';
 import { BrokerAccount, TradeRecord, StockTrackerUnifiedArchiveV2 } from '../types/stock';
 import {
@@ -345,7 +348,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
             background: '#18181b',
             padding: '6px',
             borderRadius: '10px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid var(--border-color)',
           }}
         >
           <button
@@ -472,7 +475,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
               {/* Supported Brokers List Grid */}
               <div>
                 <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                  🏛️ 內建即插即用券商表頭指紋庫：
+                  內建即插即用券商表頭指紋庫：
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px' }}>
                   {Object.values(BUILTIN_BROKER_TEMPLATES).map((tpl) => (
@@ -480,7 +483,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                       key={tpl.id}
                       style={{
                         background: '#18181b',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        border: '1px solid var(--border-color)',
                         borderRadius: '8px',
                         padding: '8px 10px',
                         fontSize: '0.75rem',
@@ -509,7 +512,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                   background: '#18181b',
                   padding: '14px',
                   borderRadius: '10px',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid var(--border-color)',
                 }}
               >
                 <div>
@@ -553,14 +556,14 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
               <div
                 style={{
                   background: '#111114',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: '10px',
                   padding: '14px',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    🎯 欄位對齊映射 (CSV 來源欄位 ➔ 系統資料結構)
+                    欄位對齊映射 (CSV 來源欄位 ➔ 系統資料結構)
                   </span>
                   <button
                     onClick={handleSaveCustomTemplate}
@@ -574,15 +577,15 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
                   {[
-                    { key: 'date', label: '📅 交易日期 (必要)', required: true },
-                    { key: 'symbol', label: '🔤 標的代碼 (必要)', required: true },
-                    { key: 'type', label: '⚡ 交易類別 (買/賣/息)', required: true },
-                    { key: 'shares', label: '🔢 成交股數 (必要)', required: true },
-                    { key: 'price', label: '💲 成交單價 (必要)', required: true },
-                    { key: 'fee', label: '💸 手續費 (可選)', required: false },
-                    { key: 'tax', label: '🏛️ 稅費 (可選)', required: false },
-                    { key: 'name', label: '🏷️ 股票名稱 (可選)', required: false },
-                    { key: 'note', label: '📝 備註 (可選)', required: false },
+                    { key: 'date', label: '交易日期 (必要)', required: true },
+                    { key: 'symbol', label: '標的代碼 (必要)', required: true },
+                    { key: 'type', label: '交易類別 (買/賣/息)', required: true },
+                    { key: 'shares', label: '成交股數 (必要)', required: true },
+                    { key: 'price', label: '成交單價 (必要)', required: true },
+                    { key: 'fee', label: '手續費 (可選)', required: false },
+                    { key: 'tax', label: '稅費 (可選)', required: false },
+                    { key: 'name', label: '股票名稱 (可選)', required: false },
+                    { key: 'note', label: '備註 (可選)', required: false },
                   ].map((field) => {
                     const currentVal = (customMapping as any)[field.key] || '';
                     return (
@@ -629,9 +632,9 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '1rem' }}>📦</span>
+                      <Package size={16} color={unifiedArchive.isRedacted ? '#10b981' : '#f59e0b'} aria-hidden={true} />
                       <strong style={{ color: unifiedArchive.isRedacted ? '#10b981' : '#f59e0b', fontSize: '0.9rem' }}>
-                        系統全態封包 V2.0 ({unifiedArchive.isRedacted ? '🛡️ 安全脫敏版' : '⚠️ 完整遷移版'})
+                        系統全態封包 V2.0 ({unifiedArchive.isRedacted ? '安全脫敏版' : '完整遷移版'})
                       </strong>
                     </div>
                     <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
@@ -639,11 +642,11 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                     </span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '6px', fontSize: '0.78rem', color: '#cbd5e1' }}>
-                    <div>📊 交易：<strong>{unifiedArchive.metrics.totalTrades}</strong> 筆</div>
-                    <div>💰 現金流水：<strong style={{ color: '#10b981' }}>{unifiedArchive.metrics.totalCashTransactions}</strong> 筆</div>
-                    <div>🏦 券商帳戶：<strong>{unifiedArchive.metrics.totalAccounts}</strong> 組</div>
-                    <div>📑 借貸質押：<strong>{unifiedArchive.metrics.totalLoans}</strong> 筆</div>
-                    <div>📅 除權息事件：<strong>{unifiedArchive.metrics.totalCorporateActions}</strong> 筆</div>
+                    <div>交易：<strong>{unifiedArchive.metrics.totalTrades}</strong> 筆</div>
+                    <div>現金流水：<strong style={{ color: '#10b981' }}>{unifiedArchive.metrics.totalCashTransactions}</strong> 筆</div>
+                    <div>券商帳戶：<strong>{unifiedArchive.metrics.totalAccounts}</strong> 組</div>
+                    <div>借貸質押：<strong>{unifiedArchive.metrics.totalLoans}</strong> 筆</div>
+                    <div>除權息事件：<strong>{unifiedArchive.metrics.totalCorporateActions}</strong> 筆</div>
                   </div>
                 </div>
               )}
@@ -660,7 +663,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                     color: '#93c5fd',
                   }}
                 >
-                  ℹ️ <strong>舊式純交易檔 (V1.0 Legacy)</strong>：此檔案僅包含交易紀錄。匯入時將自動從交易反推生成交割金流，但不包含獨立手動現金帳與借貸合約。
+                  <strong>舊式純交易檔 (V1.0 Legacy)</strong>：此檔案僅包含交易紀錄。匯入時將自動從交易反推生成交割金流，但不包含獨立手動現金帳與借貸合約。
                 </div>
               )}
 
@@ -673,7 +676,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                   background: '#18181b',
                   padding: '12px',
                   borderRadius: '10px',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid var(--border-color)',
                 }}
               >
                 <div style={{ textAlign: 'center' }}>
@@ -707,7 +710,7 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                 style={{
                   maxHeight: '260px',
                   overflowY: 'auto',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid var(--border-color)',
                   borderRadius: '8px',
                   background: '#111114',
                 }}
@@ -739,16 +742,22 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                               ? 'rgba(16, 185, 129, 0.04)'
                               : isDup
                               ? 'rgba(245, 158, 11, 0.04)'
-                              : 'rgba(239, 68, 68, 0.08)',
+                              : 'rgba(244, 63, 94, 0.08)',
                           }}
                         >
                           <td style={{ padding: '8px' }}>
                             {isNew ? (
-                              <span style={{ color: '#10b981', fontWeight: 600 }}>✅ 全新</span>
+                              <span style={{ color: '#10b981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <CheckCircle2 size={12} aria-hidden={true} />全新
+                              </span>
                             ) : isDup ? (
-                              <span style={{ color: '#f59e0b', fontWeight: 600 }}>⚠️ 重複</span>
+                              <span style={{ color: '#f59e0b', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <AlertTriangle size={12} aria-hidden={true} />重複
+                              </span>
                             ) : (
-                              <span style={{ color: '#f43f5e', fontWeight: 600 }}>❌ 異常</span>
+                              <span style={{ color: '#f43f5e', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <XCircle size={12} aria-hidden={true} />異常
+                              </span>
                             )}
                           </td>
                           <td style={{ padding: '8px', fontFamily: 'monospace' }}>{t.date || '--'}</td>
@@ -763,15 +772,15 @@ export const EnhancedImportModal: React.FC<EnhancedImportModalProps> = ({
                                 fontSize: '0.75rem',
                                 background:
                                   t.type === 'BUY'
-                                    ? 'rgba(244, 63, 94, 0.15)'
+                                    ? 'var(--gain-bg)'
                                     : t.type === 'SELL'
-                                    ? 'rgba(16, 185, 129, 0.15)'
+                                    ? 'var(--loss-bg)'
                                     : 'rgba(59, 130, 246, 0.15)',
                                 color:
                                   t.type === 'BUY'
-                                    ? '#f43f5e'
+                                    ? 'var(--gain-color)'
                                     : t.type === 'SELL'
-                                    ? '#10b981'
+                                    ? 'var(--loss-color)'
                                     : '#60a5fa',
                               }}
                             >
