@@ -4,6 +4,9 @@ import {
   RAIL_COLLAPSED_STORAGE_KEY,
   resolveInitialRailCollapsed,
 } from './shellPreferences';
+
+declare const require: (id: string) => any;
+declare const __dirname: string;
 import { CarbonAppShell, buildOverflowActionItems } from './CarbonAppShell';
 import {
   assertActionSurfaceCoverage,
@@ -164,6 +167,19 @@ describe('Spec 0253 T03 / T12: CarbonAppShell 單軌與 18 項控制無損三層
       expect(html).not.toContain('🏦');
       expect(html).not.toContain('⚖️');
       expect(html).not.toContain('👁️');
+    });
+
+    it('行動版防水平溢位與指令面板寬度收斂契約 (.noir-shell overflow-x: clip & .noir-cmdk__input min-width: 0)', () => {
+      const fs = require('node:fs');
+      const path = require('node:path');
+      const css = fs.readFileSync(
+        path.resolve(__dirname, '..', '..', 'styles', 'noir-shell.css'),
+        'utf8'
+      );
+
+      expect(css).toMatch(/\.noir-shell\s*\{[^}]*overflow-x:\s*clip;/);
+      expect(css).toMatch(/\.noir-main\s*\{[^}]*overflow-x:\s*clip;/);
+      expect(css).toMatch(/\.noir-cmdk__input\s*\{[^}]*min-width:\s*0;/);
     });
   });
 });
