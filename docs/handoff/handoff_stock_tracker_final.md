@@ -1,7 +1,11 @@
 # 股票紀錄與分析儀 (Stock Tracker & Analyzer) - 專案全量交接手冊 (Final Handoff Dossier)
 
-> **交接產生時間**：2026-12-09 10:50 (UTC+8)  
+> **交接產生時間**：2026-12-14 13:30 (UTC+8)  
 > **當前最新里程碑**：
+> - **V10.1.0 主力戰情室正交作戰座艙重構與 TDCC 集保斷層自癒契約**（ADR 0254, Spec 0254, Issue #643, PR #644）：
+>   - **TDCC 斷層三層自癒閉環 (T1–T2)**：`market-freshness-service.cjs` 擴充 `detectTdccGapWeeks`（近 12 週覆蓋 `< 500` 檔偵測）並串接 `weekly-lakehouse-sync.cjs`、追趕同步與 NAS 排程自動觸發 `backfillPortfolioSeries`（含連續 3 次 `403/429` 熔斷、FinMind `FINMIND_TOKEN || FINMIND_API_KEY` 與雙路徑 `rateLimited` 標記）；新增受 `In-Flight Guard` 與 `AbortController` 保護之 `POST /api/market/tdcc-backfill/:symbol`；前端抽出 `startEnrichmentPolling`（`15.5s` 退避輪詢＋`SymbolRequestGuard` 防競態）與 `detectMissingTdccWeekDates`，於 `TdccDistributionCard` 顯示缺週日期、補齊中微狀態與「立即補齊」按鈕。
+>   - **正交作戰座艙（`22 → 10` 模組、`5 → 3` 頁籤）與 `M1` Noir 收斂 (T3–T6)**：在不變更 `aiForceDashboardEngine` 計分契約下，將綜合頁籤收斂為 `ZONE 01`（`M1` 主力總判 HUD ＋ `M2` 主 K 線共鳴中樞）、`ZONE 02`（`M3` 法人籌碼戰區、`M4` TDCC 自癒趨勢、`M5` 量價熱區、`M6` VWAP 成本）、`ZONE 03`（`M7` 月營收、`M8` 估值矩陣、`M9` 雙雷達健康表、`M10` 多空動能×隔日沖風控）及預設收合之 `ZONE 04` 抽屜；清零 `M1` 霓虹光暈與 `#94a3b8`、移除 13 個 `void` 死碼、抽出 `executeDashboardExportAction` 與 `buildReportOptions`；未觸碰舊子卡片歷史色票與 `HeaderMarketBar` 職責瘦身建檔於 [Debt 0071](../debts/0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md)。
+>   - **品質狀態**：後端測試 **13/13 通過**、前端與整合測試 **2,783/2,783 通過 (100% Passed / 333 個測試套件)**，TypeScript Strict 0 錯誤，生產打包 `npm run build` 100% 綠燈，全量文檔稽核 (`npm run lint:docs`) 100% 通過。
 > - **V10.0.0 Noir Keynote 零損三波段視覺收官 — 單軌曜石殼層 (`CarbonAppShell`)、V9 外殼物理退役、S14 設定中心單軌膠囊、全域棘輪鎖零與 `Debt 0070` 收斂**（ADR 0253, Spec 0253, Parent #621, Wave 3b #633）：
 >   - **Wave 0–3a 殼層與全站頁面歸一 (`#622`–`#632`)**：以 `CarbonAppShell`（48px 頂部工具列＋4 群組左軌導覽＋`Ctrl+K` Command Palette）無損承接 18 項動作表面與 14 個工作區；依序完成核心交易帳本與總覽（S01/S03/S04）、四大分析工作區與股息明細（S05–S09）及全站二次彈窗與健康／財報／匯出引擎（Wave 3a）之純淨 Obsidian `#09090B` + Carbon `#111114` 視覺歸一與語意縮排字級收斂。
 >   - **Wave 3b 契約終局收斂 (`#633`)**：物理刪除 `Header.tsx`、`WorkspaceTabs.tsx`、`Header.test.ts` 與 `?shell=v9` 雙軌降級旗標；將設定中心（S14）收斂為單軌頂部橫向 4 域分段膠囊並移除 `settings.css` 內 `:root { --cockpit-* }` 與 `220px` 雙側欄；同步將次級彈窗、健康／財報與 SVG／Canvas 匯出微字體與 Legacy Slate 歸零。
@@ -196,6 +200,9 @@
 
 | 規格編號 (PRD) | 架構決策紀錄 (ADR) | 本地票券目錄 (.scratch/) | 關聯 Issue / PR | 版本 | 核心主題 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [`Spec 0254`](file:///d:/APP/股票紀錄/docs/specs/0254-orthogonal-war-room-cockpit-and-tdcc-gap-self-healing-spec.md) | [`ADR 0254`](file:///d:/APP/股票紀錄/docs/adr/0254-orthogonal-war-room-cockpit-and-tdcc-gap-self-healing.md) | [`.scratch/v10.1.0-spec0254-orthogonal-war-room-tdcc-healing/issues/`](file:///d:/APP/股票紀錄/.scratch/v10.1.0-spec0254-orthogonal-war-room-tdcc-healing/issues/) | Issue #643 / PR #644 | V10.1.0 | 主力戰情室正交作戰座艙收斂 (`22 → 10` 模組、`5 → 3` 頁籤) 與 TDCC 集保斷層三層自癒契約 |
+| [`Spec 0253`](file:///d:/APP/股票紀錄/docs/specs/0253-v10-noir-keynote-zero-loss-three-wave-rollout-spec.md) | [`ADR 0253`](file:///d:/APP/股票紀錄/docs/adr/0253-v10-noir-keynote-shell-and-token-ratchet.md) | [`.scratch/v10.0.0-spec0253-noir-keynote/issues/`](file:///d:/APP/股票紀錄/.scratch/v10.0.0-spec0253-noir-keynote/issues/) | Issues #621–#633 / PR #634–#642 | V10.0.0 | Noir Keynote V10 全站 14 工作區與單軌曜石殼層三波段遷移、V9 外殼退役與全域棘輪鎖零 |
+| [`Spec 0252`](file:///d:/APP/股票紀錄/docs/specs/0252-settings-control-plane-reorg-and-obsidian-cockpit-spec.md) | [`ADR 0252`](file:///d:/APP/股票紀錄/docs/adr/0252-settings-control-plane-reorg-and-obsidian-cockpit.md) | [`.scratch/v9.34.0-spec0252-settings-control-plane/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.34.0-spec0252-settings-control-plane/issues/) | Issue #619 | V9.34.0 | 設定中心全域重組、全站備份白名單註冊表、單腦金鑰庫與暗艙控制平面 |
 | [`Spec 0251`](file:///d:/APP/股票紀錄/docs/specs/0251-isolated-key-vault-nas-perimeter-and-atomic-boot-storage-spec.md) | [`ADR 0251`](file:///d:/APP/股票紀錄/docs/adr/0251-isolated-key-vault-nas-perimeter-and-atomic-boot-storage.md) | [`.scratch/v9.33.0-spec0251-vault-perimeter-wave4/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.33.0-spec0251-vault-perimeter-wave4/issues/) | Issue #617 | V9.33.0 | 系統免疫強化 Wave 4（收官）：獨立加密 `vault.db`、NAS 認證邊界、原子儲存核心與 Code-Splitting 瘦身（69/69 清零） |
 | [`Spec 0250`](file:///d:/APP/股票紀錄/docs/specs/0250-viewport-overlay-kernel-ghost-tailwind-and-e2ee-passphrase-spec.md) | [`ADR 0250`](file:///d:/APP/股票紀錄/docs/adr/0250-viewport-overlay-kernel-ghost-tailwind-and-e2ee-passphrase.md) | [`.scratch/v9.32.0-spec0250-viewport-overlay-wave3/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.32.0-spec0250-viewport-overlay-wave3/issues/) | Issue #615 | V9.32.0 | 系統免疫強化 Wave 3：視口對話層作業系統、75 處幽靈 Tailwind 根除、E2EE 遮罩密碼原語與全站 23 顆彈窗收斂 |
 | [`Spec 0249`](file:///d:/APP/股票紀錄/docs/specs/0249-quant-indicator-ssot-resonance-hardening-and-ttm-cashflow-spec.md) | [`ADR 0249`](file:///d:/APP/股票紀錄/docs/adr/0249-quant-indicator-ssot-resonance-hardening-and-ttm-cashflow.md) | [`.scratch/v9.31.0-spec0249-quant-ssot-wave2/issues/`](file:///d:/APP/股票紀錄/.scratch/v9.31.0-spec0249-quant-ssot-wave2/issues/) | Issue #613 | V9.31.0 | 系統免疫強化 Wave 2：量化指標與稅費 SSOT 收斂、共鳴引擎四態檢傷解耦與 TTM 動態現金流學習 |
@@ -317,8 +324,10 @@
 
 ## 🛠️ 5. 技術債現況追蹤 (Technical Debts Status)
 
-依據專案規範與 [`docs/debts/README.md`](file:///d:/APP/股票紀錄/docs/debts/README.md)，截至 Spec 0253 Wave 3b (`#633`) 收官，全站已登錄架構技術債已達成 **70/70 100% 清零 (Open: 0 項)**：
+依據專案規範與 [`docs/debts/README.md`](file:///d:/APP/股票紀錄/docs/debts/README.md)，截至 Spec 0254 (`#643` / PR `#644`) 收官，全站已登錄架構技術債共 **71 項（70 項 `RESOLVED` / 1 項 `OPEN`）**：
 
+- **進行中 / 待排程技術債 (`OPEN`)**：
+  - `DEBT-0071`：[主力戰情室舊子卡片歷史色票清零、次要欄位與 HeaderMarketBar 職責瘦身](file:///d:/APP/股票紀錄/docs/debts/0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md)：`OPEN`（P3，彙整舊子卡片殘留色票/Emoji、`M1`/`M3`/`M10` 次要展示欄位、`HeaderMarketBar` 拆解與退場元件清理）。
 - **近期終局清零之架構技術債 (Recently Resolved)**：
   - `DEBT-0070`：[Noir 波段契約測試掃描器 DRY 收斂與行內炭黑卡片樣式語意化](file:///d:/APP/股票紀錄/docs/debts/0070-noir-wave-contract-scanner-dry-and-surface-class-consolidation.md)：`RESOLVED`（已於 Spec 0253 Wave 3b / `#633` 完成共用掃描器抽取並結案）。
   - `DEBT-0046`、`DEBT-0069`：`RESOLVED`（已於 Spec 0251 / ADR 0251 / `#617` 解決）。
@@ -333,10 +342,13 @@
 若新會話接手本專案，請依序執行以下標準作業：
 
 1. **確認當前工作分支與儲存庫狀態**：
-   - 確認位於分支 `main` 且與 `origin/main` 保持一致（`Working Tree Clean`），所有變更皆已通過 GitHub Actions CI 綠燈並 Squash and Merge（最新已交付至 Spec 0253 Wave 3b / `#633`）。
+   - 確認位於分支 `main` 且與 `origin/main` 保持一致（`Working Tree Clean`），所有變更皆已通過 GitHub Actions CI 綠燈並 Squash and Merge（最新已交付至 Spec 0254 / Issue `#643` / PR `#644`）。
 2. **日常驗證防線**：
-   - 接手前務必執行 `npm test`（確認 **333** 個測試套件、**2,772** 個測試 100% 綠燈）、`npm run test:backend`（確認 **13/13** 通過）、`npm run build`（確認 0 型別錯誤）與 `npm run lint:docs`（確認文檔與 Spec/ADR 1:1 對齊）。
-3. **工作流閉環準則**：
+   - 接手前務必執行 `npm test`（確認 **333** 個測試套件、**2,783** 個測試 100% 綠燈）、`npm run test:backend`（確認 **13/13** 通過）、`npm run build`（確認 0 型別錯誤）與 `npm run lint:docs`（確認文檔與 Spec/ADR 1:1 對齊）。
+3. **下一對話啟動模型路由建議（對齊 [`.agents/skills/README.md`](file:///d:/APP/股票紀錄/.agents/skills/README.md) 模型戰力矩陣）**：
+   - **若承接 `Debt 0071`（戰情室舊子卡片色票清零、次要欄位與 `HeaderMarketBar` 拆解）**：建議採用 **`Orchestrator (Gemini 4 Neon High)`** 進行多檔 UI 切片重構，或日常單檔微調採用 **`Gemini 4 Hydrogen (Medium)`**（`1×` 配額權重、高速收斂）。
+   - **若啟動全新跨模組重大需求 (`/grill-with-docs`)**：建議主視窗切換 **`Gemini 4 Carbon (Medium)`**（或 **`Gemini 4 Neon (High)`** 節省配額）搭配 **`flash`** 子代理進行跨檔偵測。
+4. **工作流閉環準則**：
    - 嚴格遵循工作流藍圖：`/grill-with-docs` ➔ `/to-spec` ➔ `/to-tickets` ➔ `/triage` ➔ `/tdd & /implement` ➔ `/code-review` ➔ `/handoff`。
 
 ### 建議後續技能 (Suggested Skills for Next Agent)

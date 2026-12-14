@@ -1,12 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { resolveDirectionalPalette } from '../../../constants/designTokens';
-import type { MainForceVerdictData } from '../../../types/aiForceDashboard';
+import type {
+  AiConfidenceData,
+  DecisionCoreData,
+  DynamicSignalsData,
+  MainForceVerdictData,
+} from '../../../types/aiForceDashboard';
 import type { ColorThemeMode, MarketType } from '../../../types/stock';
-import { Sparkles, Target, Zap, AlertTriangle, BarChart3, CheckCircle2, Scale, X } from 'lucide-react';
+import { Sparkles, Target, Zap, AlertTriangle, BarChart3, CheckCircle2, Scale, X, ChevronDown, ChevronUp } from 'lucide-react';
 import { TermTooltip } from '../../common/TermTooltip';
 
 export interface MainForceVerdictCardProps {
   data?: MainForceVerdictData;
+  decisionCore?: DecisionCoreData;
+  dynamicSignals?: DynamicSignalsData;
+  aiConfidence?: AiConfidenceData;
   colorTheme?: ColorThemeMode;
   market?: MarketType;
 }
@@ -516,10 +524,14 @@ export function parseVerdictMetrics(
 
 export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
   data,
+  decisionCore,
+  dynamicSignals,
+  aiConfidence,
   colorTheme,
   market = 'TW',
 }) => {
   const [showModal, setShowModal] = useState(false);
+  const [showConfidenceDetails, setShowConfidenceDetails] = useState(false);
   const isUs = market === 'US';
 
   useEffect(() => {
@@ -556,32 +568,56 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
     <div
       data-testid="main-force-verdict-card"
       style={{
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.07)',
-        borderRadius: '14px',
+        background: '#111114',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
+        borderRadius: '10px',
         padding: '16px 20px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         height: '100%',
         boxSizing: 'border-box',
-        gap: '10px',
-        boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
+        gap: '12px',
+        boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
         position: 'relative',
         overflowY: 'auto',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {/* 1. 頂部：標題與法人動作狀態徽章 */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* 1. 頂部：標題、AI 信心徽章與法人動作狀態按鈕 */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Sparkles size={16} strokeWidth={1.5} color="#a78bfa" />
+          <Sparkles size={16} strokeWidth={1.5} color="#ff7a1a" />
           <TermTooltip termId="mlpSemanticVerdict">
-            <h3 style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#f8fafc', letterSpacing: '0.2px', cursor: 'help' }}>
-              18 主力追蹤總評判 <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 500 }}>(MLP-AI)</span>
+            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#fafafa', letterSpacing: '0.2px', cursor: 'help' }}>
+              18 主力追蹤總評判 <span style={{ fontSize: '12px', color: '#82828b', fontWeight: 500 }}>(HUD司令台)</span>
             </h3>
           </TermTooltip>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {aiConfidence && (
+            <button
+              type="button"
+              data-testid="m1-confidence-toggle"
+              onClick={() => setShowConfidenceDetails((prev) => !prev)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '12px',
+                fontWeight: 700,
+                padding: '3px 10px',
+                borderRadius: '6px',
+                backgroundColor: '#18181b',
+                color: '#fafafa',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                cursor: 'pointer',
+              }}
+            >
+              <span>AI 信心 {aiConfidence.overallConfidence}%</span>
+              {showConfidenceDetails ? <ChevronUp size={12} color="#ff7a1a" /> : <ChevronDown size={12} color="#82828b" />}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowModal(!showModal)}
@@ -590,9 +626,9 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
               fontWeight: 700,
               padding: '3px 10px',
               borderRadius: '6px',
-              backgroundColor: 'rgba(56, 189, 248, 0.15)',
-              color: '#38bdf8',
-              border: '1px solid rgba(56, 189, 248, 0.4)',
+              backgroundColor: '#18181b',
+              color: '#ff7a1a',
+              border: '1px solid rgba(255, 122, 26, 0.45)',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
             }}
@@ -602,37 +638,71 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
         </div>
       </div>
 
-      {/* 2. 司令台旗艦佈局：直式三層垂直作戰甲板 (Spec 0242: 上：態勢與光譜 / 中：點位巨大化三聯看板 / 下：戰術與法人風控) */}
+      {/* 可展開 AI 信心維度明細 (吸收原 Card 14) */}
+      {aiConfidence && showConfidenceDetails && (
+        <div
+          data-testid="m1-confidence-details"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+            gap: '8px',
+            padding: '10px 12px',
+            borderRadius: '8px',
+            background: '#18181b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            fontSize: '12px',
+          }}
+        >
+          <div>
+            <span style={{ color: '#82828b' }}>模型準確度</span>
+            <div style={{ color: '#fafafa', fontWeight: 700 }}>{aiConfidence.modelAccuracy}%</div>
+          </div>
+          <div>
+            <span style={{ color: '#82828b' }}>資料完整度</span>
+            <div style={{ color: '#10b981', fontWeight: 700 }}>{aiConfidence.dataCompleteness}%</div>
+          </div>
+          <div>
+            <span style={{ color: '#82828b' }}>訊號穩定性</span>
+            <div style={{ color: '#fafafa', fontWeight: 700 }}>{aiConfidence.signalStability}%</div>
+          </div>
+          <div>
+            <span style={{ color: '#82828b' }}>策略適用度</span>
+            <div style={{ color: '#ff7a1a', fontWeight: 700 }}>{aiConfidence.strategyApplicability}%</div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. 司令台三欄旗艦佈局 (左翼態勢+光譜+XAI / 中核三聯點位+支壓 / 右翼戰術+部位風控) */}
       <div
         data-testid="verdict-central-grid"
-        data-layout="vertical-stack"
+        data-layout="trading-desk-3col"
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '14px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: '12px',
           alignItems: 'stretch',
           flex: 1,
         }}
       >
-        {/* === 上層：主力態勢、核心語意與作戰進度軸 === */}
+        {/* === 左翼：主力態勢、核心語意、光譜與 XAI 因果 === */}
         <div
           data-testid="market-context-panel"
           style={{
-            background: 'rgba(17, 17, 20, 0.55)',
+            background: '#18181b',
             border: `1px solid ${statusInfo.border}`,
-            borderRadius: '12px',
-            padding: '16px 18px',
+            borderRadius: '10px',
+            padding: '14px 16px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '12px',
+            gap: '10px',
             boxSizing: 'border-box',
           }}
         >
           {/* 語意核心大字標題與狀態燈號 */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '15px', color: '#cbd5e1', fontWeight: 800 }}>主力核心語意</span>
+              <span style={{ fontSize: '15px', color: '#a1a1aa', fontWeight: 800 }}>主力核心語意</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span
                   style={{
@@ -640,7 +710,6 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                     height: '9px',
                     borderRadius: '50%',
                     backgroundColor: statusInfo.color,
-                    boxShadow: `0 0 8px ${statusInfo.color}`,
                   }}
                 />
                 <span style={{ fontSize: '14px', color: statusInfo.color, fontWeight: 800 }}>
@@ -655,7 +724,6 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                   fontWeight: 900,
                   color: statusInfo.color,
                   letterSpacing: '1.2px',
-                  textShadow: `0 0 18px ${statusInfo.color}60`,
                   lineHeight: 1.1,
                 }}
               >
@@ -711,48 +779,54 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                   style={{
                     fontSize: '13.5px',
                     fontWeight: phase.isActive ? 800 : 500,
-                    color: phase.isActive ? phase.color : '#94a3b8',
+                    color: phase.isActive ? phase.color : '#82828b',
                     whiteSpace: 'nowrap',
                   }}
                 >
                   {phase.isActive && '★'}
                   {phase.label}
                 </span>
-                <span style={{ fontSize: '13px', color: phase.isActive ? '#f8fafc' : '#94a3b8', fontWeight: 600 }}>
+                <span style={{ fontSize: '13px', color: phase.isActive ? '#fafafa' : '#82828b', fontWeight: 600 }}>
                   {phase.action}
                 </span>
               </div>
             ))}
           </div>
 
-          {/* 語意深度因果微觀解析 */}
+          {/* 語意深度因果微觀解析 + XAI 總結 (吸收原 Card 02) */}
           <div
+            data-testid="executive-verdict-strip"
             style={{
-              fontSize: '14px',
-              lineHeight: 1.6,
-              color: '#e2e8f0',
-              background: 'rgba(255, 255, 255, 0.025)',
-              padding: '10px 14px',
+              fontSize: '13px',
+              lineHeight: 1.55,
+              color: '#a1a1aa',
+              background: '#111114',
+              padding: '10px 12px',
               borderRadius: '8px',
               borderLeft: `3px solid ${statusInfo.color}`,
             }}
           >
-            {playbook.marketContext}
+            <div style={{ color: '#fafafa', fontWeight: 600, marginBottom: decisionCore?.xaiExplanation ? '4px' : 0 }}>
+              {decisionCore?.xaiExplanation || playbook.marketContext}
+            </div>
+            {decisionCore?.xaiExplanation && (
+              <div style={{ fontSize: '12px', color: '#82828b' }}>{playbook.marketContext}</div>
+            )}
           </div>
         </div>
 
-        {/* === 中層：實戰點位三聯巨大看板 (Stop-Loss / Target / R:R) === */}
+        {/* === 中核：實戰點位三聯看板 (Stop-Loss / Target / R:R) + 支撐壓力區間 === */}
         <div
           data-testid="action-playbook-panel"
           style={{
-            background: 'rgba(17, 17, 20, 0.65)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '12px',
-            padding: '16px 18px',
+            background: '#18181b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: '10px',
+            padding: '14px 16px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '12px',
+            gap: '10px',
             boxSizing: 'border-box',
           }}
         >
@@ -865,6 +939,111 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
             </div>
           </div>
 
+          {/* 支撐/壓力區間與零流失量化決策摘要 (吸收原 Card 02 + Card 12 全欄位) */}
+          {(decisionCore || dynamicSignals) && (
+            <div
+              data-testid="m1-zero-loss-signals"
+              style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}
+            >
+              {decisionCore?.settlementNotice && (
+                <div
+                  style={{
+                    padding: '4px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(245, 158, 11, 0.12)',
+                    border: '1px solid rgba(245, 158, 11, 0.3)',
+                    color: '#fbbf24',
+                  }}
+                >
+                  {decisionCore.settlementNotice}
+                </div>
+              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                {decisionCore && (
+                  <>
+                    <span
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        background: '#111114',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        color: '#a1a1aa',
+                      }}
+                    >
+                      支撐區{' '}
+                      <strong style={{ color: '#fafafa' }}>
+                        {decisionCore.supportRange[0].toLocaleString()} ~ {decisionCore.supportRange[1].toLocaleString()}
+                      </strong>
+                    </span>
+                    <span
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        background: '#111114',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        color: '#a1a1aa',
+                      }}
+                    >
+                      壓力區{' '}
+                      <strong style={{ color: '#fafafa' }}>
+                        {decisionCore.resistanceRange[0].toLocaleString()} ~ {decisionCore.resistanceRange[1].toLocaleString()}
+                      </strong>
+                    </span>
+                    <span style={{ color: '#82828b' }}>
+                      趨勢 <strong style={{ color: '#fafafa' }}>{decisionCore.trendJudgement}</strong> · 短線{' '}
+                      <strong style={{ color: '#fafafa' }}>{decisionCore.shortTermState}</strong> · 籌碼{' '}
+                      <strong style={{ color: '#fafafa' }}>{decisionCore.chipStructure}</strong> · 主力{' '}
+                      <strong style={{ color: '#fafafa' }}>{decisionCore.mainForceAction}</strong> · 週期{' '}
+                      <strong style={{ color: '#a1a1aa' }}>{decisionCore.riskHorizonDays}</strong>
+                    </span>
+                    {decisionCore.warningBadgeText && (
+                      <span
+                        style={{
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(245, 158, 11, 0.14)',
+                          color: '#fbbf24',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {decisionCore.warningBadgeText}
+                      </span>
+                    )}
+                  </>
+                )}
+                {dynamicSignals && (
+                  <>
+                    {dynamicSignals.compositeScore !== undefined && (
+                      <span style={{ color: '#a1a1aa' }}>
+                        綜合分 <strong style={{ color: '#ff7a1a' }}>{dynamicSignals.compositeScore}</strong> (
+                        {dynamicSignals.verdictLabel})
+                      </span>
+                    )}
+                    {dynamicSignals.vwapBiasStdText && (
+                      <span style={{ color: '#a1a1aa' }}>VWAP {dynamicSignals.vwapBiasStdText}</span>
+                    )}
+                    {dynamicSignals.keySupportPrice !== undefined && (
+                      <span style={{ color: '#82828b' }}>
+                        防守 <strong style={{ color: '#fafafa' }}>{dynamicSignals.keySupportPrice.toLocaleString()}</strong>
+                      </span>
+                    )}
+                    {dynamicSignals.keyPressurePrice !== undefined && (
+                      <span style={{ color: '#82828b' }}>
+                        轉強 <strong style={{ color: '#fafafa' }}>{dynamicSignals.keyPressurePrice.toLocaleString()}</strong>
+                      </span>
+                    )}
+                    {dynamicSignals.regulatoryBadge && (
+                      <span style={{ color: '#f43f5e', fontWeight: 700 }}>{dynamicSignals.regulatoryBadge}</span>
+                    )}
+                    {dynamicSignals.brokerMarginAlert && (
+                      <span style={{ color: '#fbbf24', fontWeight: 700 }}>{dynamicSignals.brokerMarginAlert}</span>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* 即時收盤、VWAP 與乖離指標膠囊 */}
           {metricCapsules.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -875,15 +1054,15 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '5px 10px',
+                    padding: '4px 8px',
                     borderRadius: '6px',
-                    background: 'rgba(255, 255, 255, 0.04)',
+                    background: '#111114',
                     border: '1px solid rgba(255, 255, 255, 0.08)',
-                    fontSize: '13.5px',
+                    fontSize: '12px',
                   }}
                 >
-                  <span style={{ color: '#94a3b8' }}>{m.label}:</span>
-                  <span style={{ color: m.color || '#38bdf8', fontWeight: 700, fontFamily: 'monospace' }}>
+                  <span style={{ color: '#82828b' }}>{m.label}:</span>
+                  <span style={{ color: m.color || '#fafafa', fontWeight: 700, fontFamily: 'monospace' }}>
                     {m.value}
                   </span>
                 </div>
@@ -892,34 +1071,34 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
           )}
         </div>
 
-        {/* === 下層：戰術指令、法人部位管理與失效門檻 === */}
+        {/* === 右翼：戰術指令、動態建議、法人部位管理與失效門檻 === */}
         <div
           style={{
-            background: 'rgba(17, 17, 20, 0.55)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '12px',
-            padding: '16px 18px',
+            background: '#18181b',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: '10px',
+            padding: '14px 16px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '12px',
+            gap: '10px',
             boxSizing: 'border-box',
           }}
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc', letterSpacing: '0.3px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <Zap size={16} strokeWidth={1.5} color="#fbbf24" />
+              <span style={{ fontSize: '14px', fontWeight: 800, color: '#fafafa', letterSpacing: '0.3px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <Zap size={15} strokeWidth={1.5} color="#ff7a1a" />
                 戰術執行指令
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '13.5px', color: '#94a3b8' }}>部位上限</span>
+                <span style={{ fontSize: '12px', color: '#82828b' }}>部位上限</span>
                 <span
                   style={{
-                    fontSize: '13.5px',
+                    fontSize: '12px',
                     fontWeight: 800,
                     color: '#34d399',
-                    background: 'rgba(16, 185, 129, 0.15)',
+                    background: 'rgba(16, 185, 129, 0.14)',
                     padding: '2px 8px',
                     borderRadius: '5px',
                     border: '1px solid rgba(16, 185, 129, 0.3)',
@@ -931,17 +1110,22 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
             </div>
             <div
               style={{
-                fontSize: '16px',
+                fontSize: '14px',
                 fontWeight: 700,
-                color: '#f8fafc',
+                color: '#fafafa',
                 lineHeight: 1.55,
-                background: 'rgba(255, 255, 255, 0.03)',
-                padding: '12px 14px',
+                background: '#111114',
+                padding: '10px 12px',
                 borderRadius: '8px',
-                borderLeft: '3px solid #38bdf8',
+                borderLeft: '3px solid #ff7a1a',
               }}
             >
-              {playbook.executionDirective}
+              <div>{playbook.executionDirective}</div>
+              {dynamicSignals?.actionableAdvice && (
+                <div style={{ marginTop: '6px', fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>
+                  {dynamicSignals.actionableAdvice}
+                </div>
+              )}
             </div>
           </div>
 
@@ -989,8 +1173,8 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
           {/* 標題列 */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <BarChart3 size={14} strokeWidth={1.5} color="#38bdf8" />
-              <strong style={{ fontSize: '13px', color: '#f8fafc', letterSpacing: '0.2px' }}>
+              <BarChart3 size={14} strokeWidth={1.5} color="#ff7a1a" />
+              <strong style={{ fontSize: '13px', color: '#fafafa', letterSpacing: '0.2px' }}>
                 量化研判深度指南 (Quant Deep-Dive)
               </strong>
             </div>
@@ -1000,7 +1184,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#94a3b8',
+                color: '#82828b',
                 fontSize: '15px',
                 cursor: 'pointer',
                 padding: '2px 6px',
@@ -1015,7 +1199,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
 
           {/* 1. 5 態主力作戰門檻對照表 */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 700, color: '#38bdf8' }}>
+            <div style={{ fontSize: '12px', fontWeight: 700, color: '#ff7a1a' }}>
               ▌ 5 態主力作戰門檻對照表
             </div>
             <div
@@ -1044,11 +1228,11 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                   <span style={{ color: item.color, fontWeight: 700 }}>
                     {item.phase}
                   </span>
-                  <div style={{ color: '#cbd5e1', lineHeight: 1.3 }}>
-                    <div style={{ fontFamily: 'monospace', color: '#e2e8f0', fontSize: '12px' }}>
+                  <div style={{ color: '#a1a1aa', lineHeight: 1.3 }}>
+                    <div style={{ fontFamily: 'monospace', color: '#fafafa', fontSize: '12px' }}>
                       {item.quantRule}
                     </div>
-                    <div style={{ color: '#94a3b8', fontSize: '12px' }}>
+                    <div style={{ color: '#82828b', fontSize: '12px' }}>
                       {item.roleAction}
                     </div>
                   </div>
@@ -1073,7 +1257,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
               {liquidity.isLowLiquidity ? <AlertTriangle size={12} strokeWidth={1.5} /> : <CheckCircle2 size={12} strokeWidth={1.5} />}
               <span>{liquidity.badge}</span>
             </div>
-            <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.4 }}>
+            <div style={{ fontSize: '12px', color: '#a1a1aa', lineHeight: 1.4 }}>
               {liquidity.desc}
             </div>
           </div>
@@ -1082,7 +1266,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
           <div
             style={{
               fontSize: '12px',
-              color: '#94a3b8',
+              color: '#82828b',
               lineHeight: 1.4,
               borderTop: '1px solid rgba(255, 255, 255, 0.06)',
               paddingTop: '6px',

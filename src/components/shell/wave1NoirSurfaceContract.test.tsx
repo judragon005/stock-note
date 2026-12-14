@@ -134,12 +134,12 @@ describe('Spec 0253 Wave 1 — Noir Keynote 表面零債與渲染契約 (T05 / T
       expect(debt.micro).toEqual([]);
     });
 
-    it('主力戰情室維持 Layer 6 雙欄大視野門檻 minmax(440px, 1fr)', () => {
+    it('主力戰情室維持正交 2×2 雙欄大視野門檻 minmax(440px, 1fr)', () => {
       const src = fs.readFileSync(
         path.join(ROOT, 'src/components/aiForceDashboard/AiForceDashboardView.tsx'),
         'utf8'
       );
-      expect(src).toContain('data-layer="6-energy-sentiment"');
+      expect(src).toContain('data-layer="zone02-chips-cost"');
       expect(src).toContain('minmax(440px, 1fr)');
     });
   });

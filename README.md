@@ -3,7 +3,7 @@
 一個專為台股與美股投資人打造的現代化多資產記帳、視覺化資產配置與即時公司行動分析系統。
 
 [![GitHub CI](https://github.com/judragon005/stock-note/actions/workflows/ci.yml/badge.svg)](https://github.com/judragon005/stock-note/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Vitest-2772%2F2772%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
+[![Tests](https://img.shields.io/badge/Vitest-2783%2F2783%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-blue)](https://github.com/judragon005/stock-note)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -12,7 +12,12 @@
 
 ## ✨ 核心特色與功能 (Key Features)
 
-### 1. V10 Noir Keynote 零損三波段收官：全域視覺棘輪鎖零、V9 外殼物理退役、S14 單軌設定中心與 Debt 0070 清零 (`Spec 0253`) *(V10.0.0 最新發布 / Spec #0253 / ADR #0253 / Issues #621–#633)*
+### 1. 主力戰情室正交作戰座艙重構與 TDCC 集保斷層自癒契約 (`Spec 0254`) *(V10.1.0 最新發布 / Spec #0254 / ADR #0254 / Issue #643 / PR #644)*
+
+- **TDCC 集保斷層三層自癒閉環**：`market-freshness-service.cjs` 擴充 `detectTdccGapWeeks`（近 12 週覆蓋 `< 500` 檔結構性漏週偵測）並串接 `weekly-lakehouse-sync.cjs`、追趕同步與 NAS 排程自動觸發 `backfillPortfolioSeries`（含連續 3 次 `403/429` 熔斷＋FinMind `FINMIND_TOKEN || FINMIND_API_KEY` 相容與限流標記）；新增 `POST /api/market/tdcc-backfill/:symbol` 受控單檔補齊端點；前端以 `startEnrichmentPolling`（`15.5s` 退避輪詢＋`SymbolRequestGuard` 防競態）與 `TdccDistributionCard` 缺週標註／補齊中狀態／手動觸發鈕達成零假數據自癒。
+- **正交作戰座艙（`22 → 10` 模組、`5 → 3` 頁籤）**：保留 `aiForceDashboardEngine` 計分契約零變更，收斂 `HeaderMarketBar` 快捷 Prompt／7 步投研／匯出下拉選單（`executeDashboardExportAction`）與 `TaskViewsSwitcher` 3 大頁籤（`RawDataView` 新增 TDCC 週頻稽核表），重組 `ZONE 01–03`（`M1–M10`）與預設收合之 `ZONE 04` 抽屜；未觸碰舊子卡片歷史色票與 `HeaderMarketBar` 瘦身建檔於 [`docs/debts/0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md`](docs/debts/0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md)。
+
+### 2. V10 Noir Keynote 零損三波段收官：全域視覺棘輪鎖零、V9 外殼物理退役、S14 單軌設定中心與 Debt 0070 清零 (`Spec 0253`) *(V10.0.0 / Spec #0253 / ADR #0253 / Issues #621–#633)*
 
 - **單軌曜石殼層與 V9 物理退役 (`CarbonAppShell` & `#633`)**：確立 Obsidian `#09090B` + Carbon `#111114` 單軌外殼（48px 頂部狀態控制列、4 群組左導覽軌於 $\le 1280\text{px}$ 自動收合、`Ctrl+K` 指令面板、18 項動作表面全覆蓋無損保留）；正式物理刪除 `Header.tsx`、`WorkspaceTabs.tsx` 與 `?shell=v9` 雙軌降級旗標。
 - **S14 設定中心單軌膠囊收斂 (`settings.css`)**：廢除 `:root { --cockpit-* }` 冗餘別名直連全域 Noir Token，將設定導覽收斂為永久單軌頂部橫向 4 域分段膠囊，徹底消除雙側欄與 `220px` 硬編碼衝突。

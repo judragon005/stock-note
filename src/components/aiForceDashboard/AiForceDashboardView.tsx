@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Radio, SatelliteDish } from 'lucide-react';
+import { ChevronDown, ChevronRight, Radio, SatelliteDish, Sparkles } from 'lucide-react';
 import {
   MarketType,
   HoldingPosition,
@@ -23,6 +23,7 @@ import { fetchStockQuote } from '../../engine/priceFetcher';
 import {
   loadSymbolDispositionStatus,
   loadSymbolFullLakehouseData,
+  requestManualTdccBackfill,
 } from '../../engine/marketCacheLoader';
 import { logger } from '../../utils/logger';
 import { HeaderMarketBar } from './HeaderMarketBar';
@@ -31,28 +32,18 @@ import { TechnicalResonanceCard } from './cards/TechnicalResonanceCard';
 import { aggregateCandlesToTimeframe, type KlineTimeframe } from '../../engine/klineAggregationEngine';
 import { buildTechnicalResonance } from '../../engine/technicalResonanceEngine';
 import type { SubchartIndicatorMode } from '../../types/aiForceDashboard';
-import { AiDecisionCoreCard } from './cards/AiDecisionCoreCard';
-import { MultiDimensionRadarCard } from './cards/MultiDimensionRadarCard';
 import { VolumeProfileCard } from './cards/VolumeProfileCard';
-import { RiskSpiderCard } from './cards/RiskSpiderCard';
 import { ForecastConeCard } from './cards/ForecastConeCard';
 import { VwapCostStructureCard } from './cards/VwapCostStructureCard';
-import { InstitutionalFlowCard } from './cards/InstitutionalFlowCard';
-import { DayTradeRiskCard } from './cards/DayTradeRiskCard';
-import { HealthSummaryCard } from './cards/HealthSummaryCard';
-import { DynamicSignalsCard } from './cards/DynamicSignalsCard';
-import { AiConfidenceCard } from './cards/AiConfidenceCard';
-import { EnergySentimentTwinCard } from './cards/EnergySentimentTwinCard';
 import { ValuationMetricsCard } from './cards/ValuationMetricsCard';
-import { ChipsSummaryCard } from './cards/ChipsSummaryCard';
-import { ForceDistributionCard } from './cards/ForceDistributionCard';
-import { BullBearStrengthCard } from './cards/BullBearStrengthCard';
 import { MainForceVerdictCard } from './cards/MainForceVerdictCard';
 import { TdccDistributionCard } from './cards/TdccDistributionCard';
 import { MonthlyRevenueCard } from './cards/MonthlyRevenueCard';
-import { HeaderExportBar } from './HeaderExportBar';
+import { InstitutionalChipsDeckCard } from './cards/InstitutionalChipsDeckCard';
+import { DualRadarHealthCard } from './cards/DualRadarHealthCard';
+import { MomentumDayTradeCard } from './cards/MomentumDayTradeCard';
 import { TaskViewsSwitcher } from './TaskViewsSwitcher';
-import { TechnicalAlertsView, KdMaView, MacdView, RawDataView } from './TaskPanels';
+import { TechnicalAlertsView, RawDataView } from './TaskPanels';
 import { resolveOfficialSecurityName } from '../../engine/stockNameResolver';
 import { EquityDeepDiveModal } from '../equityDeepDive/EquityDeepDiveModal';
 import { useMarketCatchupSync } from '../../hooks/useMarketCatchupSync';
@@ -61,8 +52,15 @@ import { WarRoomPromptCard } from './WarRoomPromptCard';
 import { createWarRoomPromptDigest } from '../../engine/aiForcePromptAdapter';
 import { loadOrFetchFinancialReport } from '../../engine/financialReportService';
 
+/**
+ * 背景增量補齊受控退避輪詢序列 (Spec 0254 T2)
+ * 總覆蓋 15.5 秒，完整包覆後端 ON_DEMAND_BG_MAX_MS (15 秒) 背景補齊時窗
+ */
+export const ENRICHMENT_POLL_DELAYS_MS = [1500, 2500, 3500, 4000, 4000] as const;
+
 export interface SymbolRequestGuard {
   next: () => number;
+  current: () => number;
   isCurrent: (requestId: number) => boolean;
 }
 
@@ -76,8 +74,60 @@ export function createSymbolRequestGuard(): SymbolRequestGuard {
       latestId += 1;
       return latestId;
     },
+    current: () => latestId,
     isCurrent: (requestId: number) => requestId === latestId,
   };
+}
+
+/**
+ * Spec 0254 T2: 受控退避輪詢排程器，涵蓋 15.5s 後端補齊視窗並支援切換標的即時中止
+ */
+export function startEnrichmentPolling({
+  delaysMs = ENRICHMENT_POLL_DELAYS_MS,
+  isActive,
+  onTick,
+  onComplete,
+}: {
+  delaysMs?: readonly number[];
+  isActive: () => boolean;
+  onTick: (attemptIdx: number) => Promise<boolean>;
+  onComplete: () => void;
+}): () => void {
+  let timerId: ReturnType<typeof setTimeout> | null = null;
+  let cancelled = false;
+
+  const cancel = () => {
+    cancelled = true;
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  };
+
+  const scheduleNext = (attemptIdx: number) => {
+    if (cancelled || !isActive() || attemptIdx >= delaysMs.length) {
+      if (!cancelled && isActive()) onComplete();
+      return;
+    }
+    timerId = setTimeout(async () => {
+      timerId = null;
+      if (cancelled || !isActive()) return;
+      try {
+        const shouldContinue = await onTick(attemptIdx);
+        if (cancelled || !isActive()) return;
+        if (shouldContinue && attemptIdx + 1 < delaysMs.length) {
+          scheduleNext(attemptIdx + 1);
+        } else {
+          onComplete();
+        }
+      } catch {
+        if (!cancelled && isActive()) onComplete();
+      }
+    }, delaysMs[attemptIdx]);
+  };
+
+  scheduleNext(0);
+  return cancel;
 }
 
 export interface AiForceDashboardViewProps {
@@ -104,8 +154,24 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<AiForceTaskTabKey>('TASK_1_COMPREHENSIVE');
   const [isDeepDiveOpen, setIsDeepDiveOpen] = useState(false);
+  const [isAdvancedDrawerOpen, setIsAdvancedDrawerOpen] = useState(false);
   const [macroMaintenanceRatio, setMacroMaintenanceRatio] = useState<number | undefined>(undefined);
+  const [isTdccBackfilling, setIsTdccBackfilling] = useState(false);
   const requestGuardRef = useRef(createSymbolRequestGuard());
+  const pollCancelRef = useRef<(() => void) | null>(null);
+  const advancedDrawerRef = useRef<HTMLDivElement | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (pollCancelRef.current) {
+        pollCancelRef.current();
+        pollCancelRef.current = null;
+      }
+    };
+  }, []);
   const [report, setReport] = useState<AiForceDashboardReport>(
     () =>
       initialReport ||
@@ -135,7 +201,12 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
 
   const loadDataForSymbol = async (targetSymbol: string, targetMarket: MarketType) => {
     const requestId = requestGuardRef.current.next();
+    if (pollCancelRef.current) {
+      pollCancelRef.current();
+      pollCancelRef.current = null;
+    }
     setIsLoading(true);
+    setIsTdccBackfilling(false);
     setSymbol(targetSymbol);
     setMarket(targetMarket);
     setMacroMaintenanceRatio(undefined);
@@ -270,6 +341,29 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
         candles = res?.candles || [];
       }
 
+      const buildReportOptions = (
+        statusTag: 'NORMAL' | 'ATTENTION' | 'DISPOSITION' | undefined,
+        override?: Partial<GenerateReportOptions>
+      ): GenerateReportOptions => ({
+        statusTag,
+        currency: targetMarket === 'US' ? 'USD' : 'TWD',
+        volumeUnit: targetMarket === 'US' ? '股' : '張',
+        marginData,
+        tdccRecords,
+        revenueRecords,
+        us13fData,
+        etfMeta: etfMetaData,
+        metaType: lakehouseMetaType,
+        quarterlyFinancials: quarterlyFinancialsData,
+        valuationData: quarterlyValuationData,
+        macroData,
+        pledge: pledgeData,
+        etfNav: etfNavData,
+        etfNavHistory: etfNavHistoryData,
+        corporateActions: corporateActionsData,
+        ...override,
+      });
+
       // ⚡ 階段一：若日 K 在庫 (>= 1 根)，0.3 秒立即首屏渲染，結束等待 (Spec 0197 Ticket 03)
       if (candles.length >= 1) {
         const firstPaintReport = generateAiForceReportFromCandles(
@@ -280,24 +374,7 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
           undefined,
           institutionalRecords,
           undefined,
-          {
-            statusTag: lakehouseMetaStatus ?? (targetMarket === 'TW' ? 'NORMAL' : undefined),
-            currency: targetMarket === 'US' ? 'USD' : 'TWD',
-            volumeUnit: targetMarket === 'US' ? '股' : '張',
-            marginData,
-            tdccRecords,
-            revenueRecords,
-            us13fData,
-            etfMeta: etfMetaData,
-            metaType: lakehouseMetaType,
-            quarterlyFinancials: quarterlyFinancialsData,
-            valuationData: quarterlyValuationData,
-            macroData,
-            pledge: pledgeData,
-            etfNav: etfNavData,
-            etfNavHistory: etfNavHistoryData,
-            corporateActions: corporateActionsData,
-          }
+          buildReportOptions(lakehouseMetaStatus ?? (targetMarket === 'TW' ? 'NORMAL' : undefined))
         );
         firstPaintReport.marketBar.dataSourceText = `本地盤後歷史資料庫 (共 ${candles.length} 日 K)`;
         if (!requestGuardRef.current.isCurrent(requestId)) return;
@@ -418,76 +495,68 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
           quote || undefined,
           institutionalRecords,
           undefined,
-          {
-            statusTag: targetMarket === 'TW' ? resolvedStatusTag : undefined,
-            currency: targetMarket === 'US' ? 'USD' : 'TWD',
-            volumeUnit: targetMarket === 'US' ? '股' : '張',
-            marginData,
-            tdccRecords,
-            revenueRecords,
-            us13fData,
-            etfMeta: etfMetaData,
-            metaType: lakehouseMetaType,
-            quarterlyFinancials: quarterlyFinancialsData,
-            valuationData: quarterlyValuationData,
-            macroData,
-            pledge: pledgeData,
-            etfNav: etfNavData,
-            etfNavHistory: etfNavHistoryData,
-            corporateActions: corporateActionsData,
-          }
+          buildReportOptions(targetMarket === 'TW' ? resolvedStatusTag : undefined)
         );
         if (!quote && targetMarket === 'TW') {
           fullReport.marketBar.dataSourceText = `本地盤後歷史資料庫 (共 ${candles.length} 日 K)`;
         }
         setReport(fullReport);
 
-        // Spec 0239 T05: 若後端仍在非同步補齊歷史序列，採受控有上限輪詢（最多 3 次，間隔 1.5s，具 RequestGuard 防競態）
+        // Spec 0254 T2: 退避輪詢拉齊至 15.5s (完整覆蓋後端 15s 背景補齊時窗) 並在完成後熱重繪
         if (enrichmentPending) {
-          const pollEnrichment = (attempt: number) => {
-            if (attempt > 3) return;
-            setTimeout(async () => {
-              if (!requestGuardRef.current.isCurrent(requestId)) return;
-              try {
-                const refreshed = await loadSymbolFullLakehouseData(targetSymbol, targetMarket);
-                if (!requestGuardRef.current.isCurrent(requestId) || !refreshed || refreshed.candles.length === 0) return;
-                const hydratedReport = generateAiForceReportFromCandles(
-                  targetSymbol,
-                  resolvedName,
-                  targetMarket,
-                  refreshed.candles,
-                  quote || undefined,
-                  refreshed.institutionalRecords || institutionalRecords,
-                  undefined,
-                  {
-                    statusTag: targetMarket === 'TW' ? resolvedStatusTag : undefined,
-                    currency: targetMarket === 'US' ? 'USD' : 'TWD',
-                    volumeUnit: targetMarket === 'US' ? '股' : '張',
-                    marginData,
-                    tdccRecords: refreshed.tdccRecords || tdccRecords,
-                    revenueRecords: refreshed.revenueRecords || revenueRecords,
-                    us13fData: refreshed.us13fData || us13fData,
-                    etfMeta: refreshed.etfMeta || etfMetaData,
-                    metaType: refreshed.meta?.type || lakehouseMetaType,
-                    quarterlyFinancials: refreshed.quarterlyFinancials || quarterlyFinancialsData,
-                    valuationData: refreshed.valuation
-                      ? { ...(quarterlyValuationData || {}), ...refreshed.valuation }
-                      : quarterlyValuationData,
-                    macroData: refreshed.macro || macroData,
-                    pledge: refreshed.pledge || pledgeData,
-                    etfNav: refreshed.etfNav || etfNavData,
-                    etfNavHistory: refreshed.etfNavHistory || etfNavHistoryData,
-                    corporateActions: refreshed.corporateActions || corporateActionsData,
-                  }
-                );
-                setReport(hydratedReport);
-                if (refreshed.enrichmentPending && attempt < 3) {
-                  pollEnrichment(attempt + 1);
-                }
-              } catch {}
-            }, 1500);
-          };
-          pollEnrichment(1);
+          setIsTdccBackfilling(targetMarket === 'TW');
+          const cancelPoll = startEnrichmentPolling({
+            isActive: () => mountedRef.current && requestGuardRef.current.isCurrent(requestId),
+            onTick: async () => {
+              const refreshed = await loadSymbolFullLakehouseData(targetSymbol, targetMarket);
+              if (!mountedRef.current || !requestGuardRef.current.isCurrent(requestId)) return false;
+              if (!refreshed || refreshed.candles.length === 0) return false;
+              const refreshedMarginData =
+                refreshed.marginBalance !== undefined ||
+                refreshed.shortBalance !== undefined ||
+                refreshed.dayTradeRate !== undefined ||
+                refreshed.sblBalance !== undefined
+                  ? {
+                      marginBalance: refreshed.marginBalance ?? marginData?.marginBalance,
+                      shortBalance: refreshed.shortBalance ?? marginData?.shortBalance,
+                      dayTradeRate: refreshed.dayTradeRate ?? marginData?.dayTradeRate,
+                      sblBalance: refreshed.sblBalance ?? marginData?.sblBalance,
+                      marginBalanceChange: refreshed.marginBalanceChange ?? marginData?.marginBalanceChange,
+                      shortBalanceChange: refreshed.shortBalanceChange ?? marginData?.shortBalanceChange,
+                    }
+                  : marginData;
+              const hydratedReport = generateAiForceReportFromCandles(
+                targetSymbol,
+                resolvedName,
+                targetMarket,
+                refreshed.candles,
+                quote || undefined,
+                refreshed.institutionalRecords || institutionalRecords,
+                undefined,
+                buildReportOptions(targetMarket === 'TW' ? resolvedStatusTag : undefined, {
+                  marginData: refreshedMarginData,
+                  tdccRecords: refreshed.tdccRecords || tdccRecords,
+                  revenueRecords: refreshed.revenueRecords || revenueRecords,
+                  us13fData: refreshed.us13fData || us13fData,
+                  etfMeta: refreshed.etfMeta || etfMetaData,
+                  metaType: refreshed.meta?.type || lakehouseMetaType,
+                  quarterlyFinancials: refreshed.quarterlyFinancials || quarterlyFinancialsData,
+                  valuationData: refreshed.valuation
+                    ? { ...(quarterlyValuationData || {}), ...refreshed.valuation }
+                    : quarterlyValuationData,
+                  macroData: refreshed.macro || macroData,
+                  pledge: refreshed.pledge || pledgeData,
+                  etfNav: refreshed.etfNav || etfNavData,
+                  etfNavHistory: refreshed.etfNavHistory || etfNavHistoryData,
+                  corporateActions: refreshed.corporateActions || corporateActionsData,
+                })
+              );
+              setReport(hydratedReport);
+              return Boolean(refreshed.enrichmentPending);
+            },
+            onComplete: () => setIsTdccBackfilling(false),
+          });
+          pollCancelRef.current = cancelPoll;
         }
       } else {
         const fallback = createDefaultAiForceReport(targetSymbol, resolvedName, targetMarket, quote?.price);
@@ -554,6 +623,38 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
     loadDataForSymbol(newSymbol, newMarket);
   };
 
+  const handleManualTdccBackfill = async () => {
+    if (market !== 'TW' || isTdccBackfilling) return;
+    const targetSym = symbol;
+    const targetMkt = market;
+    const startReqId = requestGuardRef.current.current();
+    setIsTdccBackfilling(true);
+    try {
+      const res = await requestManualTdccBackfill(targetSym);
+      if (!mountedRef.current || !requestGuardRef.current.isCurrent(startReqId)) return;
+      if (res && !res.inFlight && !res.rateLimited && res.savedCount > 0) {
+        await loadDataForSymbol(targetSym, targetMkt);
+      }
+    } finally {
+      if (mountedRef.current && requestGuardRef.current.isCurrent(startReqId)) {
+        setIsTdccBackfilling(false);
+      }
+    }
+  };
+
+  const handleQuickPrompt = () => {
+    setActiveTab('TASK_1_COMPREHENSIVE');
+    setIsAdvancedDrawerOpen(true);
+    setTimeout(() => {
+      advancedDrawerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const normalizedActiveTab: AiForceTaskTabKey =
+    activeTab === 'TASK_2_TECHNICAL_ALERTS' || activeTab === 'TASK_5_RAW_DATA'
+      ? activeTab
+      : 'TASK_1_COMPREHENSIVE';
+
   return (
     <div
       style={{
@@ -562,12 +663,13 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
         gap: '14px',
         width: '100%',
         minHeight: '80vh',
-        color: 'var(--text-primary, #ffffff)',
+        color: '#fafafa',
       }}
     >
-      {/* 頂部即時行情總覽、系統狀態與標的輸入 Bar (照片第 1 列) */}
+      {/* 單列整合指揮列 (Spec 0254 T3: 合併搜尋、報價、HUD、湖倉新鮮度、Prompt 快捷、深度投研與匯出下拉) */}
       <HeaderMarketBar
         data={report.marketBar}
+        report={report}
         currentSymbol={symbol}
         currentName={report.name}
         currentMarket={market}
@@ -576,59 +678,54 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
         colorTheme={resolvedColorTheme}
         holdings={_holdings}
         vwapCost={report.vwapCostStructure?.mainForceVwap}
-      />
-
-      {/* 資料來源說明與 5 大量化匯出工具列 (照片第 2 列) */}
-      <HeaderExportBar
-        report={report}
-        sourcesText={report.marketBar?.dataSourceText}
-        rangeText={report.marketBar?.dataRangeText}
         onOpenDeepDive={() => setIsDeepDiveOpen(true)}
+        onQuickPrompt={handleQuickPrompt}
       />
 
-      {/* 頂部 5 大任務視圖切換器 (Obsidian De-Slop: 置頂於匯出列下方) */}
-      <TaskViewsSwitcher activeTab={activeTab} onChangeTab={setActiveTab} />
+      {/* 頂部 3 大正交任務視圖切換器 (Spec 0254 T3) */}
+      <TaskViewsSwitcher activeTab={normalizedActiveTab} onChangeTab={setActiveTab} />
 
-      {/* 依據任務頁籤條件渲染視圖 */}
-      {activeTab === 'TASK_1_COMPREHENSIVE' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          {/* ZONE 01: 價格結構與主力總判 */}
+      {/* Tab 1：綜合戰情座艙 (M1-M10 正交架構) */}
+      {normalizedActiveTab === 'TASK_1_COMPREHENSIVE' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
+          {/* ZONE 01: 行動指令與價格結構 */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '4px 2px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
               fontSize: '12px',
               fontWeight: 700,
               letterSpacing: '0.12em',
-              color: '#94a3b8',
+              color: '#82828b',
             }}
           >
-            <span>ZONE 01 // 價格結構與主力總判</span>
+            <span>ZONE 01 // 行動指令與價格結構</span>
           </div>
 
-          {/* 18 主力追蹤總評判置頂司令台 (Spec 0242: 移至 Card 01 之前，第一眼定調戰術方向) */}
+          {/* M1: 主力追蹤總評判司令台 HUD (整合 18 + 02 XAI/支壓 + 12 戰術 + 14 信心明細) */}
           {!report.isDataPending && !isLoading && (
             <div
               data-layer="8-main-force-verdict-deck"
-              style={{
-                width: '100%',
-                minWidth: 0,
-              }}
+              data-module="M1"
+              style={{ width: '100%', minWidth: 0 }}
             >
               <MainForceVerdictCard
                 key={symbol}
                 data={report.mainForceVerdict}
+                decisionCore={report.decisionCore}
+                dynamicSignals={report.dynamicSignals}
+                aiConfidence={report.aiConfidence}
                 colorTheme={resolvedColorTheme}
                 market={market}
               />
             </div>
           )}
 
-          {/* Layer 1: 全盤態勢與趨勢主圖 (100% 滿版獨立大視野，看盤完全不壓迫) */}
-          <div data-layer="1-kline" style={{ width: '100%', minWidth: 0 }}>
+          {/* M2: 主 K 線與技術共鳴中樞 (Card 01 + Card 1B) */}
+          <div data-layer="1-kline" data-module="M2" style={{ width: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <KLineChartCard
               data={report.klineSystem}
               colorTheme={resolvedColorTheme}
@@ -639,47 +736,46 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
               onSubchartModeChange={setKlineSubchartMode}
               {...(userAvgCost !== undefined ? { userAvgCost } : {})}
             />
-          </div>
 
-          {/* Layer 1B: 四維量價動能共鳴解碼卡 (Spec 0245 T07: 有效 K 線 >= 5 根始掛載，未滿 5 根僅保留摘要帶防 Zero-Mock) */}
-          {!report.isDataPending && !isLoading && (report.klineSystem?.candles?.length ?? 0) >= 5 && (
-            <div data-layer="1b-technical-resonance" style={{ width: '100%', minWidth: 0 }}>
-              <TechnicalResonanceCard
-                resonance={technicalResonance}
-                activeSubchartMode={klineSubchartMode}
-                onSelectSubchart={setKlineSubchartMode}
-                primaryVerb={report.mainForceVerdict.primaryVerb}
-                verdictSummary={
-                  report.decisionCore.xaiExplanation || report.mainForceVerdict.fullVerdictText
-                }
-                stopLossPrice={report.mainForceVerdict.stopLossPrice}
-                takeProfitPrice={report.mainForceVerdict.takeProfitPrice}
-                colorTheme={resolvedColorTheme}
-                market={market}
-              />
-            </div>
-          )}
-          {!report.isDataPending && !isLoading && (report.klineSystem?.candles?.length ?? 0) < 5 && (
-            <div
-              data-testid="executive-verdict-strip"
-              style={{
-                width: '100%',
-                padding: '10px 14px',
-                borderRadius: '10px',
-                background: 'rgba(17, 17, 20, 0.72)',
-                border: '1px solid rgba(56, 189, 248, 0.2)',
-                fontSize: '0.75rem',
-                color: '#cbd5e1',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                flexWrap: 'wrap',
-              }}
-            >
-              <strong style={{ color: '#38bdf8' }}>{report.mainForceVerdict.primaryVerb}</strong>
-              <span>{report.decisionCore.xaiExplanation || report.mainForceVerdict.fullVerdictText}</span>
-            </div>
-          )}
+            {!report.isDataPending && !isLoading && (report.klineSystem?.candles?.length ?? 0) >= 5 && (
+              <div data-layer="1b-technical-resonance" style={{ width: '100%', minWidth: 0 }}>
+                <TechnicalResonanceCard
+                  resonance={technicalResonance}
+                  activeSubchartMode={klineSubchartMode}
+                  onSelectSubchart={setKlineSubchartMode}
+                  primaryVerb={report.mainForceVerdict.primaryVerb}
+                  verdictSummary={
+                    report.decisionCore.xaiExplanation || report.mainForceVerdict.fullVerdictText
+                  }
+                  stopLossPrice={report.mainForceVerdict.stopLossPrice}
+                  takeProfitPrice={report.mainForceVerdict.takeProfitPrice}
+                  colorTheme={resolvedColorTheme}
+                  market={market}
+                />
+              </div>
+            )}
+            {!report.isDataPending && !isLoading && (report.klineSystem?.candles?.length ?? 0) < 5 && (
+              <div
+                data-testid="executive-verdict-strip"
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: '10px',
+                  background: '#111114',
+                  border: '1px solid rgba(255, 122, 26, 0.3)',
+                  fontSize: '0.75rem',
+                  color: '#a1a1aa',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <strong style={{ color: '#ff7a1a' }}>{report.mainForceVerdict.primaryVerb}</strong>
+                <span>{report.decisionCore.xaiExplanation || report.mainForceVerdict.fullVerdictText}</span>
+              </div>
+            )}
+          </div>
 
           {/* 載入中骨架防閃爍 (Spec 0239 T09) 或 無真實資料待命空狀態 (Spec 0162) */}
           {isLoading && report.isDataPending ? (
@@ -691,22 +787,22 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '48px 24px',
-                background: '#0B101B',
-                borderRadius: '12px',
-                border: '1px solid rgba(56, 189, 248, 0.18)',
+                background: '#111114',
+                borderRadius: '10px',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 textAlign: 'center',
                 gap: '12px',
                 margin: '12px 0',
               }}
             >
-              <div style={{ color: '#38bdf8' }}>
+              <div style={{ color: '#ff7a1a' }}>
                 <Radio size={36} />
               </div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc' }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#fafafa' }}>
                 正在自本地湖倉與雙市場管線載入【{symbol}】真實數據...
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                ARINC 661 零幻覺閘門保護中，數據就緒後將立即渲染 21 項量化模組。
+              <div style={{ fontSize: '0.85rem', color: '#82828b' }}>
+                ARINC 661 零幻覺閘門保護中，數據就緒後將立即渲染 10 大正交作戰模組。
               </div>
             </div>
           ) : report.isDataPending ? (
@@ -718,21 +814,21 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '48px 24px',
-                background: '#0B101B',
-                borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.07)',
+                background: '#111114',
+                borderRadius: '10px',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 textAlign: 'center',
                 gap: '16px',
                 margin: '12px 0',
               }}
             >
-              <div style={{ color: '#38bdf8' }}>
+              <div style={{ color: '#ff7a1a' }}>
                 <SatelliteDish size={42} />
               </div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f8fafc' }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fafafa' }}>
                 查無此標的真實數據（{symbol}）
               </div>
-              <div style={{ fontSize: '0.88rem', color: '#94a3b8', maxWidth: '520px', lineHeight: 1.6 }}>
+              <div style={{ fontSize: '0.88rem', color: '#a1a1aa', maxWidth: '520px', lineHeight: 1.6 }}>
                 系統嚴格秉持 <b>Zero-Mock Policy</b>（杜絕任何捏造之假價格與假 K 棒），標的【{symbol}】目前在本地歷史數據湖倉中尚無足夠之 250 日真實日 K 或籌碼資料。您可以點擊下方按鈕嘗試在線連線回補，或切換至已收錄的核心個股。
               </div>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '8px' }}>
@@ -754,13 +850,12 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                   style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    border: '1px solid rgba(59, 130, 246, 0.5)',
-                    background: 'rgba(59, 130, 246, 0.2)',
-                    color: '#60a5fa',
+                    border: '1px solid rgba(255, 122, 26, 0.5)',
+                    background: 'rgba(255, 122, 26, 0.16)',
+                    color: '#ff7a1a',
                     fontWeight: 700,
                     cursor: 'pointer',
                     fontSize: '0.85rem',
-                    transition: 'all 0.15s ease',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
@@ -777,8 +872,8 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                     padding: '8px 16px',
                     borderRadius: '8px',
                     border: '1px solid rgba(255, 255, 255, 0.1)',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    color: '#cbd5e1',
+                    background: '#18181b',
+                    color: '#fafafa',
                     fontSize: '0.85rem',
                     cursor: 'pointer',
                   }}
@@ -793,8 +888,8 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                     padding: '8px 16px',
                     borderRadius: '8px',
                     border: '1px solid rgba(255, 255, 255, 0.1)',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    color: '#cbd5e1',
+                    background: '#18181b',
+                    color: '#fafafa',
                     fontSize: '0.85rem',
                     cursor: 'pointer',
                   }}
@@ -805,26 +900,25 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
             </div>
           ) : (
             <>
-              {/* ZONE 02: AI 多維量化雷達與價格位階 */}
+              {/* ZONE 02: 籌碼大數據與成本結構 (2x2 黃金對照矩陣: M3, M4, M5, M6) */}
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '4px 2px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
                   fontSize: '12px',
                   fontWeight: 700,
                   letterSpacing: '0.12em',
-                  color: '#94a3b8',
+                  color: '#82828b',
                 }}
               >
-                <span>ZONE 02 // AI 多維量化雷達與價格位階</span>
+                <span>ZONE 02 // 籌碼大數據與成本結構</span>
               </div>
 
-              {/* Layer 2: AI 核心定調與雙雷達全景 (Half Width: 1 欄 2 卡，大視野展開，寬度均 >= 480px / minmax(440px, 1fr)) */}
               <div
-                data-layer="2-radars"
+                data-layer="zone02-chips-cost"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(440px, 1fr))',
@@ -832,131 +926,39 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                   alignItems: 'stretch',
                 }}
               >
-                {/* 03 多維度判讀 (6 維體質大雷達) */}
-                <div style={{ minWidth: 0 }}>
-                  <MultiDimensionRadarCard
-                    data={report.multiDimensionRadar}
+                {/* M3: 法人行為與籌碼異動戰區 (Card 08 + Card 15) */}
+                <div data-module="M3" style={{ minWidth: 0, height: '100%' }}>
+                  <InstitutionalChipsDeckCard
+                    flowData={report.institutionalFlow}
+                    summaryData={report.chipsSummary}
                     colorTheme={resolvedColorTheme}
                     market={market}
                   />
                 </div>
 
-                {/* 05 風險雷達圖 (5 維風控大蛛網) */}
-                <div style={{ minWidth: 0 }}>
-                  <RiskSpiderCard
-                    data={report.riskSpider}
+                {/* M4: TDCC 集保自癒趨勢 / 美股 13F (Card 19 升級) */}
+                <div data-module="M4" style={{ minWidth: 0, height: '100%' }}>
+                  <TdccDistributionCard
+                    key={symbol}
+                    data={report.tdccDistribution}
                     colorTheme={resolvedColorTheme}
                     market={market}
-                  />
-                </div>
-              </div>
-
-              {/* Layer 3: 價格位階與籌碼戰場 (Half Width: 1 欄 2 卡) */}
-              <div
-                data-layer="3-position-chips"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(440px, 1fr))',
-                  gap: '12px',
-                  alignItems: 'stretch',
-                }}
-              >
-                {/* 02 AI 決策核心 (訊號儀表盤) */}
-                <div style={{ minWidth: 0 }}>
-                  <AiDecisionCoreCard
-                    data={report.decisionCore}
-                    colorTheme={resolvedColorTheme}
-                    market={market}
+                    isBackfilling={isTdccBackfilling}
+                    onTriggerBackfill={market === 'TW' ? handleManualTdccBackfill : undefined}
                   />
                 </div>
 
-                {/* 04 AI 籌碼熱區圖 (動態量價與現價指針) */}
-                <div style={{ minWidth: 0 }}>
+                {/* M5: 籌碼熱區與量價分佈 POC (Card 04) */}
+                <div data-module="M5" style={{ minWidth: 0, height: '100%' }}>
                   <VolumeProfileCard
                     data={report.volumeProfile}
                     colorTheme={resolvedColorTheme}
                     market={market}
                   />
                 </div>
-              </div>
 
-              {/* ZONE 03: 籌碼大數據與估值動能 */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '4px 2px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  color: '#94a3b8',
-                }}
-              >
-                <span>ZONE 03 // 籌碼大數據與估值動能</span>
-              </div>
-
-              {/* Layer 4: 主力籌碼與基本面大數據 (3 卡寬幅戰區，5 欄表格無擠壓) */}
-              <div
-                data-layer="4-big-data"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-                  gap: '12px',
-                  alignItems: 'stretch',
-                }}
-              >
-                {/* 08 法人行為計量 */}
-                <div style={{ minWidth: 0, height: '100%' }}>
-                  <InstitutionalFlowCard
-                    data={report.institutionalFlow}
-                    colorTheme={resolvedColorTheme}
-                    market={market}
-                  />
-                </div>
-
-                {/* 19 TDCC 集保千張大戶趨勢 (近 10 週持股比變動) */}
-                <div style={{ minWidth: 0, height: '100%' }}>
-                  <TdccDistributionCard
-                    key={symbol}
-                    data={report.tdccDistribution}
-                    colorTheme={resolvedColorTheme}
-                    market={market}
-                  />
-                </div>
-
-                {/* 20 月營收與成長走勢 (近 12 個月營收 YoY 柱圖，含 ETF 自適應) */}
-                <div style={{ minWidth: 0, height: '100%' }}>
-                  <MonthlyRevenueCard
-                    data={report.monthlyRevenue}
-                    colorTheme={resolvedColorTheme}
-                    market={market}
-                  />
-                </div>
-              </div>
-
-              {/* Layer 5: 預測路徑與成本結構 (Half Width: 1 欄 2 卡) */}
-              <div
-                data-layer="5-path-cost"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(440px, 1fr))',
-                  gap: '12px',
-                  alignItems: 'stretch',
-                }}
-              >
-                {/* 06 累積型 AI 預測路徑圖 (Cone) */}
-                <div style={{ minWidth: 0 }}>
-                  <ForecastConeCard
-                    data={report.forecastCone}
-                    colorTheme={resolvedColorTheme}
-                    market={market}
-                  />
-                </div>
-
-                {/* 07 主力成本結構分布圖 (VWAP) */}
-                <div style={{ minWidth: 0 }}>
+                {/* M6: 主力 VWAP 成本結構與乖離 (Card 07) */}
+                <div data-module="M6" style={{ minWidth: 0, height: '100%' }}>
                   <VwapCostStructureCard
                     data={report.vwapCostStructure}
                     colorTheme={resolvedColorTheme}
@@ -965,28 +967,43 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                 </div>
               </div>
 
-              {/* Layer 6: 2x2 決策矩陣 — 上排 12 主力動態 + 21 估值矩陣，下排 10+13 雙子容器 + 14 AI 信心 (Spec 0244) */}
+              {/* ZONE 03: 基本面估值與量化體質 (2x2 深度檢驗矩陣: M7, M8, M9, M10) */}
               <div
-                data-layer="6-energy-sentiment"
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, max(440px, calc(50% - 12px))), 1fr))',
-                  gap: '12px',
-                  alignItems: 'stretch',
-                  minHeight: '315px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '4px 2px',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  color: '#82828b',
                 }}
               >
-                {/* 上排左: 12 AI 主力動態信號判斷 */}
-                <div style={{ minWidth: 0, height: '100%', minHeight: '315px', display: 'flex', flexDirection: 'column' }}>
-                  <DynamicSignalsCard
-                    data={report.dynamicSignals}
+                <span>ZONE 03 // 基本面估值與量化體質</span>
+              </div>
+
+              <div
+                data-layer="zone03-fundamental-quant"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(440px, 1fr))',
+                  gap: '12px',
+                  alignItems: 'stretch',
+                }}
+              >
+                {/* M7: 月營收動能 / ETF 折溢價 (Card 20) */}
+                <div data-module="M7" style={{ minWidth: 0, height: '100%' }}>
+                  <MonthlyRevenueCard
+                    data={report.monthlyRevenue}
                     colorTheme={resolvedColorTheme}
                     market={market}
                   />
                 </div>
 
-                {/* 上排右: 21 估值與殖利率量化矩陣 */}
-                <div style={{ minWidth: 0, height: '100%', minHeight: '315px', display: 'flex', flexDirection: 'column' }}>
+                {/* M8: 估值與殖利率量化矩陣 (Card 21) */}
+                <div data-module="M8" style={{ minWidth: 0, height: '100%' }}>
                   <ValuationMetricsCard
                     data={report.valuationMetrics}
                     market={market}
@@ -994,94 +1011,28 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
                   />
                 </div>
 
-                {/* 下排左: 10 + 13 AI 多空 × 市場情緒雙子容器 */}
-                <div style={{ minWidth: 0, height: '100%', minHeight: '315px', display: 'flex', flexDirection: 'column' }}>
-                  <EnergySentimentTwinCard
-                    bullBearData={report.bullBearEnergy}
+                {/* M9: 體質 × 風控 雙雷達與健康表 (Card 03 + 05 + 11) */}
+                <div data-module="M9" style={{ minWidth: 0, height: '100%' }}>
+                  <DualRadarHealthCard
+                    radarData={report.multiDimensionRadar}
+                    riskData={report.riskSpider}
+                    healthData={report.healthSummary}
+                    colorTheme={resolvedColorTheme}
+                    market={market}
+                  />
+                </div>
+
+                {/* M10: 多空動能情緒 × 隔日沖風控 (Card 10+13+16+17 + 09) */}
+                <div data-module="M10" style={{ minWidth: 0, height: '100%' }}>
+                  <MomentumDayTradeCard
+                    energyData={report.bullBearEnergy}
                     sentimentData={report.marketSentiment}
-                    market={market}
-                    colorTheme={resolvedColorTheme}
-                  />
-                </div>
-
-                {/* 下排右: 14 AI 信心維度 */}
-                <div style={{ minWidth: 0, height: '100%', minHeight: '315px', display: 'flex', flexDirection: 'column' }}>
-                  <AiConfidenceCard
-                    data={report.aiConfidence}
+                    forceData={report.forceDistribution}
+                    strengthData={report.bullBearStrength}
+                    dayTradeData={report.dayTradeRisk}
                     colorTheme={resolvedColorTheme}
                     market={market}
                   />
-                </div>
-              </div>
-
-              {/* ZONE 04: 風險控管與主力終極定調 */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '4px 2px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  color: '#94a3b8',
-                }}
-              >
-                <span>ZONE 04 // 風險控管與主力終極定調</span>
-              </div>
-
-              {/* Layer 7: 籌碼收斂與體質定調 (Spec 0244: 左欄 15 緊湊 + 09 縱向拉高，右欄 11 -> 16 -> 17 全寬單欄直排) */}
-              <div
-                data-layer="7-chips-health-matrix"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
-                  gap: '12px',
-                  alignItems: 'stretch',
-                }}
-              >
-                {/* 欄 1: 15 籌碼異動摘要（自然緊湊）+ 09 隔日沖風險（吃滿剩餘高度拉高對齊） */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0, height: '100%' }}>
-                  <div data-slot="zone04-card-15" style={{ minWidth: 0, flex: '0 0 auto' }}>
-                    <ChipsSummaryCard
-                      data={report.chipsSummary}
-                      colorTheme={resolvedColorTheme}
-                      market={market}
-                    />
-                  </div>
-                  <div data-slot="zone04-card-09" style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                    <DayTradeRiskCard
-                      data={report.dayTradeRisk}
-                      colorTheme={resolvedColorTheme}
-                      market={market}
-                    />
-                  </div>
-                </div>
-
-                {/* 欄 2: 11 健康度綜合評估表 -> 16 買賣力分布 -> 17 多空強度（三卡全寬單欄垂直堆疊） */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0, height: '100%' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <HealthSummaryCard
-                      data={report.healthSummary}
-                      colorTheme={resolvedColorTheme}
-                      market={market}
-                    />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <ForceDistributionCard
-                      data={report.forceDistribution}
-                      colorTheme={resolvedColorTheme}
-                      market={market}
-                    />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <BullBearStrengthCard
-                      data={report.bullBearStrength}
-                      colorTheme={resolvedColorTheme}
-                      market={market}
-                    />
-                  </div>
                 </div>
               </div>
             </>
@@ -1089,28 +1040,28 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
         </div>
       )}
 
-      {/* 任務二～五：Zero-Mock 載入/待命閘門保護，杜絕假數據外洩 (Spec 0239) */}
-      {activeTab !== 'TASK_1_COMPREHENSIVE' && (isLoading || report.isDataPending) && (
+      {/* Tab 2 & Tab 3：Zero-Mock 載入/待命閘門保護 */}
+      {normalizedActiveTab !== 'TASK_1_COMPREHENSIVE' && (isLoading || report.isDataPending) && (
         <div
           data-testid="task-panel-pending-gate"
           style={{
             padding: '28px 20px',
-            borderRadius: '12px',
-            background: 'rgba(17, 17, 20, 0.72)',
-            border: '1px solid rgba(56, 189, 248, 0.25)',
-            color: '#cbd5e1',
+            borderRadius: '10px',
+            background: '#111114',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            color: '#a1a1aa',
             fontSize: '13px',
             textAlign: 'center',
           }}
         >
           {isLoading
             ? `正在載入 ${report.symbol} 歷史量價與指標數據，請稍候...`
-            : `${report.symbol} 歷史有效日 K 不足（< 5 日），已啟動 Zero-Mock 保護閘門，暫停顯示技術警示與指標子頁籤。`}
+            : `${report.symbol} 歷史有效日 K 不足（< 5 日），已啟動 Zero-Mock 保護閘門，暫停顯示風控與明細子頁籤。`}
         </div>
       )}
 
-      {/* 任務二：技術警示報告 */}
-      {activeTab === 'TASK_2_TECHNICAL_ALERTS' && !isLoading && !report.isDataPending && (
+      {/* Tab 2：風控與壓力測試 */}
+      {normalizedActiveTab === 'TASK_2_TECHNICAL_ALERTS' && !isLoading && !report.isDataPending && (
         <TechnicalAlertsView
           report={report}
           holdings={_holdings}
@@ -1121,28 +1072,76 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
         />
       )}
 
-      {/* 任務三：KD + MA 圖表 */}
-      {activeTab === 'TASK_3_KD_MA' && !isLoading && !report.isDataPending && (
-        <KdMaView report={report} colorTheme={resolvedColorTheme} market={market} />
-      )}
-
-      {/* 任務四：MACD 圖表 */}
-      {activeTab === 'TASK_4_MACD' && !isLoading && !report.isDataPending && (
-        <MacdView report={report} colorTheme={resolvedColorTheme} market={market} />
-      )}
-
-      {/* 任務五：原始資料表 */}
-      {activeTab === 'TASK_5_RAW_DATA' && !isLoading && !report.isDataPending && (
+      {/* Tab 3：原始數據與稽核 */}
+      {normalizedActiveTab === 'TASK_5_RAW_DATA' && !isLoading && !report.isDataPending && (
         <RawDataView report={report} colorTheme={resolvedColorTheme} market={market} />
       )}
 
-      {/* ⚡ 全域外聯 AI 戰情提示詞中樞 (Spec 0181 / Issue #243 / Spec 0182) */}
-      <div style={{ marginTop: '16px', marginBottom: '16px' }}>
-        <WarRoomPromptCard
-          digest={warRoomDigest}
-          isLoading={isLoading}
-          isDataPending={report.isDataPending}
-        />
+      {/* ZONE 04：進階量化與外聯 AI 折疊抽屜 (Spec 0254 T5: 預設收合，點擊或由 Top Bar 快捷展開) */}
+      <div
+        ref={advancedDrawerRef}
+        data-layer="zone04-advanced-drawer"
+        style={{
+          background: '#111114',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+          borderRadius: '10px',
+          padding: '12px 16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+        }}
+      >
+        <button
+          type="button"
+          data-testid="btn-toggle-advanced-drawer"
+          onClick={() => setIsAdvancedDrawerOpen((prev) => !prev)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: '100%',
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            color: '#fafafa',
+            fontSize: '13px',
+            fontWeight: 700,
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            {isAdvancedDrawerOpen ? (
+              <ChevronDown size={15} color="#ff7a1a" />
+            ) : (
+              <ChevronRight size={15} color="#82828b" />
+            )}
+            <Sparkles size={14} color="#ff7a1a" />
+            <span>ZONE 04 // 進階量化預測路徑 (06 Cone) 與外聯 AI 戰情提示詞中樞</span>
+          </span>
+          <span style={{ fontSize: '12px', color: '#82828b' }}>
+            {isAdvancedDrawerOpen ? '點擊收合' : '點擊展開'}
+          </span>
+        </button>
+
+        {isAdvancedDrawerOpen && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {!report.isDataPending && !isLoading && (
+              <div style={{ minWidth: 0 }}>
+                <ForecastConeCard
+                  data={report.forecastCone}
+                  colorTheme={resolvedColorTheme}
+                  market={market}
+                />
+              </div>
+            )}
+            <WarRoomPromptCard
+              digest={warRoomDigest}
+              isLoading={isLoading}
+              isDataPending={report.isDataPending}
+            />
+          </div>
+        )}
       </div>
 
       {/* 7 步深度投研與決策閉環 Modal (Debt #0037 / Spec 0173) */}

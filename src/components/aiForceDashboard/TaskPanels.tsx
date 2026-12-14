@@ -14,6 +14,7 @@ import type { AiForceDashboardReport, KlineCandleItem } from '../../types/aiForc
 import type { ColorThemeMode, HoldingPosition, LoanRecord, MarketType } from '../../types/stock';
 import { aggregateCandlesToTimeframe } from '../../engine/klineAggregationEngine';
 import { calculateStochasticKD } from '../../engine/technicalIndicatorEngine';
+import { calcCalendarDayGap, TDCC_GAP_THRESHOLD_DAYS } from '../../engine/aiForceMarketAssembly';
 
 export interface TaskPanelProps {
   report: AiForceDashboardReport;
@@ -1119,210 +1120,299 @@ export const RawDataView: React.FC<TaskPanelProps> = ({ report, colorTheme, mark
   const effectiveMarket = market ?? report.market ?? 'TW';
   const volUnit = effectiveMarket === 'US' ? '股' : '張';
   const { upColor: bullColor, downColor: bearColor } = resolveDirectionalPalette(colorTheme, effectiveMarket);
+  const tdccHistoryDesc = [...(report.tdccDistribution?.history ?? [])].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
 
   return (
-    <div
-      style={{
-        background: 'rgba(24, 24, 27, 0.7)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '12px',
-        padding: '20px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '14px',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ margin: 0, fontSize: '15px', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <FileSpreadsheet size={16} color="#94a3b8" /> 原始量化數據總表 ({report.symbol} {report.name})
-        </h3>
-        <span style={{ fontSize: '12px', color: '#94a3b8' }}>共 {totalCount} 筆交易日資料</span>
-      </div>
-
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-          <thead>
-            <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#94a3b8' }}>
-              <th style={{ textAlign: 'left', padding: '8px' }}>日期</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>開盤</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>最高</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>最低</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>收盤</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>成交量 ({volUnit})</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>MA20</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>MA60</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>MA250</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>KD (K/D)</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>MACD (OSC)</th>
-              <th style={{ textAlign: 'right', padding: '8px' }}>RSI</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((row) => (
-              <tr
-                key={row.date}
-                style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)', color: '#f1f5f9' }}
-              >
-                <td style={{ padding: '8px' }}>
-                  {row.date}
-                  {row.isIntraday && (
-                    <span
-                      style={{
-                        marginLeft: '6px',
-                        padding: '1px 5px',
-                        fontSize: '12px',
-                        borderRadius: '4px',
-                        backgroundColor: 'rgba(56, 189, 248, 0.2)',
-                        color: '#38bdf8',
-                        border: '1px solid rgba(56, 189, 248, 0.4)',
-                        fontWeight: 600,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                      }}
-                    >
-                      <Zap size={10} /> 即時
-                    </span>
-                  )}
-                </td>
-                <td style={{ textAlign: 'right', padding: '8px' }}>${row.open.toLocaleString()}</td>
-                <td style={{ textAlign: 'right', padding: '8px' }}>${row.high.toLocaleString()}</td>
-                <td style={{ textAlign: 'right', padding: '8px' }}>${row.low.toLocaleString()}</td>
-                <td style={{ textAlign: 'right', padding: '8px', fontWeight: 600 }}>${row.close.toLocaleString()}</td>
-                <td style={{ textAlign: 'right', padding: '8px' }}>{row.volume.toLocaleString()}</td>
-                <td style={{ textAlign: 'right', padding: '8px', color: '#c084fc' }}>
-                  {row.ma20 ? `$${row.ma20.toLocaleString()}` : '-'}
-                </td>
-                <td style={{ textAlign: 'right', padding: '8px', color: '#94a3b8' }}>
-                  {row.ma60 ? `$${row.ma60.toLocaleString()}` : '-'}
-                </td>
-                <td style={{ textAlign: 'right', padding: '8px', color: '#a855f7', fontWeight: 700 }}>
-                  {row.ma250 ? `$${row.ma250.toLocaleString()}` : '-'}
-                </td>
-                <td style={{ textAlign: 'right', padding: '8px' }}>
-                  {row.k ?? '-'}/{row.d ?? '-'}
-                </td>
-                <td
-                  style={{
-                    textAlign: 'right',
-                    padding: '8px',
-                    color: (row.macdHist ?? 0) >= 0 ? bullColor : bearColor,
-                  }}
-                >
-                  {row.macdHist !== undefined ? (row.macdHist >= 0 ? `+${row.macdHist}` : row.macdHist) : '-'}
-                </td>
-                <td style={{ textAlign: 'right', padding: '8px' }}>{row.rsi ?? '-'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* 客戶端分頁切換控制列 (Ticket 11: 支援 250 筆長天期 25 頁快速跳轉) */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div
         style={{
+          background: '#111114',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+          borderRadius: '10px',
+          padding: '20px',
           display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '8px',
-          paddingTop: '10px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-          fontSize: '12px',
+          flexDirection: 'column',
+          gap: '14px',
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94a3b8' }}>
-          <span>
-            第 <b style={{ color: '#f8fafc' }}>{currentPage}</b> / {totalPages} 頁 (每頁 10 筆，共 {totalCount} 筆)
-          </span>
-          {totalPages > 1 && (
-            <select
-              aria-label="跳至指定頁碼"
-              value={currentPage}
-              onChange={(e) => setPage(Number(e.target.value))}
-              style={{
-                background: 'rgba(17, 17, 20, 0.8)',
-                color: '#38bdf8',
-                border: '1px solid rgba(56, 189, 248, 0.3)',
-                borderRadius: '4px',
-                padding: '2px 6px',
-                fontSize: '12px',
-                cursor: 'pointer',
-              }}
-            >
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
-                <option key={pNum} value={pNum}>
-                  第 {pNum} 頁
-                </option>
-              ))}
-            </select>
-          )}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3 style={{ margin: 0, fontSize: '15px', color: '#fafafa', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FileSpreadsheet size={16} color="#a1a1aa" /> 原始量化數據總表 ({report.symbol} {report.name})
+          </h3>
+          <span style={{ fontSize: '12px', color: '#82828b' }}>共 {totalCount} 筆交易日資料</span>
         </div>
 
-        <div style={{ display: 'flex', gap: '6px' }}>
-          <button
-            type="button"
-            disabled={currentPage <= 1}
-            onClick={() => setPage(1)}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '6px',
-              backgroundColor: currentPage <= 1 ? 'rgba(255, 255, 255, 0.04)' : 'rgba(56, 189, 248, 0.15)',
-              color: currentPage <= 1 ? '#94a3b8' : '#38bdf8',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
-            }}
-          >
-            首頁
-          </button>
-          <button
-            type="button"
-            disabled={currentPage <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            style={{
-              padding: '3px 10px',
-              borderRadius: '6px',
-              backgroundColor: currentPage <= 1 ? 'rgba(255, 255, 255, 0.04)' : 'rgba(56, 189, 248, 0.15)',
-              color: currentPage <= 1 ? '#94a3b8' : '#38bdf8',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
-            }}
-          >
-            上一頁
-          </button>
-          <button
-            type="button"
-            disabled={currentPage >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            style={{
-              padding: '3px 10px',
-              borderRadius: '6px',
-              backgroundColor:
-                currentPage >= totalPages ? 'rgba(255, 255, 255, 0.04)' : 'rgba(56, 189, 248, 0.15)',
-              color: currentPage >= totalPages ? '#94a3b8' : '#38bdf8',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
-            }}
-          >
-            下一頁
-          </button>
-          <button
-            type="button"
-            disabled={currentPage >= totalPages}
-            onClick={() => setPage(totalPages)}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '6px',
-              backgroundColor:
-                currentPage >= totalPages ? 'rgba(255, 255, 255, 0.04)' : 'rgba(56, 189, 248, 0.15)',
-              color: currentPage >= totalPages ? '#94a3b8' : '#38bdf8',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
-            }}
-          >
-            末頁
-          </button>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#82828b' }}>
+                <th style={{ textAlign: 'left', padding: '8px' }}>日期</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>開盤</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>最高</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>最低</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>收盤</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>成交量 ({volUnit})</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>MA20</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>MA60</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>MA250</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>KD (K/D)</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>MACD (OSC)</th>
+                <th style={{ textAlign: 'right', padding: '8px' }}>RSI</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((row) => (
+                <tr
+                  key={row.date}
+                  style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)', color: '#fafafa' }}
+                >
+                  <td style={{ padding: '8px' }}>
+                    {row.date}
+                    {row.isIntraday && (
+                      <span
+                        style={{
+                          marginLeft: '6px',
+                          padding: '1px 5px',
+                          fontSize: '12px',
+                          borderRadius: '4px',
+                          backgroundColor: 'rgba(255, 122, 26, 0.16)',
+                          color: '#ff7a1a',
+                          border: '1px solid rgba(255, 122, 26, 0.4)',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                        }}
+                      >
+                        <Zap size={12} /> 即時
+                      </span>
+                    )}
+                  </td>
+                  <td style={{ textAlign: 'right', padding: '8px' }}>${row.open.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '8px' }}>${row.high.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '8px' }}>${row.low.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '8px', fontWeight: 600 }}>${row.close.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '8px' }}>{row.volume.toLocaleString()}</td>
+                  <td style={{ textAlign: 'right', padding: '8px', color: '#c084fc' }}>
+                    {row.ma20 ? `$${row.ma20.toLocaleString()}` : '-'}
+                  </td>
+                  <td style={{ textAlign: 'right', padding: '8px', color: '#a1a1aa' }}>
+                    {row.ma60 ? `$${row.ma60.toLocaleString()}` : '-'}
+                  </td>
+                  <td style={{ textAlign: 'right', padding: '8px', color: '#a855f7', fontWeight: 700 }}>
+                    {row.ma250 ? `$${row.ma250.toLocaleString()}` : '-'}
+                  </td>
+                  <td style={{ textAlign: 'right', padding: '8px' }}>
+                    {row.k ?? '-'}/{row.d ?? '-'}
+                  </td>
+                  <td
+                    style={{
+                      textAlign: 'right',
+                      padding: '8px',
+                      color: (row.macdHist ?? 0) >= 0 ? bullColor : bearColor,
+                    }}
+                  >
+                    {row.macdHist !== undefined ? (row.macdHist >= 0 ? `+${row.macdHist}` : row.macdHist) : '-'}
+                  </td>
+                  <td style={{ textAlign: 'right', padding: '8px' }}>{row.rsi ?? '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+
+        {/* 客戶端分頁切換控制列 */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '8px',
+            paddingTop: '10px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+            fontSize: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#82828b' }}>
+            <span>
+              第 <b style={{ color: '#fafafa' }}>{currentPage}</b> / {totalPages} 頁 (每頁 10 筆，共 {totalCount} 筆)
+            </span>
+            {totalPages > 1 && (
+              <select
+                aria-label="跳至指定頁碼"
+                value={currentPage}
+                onChange={(e) => setPage(Number(e.target.value))}
+                style={{
+                  background: '#18181b',
+                  color: '#fafafa',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  borderRadius: '4px',
+                  padding: '2px 6px',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
+                  <option key={pNum} value={pNum}>
+                    第 {pNum} 頁
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setPage(1)}
+              style={{
+                padding: '3px 8px',
+                borderRadius: '6px',
+                backgroundColor: '#18181b',
+                color: currentPage <= 1 ? '#82828b' : '#fafafa',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
+              }}
+            >
+              首頁
+            </button>
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              style={{
+                padding: '3px 10px',
+                borderRadius: '6px',
+                backgroundColor: '#18181b',
+                color: currentPage <= 1 ? '#82828b' : '#fafafa',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                cursor: currentPage <= 1 ? 'not-allowed' : 'pointer',
+              }}
+            >
+              上一頁
+            </button>
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              style={{
+                padding: '3px 10px',
+                borderRadius: '6px',
+                backgroundColor: '#18181b',
+                color: currentPage >= totalPages ? '#82828b' : '#fafafa',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
+              }}
+            >
+              下一頁
+            </button>
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage(totalPages)}
+              style={{
+                padding: '3px 8px',
+                borderRadius: '6px',
+                backgroundColor: '#18181b',
+                color: currentPage >= totalPages ? '#82828b' : '#fafafa',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                cursor: currentPage >= totalPages ? 'not-allowed' : 'pointer',
+              }}
+            >
+              末頁
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* TDCC 集保週頻原始明細表 (Spec 0254 T3) */}
+      <div
+        data-testid="raw-tdcc-audit-table"
+        style={{
+          background: '#111114',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+          borderRadius: '10px',
+          padding: '20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <h3 style={{ margin: 0, fontSize: '15px', color: '#fafafa' }}>
+            TDCC 集保週頻原始明細表 ({report.symbol} {report.name})
+          </h3>
+          <span style={{ fontSize: '12px', color: '#82828b' }}>
+            {effectiveMarket === 'US'
+              ? '美股市場無 TDCC 集保分級（改採 13F 機構申報）'
+              : `共 ${tdccHistoryDesc.length} 週紀錄`}
+          </span>
+        </div>
+
+        {effectiveMarket === 'US' || tdccHistoryDesc.length === 0 ? (
+          <div
+            style={{
+              padding: '16px',
+              borderRadius: '8px',
+              background: '#18181b',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              color: '#82828b',
+              fontSize: '12px',
+              textAlign: 'center',
+            }}
+          >
+            {report.tdccDistribution?.emptyMessage || '尚無集保週頻原始明細資料'}
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#82828b' }}>
+                  <th style={{ textAlign: 'left', padding: '8px' }}>基準日</th>
+                  <th style={{ textAlign: 'right', padding: '8px' }}>千張大戶比 (%)</th>
+                  <th style={{ textAlign: 'right', padding: '8px' }}>散戶比 (10張以下 %)</th>
+                  <th style={{ textAlign: 'right', padding: '8px' }}>總股東人數</th>
+                  <th style={{ textAlign: 'right', padding: '8px' }}>間隔天數</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tdccHistoryDesc.map((row, idx) => {
+                  const nextOlder = tdccHistoryDesc[idx + 1];
+                  const gapDays = nextOlder ? calcCalendarDayGap(row.date, nextOlder.date) : null;
+                  const isGap = gapDays !== null && gapDays > TDCC_GAP_THRESHOLD_DAYS;
+                  return (
+                    <tr
+                      key={row.date}
+                      style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)', color: '#fafafa' }}
+                    >
+                      <td style={{ padding: '8px' }}>{row.date}</td>
+                      <td style={{ textAlign: 'right', padding: '8px', color: '#c084fc', fontWeight: 700 }}>
+                        {row.over1000Ratio.toFixed(2)}%
+                      </td>
+                      <td style={{ textAlign: 'right', padding: '8px', color: '#fbbf24' }}>
+                        {row.under10Ratio !== undefined ? `${row.under10Ratio.toFixed(2)}%` : '--'}
+                      </td>
+                      <td style={{ textAlign: 'right', padding: '8px' }}>
+                        {row.totalShareholders.toLocaleString()}
+                      </td>
+                      <td style={{ textAlign: 'right', padding: '8px', color: isGap ? '#fbbf24' : '#a1a1aa' }}>
+                        {gapDays !== null ? (isGap ? `${gapDays} 天 (斷層缺口)` : `${gapDays} 天`) : '--'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

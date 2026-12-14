@@ -140,12 +140,16 @@ interface TdccDistributionCardProps {
   data: TdccDistributionData;
   colorTheme?: ColorThemeMode;
   market?: MarketType;
+  isBackfilling?: boolean;
+  onTriggerBackfill?: () => void;
 }
 
 export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
   data,
   colorTheme,
   market,
+  isBackfilling,
+  onTriggerBackfill,
 }) => {
   const uid = useId().replace(/:/g, '');
   const holderBarGradId = `holderBarGrad-${uid}`;
@@ -200,6 +204,11 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
   const hasChartGaps = useMemo(
     () => Boolean(data?.hasDateGaps || ratioSegments.some((s) => s.isGap)),
     [data?.hasDateGaps, ratioSegments]
+  );
+  const effectiveBackfilling = Boolean(isBackfilling ?? data?.isBackfilling);
+  const missingWeekShortLabels = useMemo(
+    () => (data?.missingWeekDates ?? []).map((d) => d.slice(5)),
+    [data?.missingWeekDates]
   );
 
   const badgeColor = useMemo(() => {
@@ -329,9 +338,29 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
           <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#cbd5e1' }}>
             {data?.emptyMessage || '尚無集保分散資料'}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <div style={{ fontSize: '0.75rem', color: '#82828b' }}>
             {data?.asOfDateText || '集保每週五收盤後更新'}
           </div>
+          {!isUsMode && onTriggerBackfill && !effectiveBackfilling && (
+            <button
+              type="button"
+              data-testid="btn-tdcc-backfill"
+              onClick={onTriggerBackfill}
+              style={{
+                marginTop: '4px',
+                padding: '4px 10px',
+                borderRadius: '6px',
+                background: '#18181b',
+                border: '1px solid rgba(255, 122, 26, 0.45)',
+                color: '#ff7a1a',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              立即補齊
+            </button>
+          )}
         </div>
       ) : isUsMode && data?.us13fData ? (
         <>
@@ -766,18 +795,20 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
             </svg>
           </div>
 
-          {/* 底部圖例與基準日說明 */}
+          {/* 底部圖例與基準日說明 (Spec 0254 T2: 缺週日期標註、補齊中微狀態與手動觸發補齊) */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '8px',
               marginTop: '6px',
               fontSize: '0.75rem',
-              color: '#94a3b8',
+              color: '#a1a1aa',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#c084fc' }} />
                 千張大戶比 (%)
@@ -787,12 +818,52 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 總股東人數
               </span>
               {hasChartGaps && (
-                <span style={{ color: '#fbbf24' }} title="虛線區段代表集保歷史週次存在 >11 天間隔，系統背景將自動補齊">
+                <span
+                  data-testid="tdcc-gap-legend"
+                  style={{ color: '#fbbf24' }}
+                  title="虛線區段代表集保歷史週次存在 >11 天間隔，系統背景將自動補齊"
+                >
                   ┄ 斷層缺口
+                  {missingWeekShortLabels.length > 0 && ` (缺漏: ${missingWeekShortLabels.join(', ')})`}
                 </span>
               )}
+              {effectiveBackfilling && (
+                <span
+                  data-testid="tdcc-backfilling-badge"
+                  style={{
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    background: 'rgba(255, 122, 26, 0.14)',
+                    border: '1px solid rgba(255, 122, 26, 0.4)',
+                    color: '#ff7a1a',
+                    fontWeight: 600,
+                    fontSize: '0.75rem',
+                  }}
+                >
+                  補齊中...
+                </span>
+              )}
+              {!isUsMode && (hasChartGaps || history.length <= 1) && onTriggerBackfill && !effectiveBackfilling && (
+                <button
+                  type="button"
+                  data-testid="btn-tdcc-backfill"
+                  onClick={onTriggerBackfill}
+                  style={{
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    background: '#18181b',
+                    border: '1px solid rgba(255, 122, 26, 0.45)',
+                    color: '#ff7a1a',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  立即補齊
+                </button>
+              )}
             </div>
-            <span>{data.asOfDateText}</span>
+            <span style={{ color: '#82828b', fontVariantNumeric: 'tabular-nums' }}>{data.asOfDateText}</span>
           </div>
         </>
       )}

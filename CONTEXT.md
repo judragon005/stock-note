@@ -136,6 +136,14 @@ _Avoid_: Fragmented Grid, Compressed Column
 針對主力運作的 5 大週期階段（超跌反彈、低接吸籌、鎖碼推升、高檔調節、區間震盪），動態給予嚴格的資金配置上限（如吸籌 30%~40%、推升 50%~70%）與回測勝率指標，防止散戶逆勢重倉。
 _Avoid_: Unbounded Trading, Flat Allocation
 
+**Orthogonal War Room Cockpit (正交作戰座艙)** _(新增於 Spec 0254 / ADR 0254)_:
+將主力戰情室重構為訊號互不重疊之單列指揮列、3 大正交頁籤（綜合戰情座艙／風控與壓力測試／原始數據與稽核）、10 塊高凝聚量化模組（`M1`–`M10`）與 1 進階折疊抽屜，並 100% 遵循 `Noir Keynote V10` 純中性炭黑視覺憲法，杜絕多卡複述同一多空分數之認知過載。
+_Avoid_: Fragmented 22-Card Wall, Redundant KD/MACD Tabs, Blue-Tint Dashboard
+
+**TDCC Gap Self-Healing Contract (TDCC 斷層自癒契約)** _(新增於 Spec 0254 / ADR 0254)_:
+針對集保每週快照因漏跑或連假產生之 `> 11` 天斷層，嚴禁線性內插造假，改採「前端 15 秒退避熱重繪 + 缺週日期誠實標註與一鍵手動補齊 + 持倉與自選股漏週批次補齊（含 403/429 連續熔斷）」三層閉環自癒機制。
+_Avoid_: Silent Polling Timeout, Linear Interpolation Fake Fill, Full-Market Brute-Force Crawl
+
 ### 雙軌回補與統一金鑰網關 (Dual-Market Backfill & Unified Key Gateway) _(新增於 V8.81.0 / Spec 0168)_
 
 **Financial Data Gateway Self-Healing & Scalar Defense (金融數據海關自愈與標量守衛)** _(新增於 Spec 0210 / ADR 0210)_:
@@ -3216,6 +3224,13 @@ $$\beta = \frac{\text{Cov}(r_p, r_b)}{\text{Var}(r_b)}, \quad r = \frac{\text{Co
     2. **CarbonAppShell 18-Action Three-Tier Ledger & Single-Rail Governance (`CarbonAppShell` 18 項動作三層映射與單軌治理)**：透過 `actionSurfaceLedger.ts` 將 14 個工作區歸納為 4 大作戰群組（4+5+4+1）並將原 18 項頂部控制無損映射至 48px 頂部遙測條、左軌底部狀態列與 `⋯` 作業選單；`1024px–1366px` 自動折疊外軌為 `60px`（本機裝置視口偏好，排除於 `BackupStorageRegistry`），`S14` 設定中心於 `settings.css` 永久收斂為頂部橫向四域膠囊（無雙側欄碰撞、無 `--cockpit-*` 冗餘別名）；V9 舊外殼 (`Header.tsx`、`WorkspaceTabs.tsx`、`?shell=v9`) 已於 Wave 3b (`#633`) 物理刪除。_Avoid_: Dual Left-Rail Collision, Evaporated Header Controls, Post-Migration Dual-Shell Debt
     3. **Zero-Dep Command Palette (`Zero-Dep Cmd/Ctrl+K` 零依賴指令面板)**：複用 `ModalShell`（`layer="nested"`）實作即時模糊檢索 14 工作區、4 設定子域、全域動作（含跨工作區 `isPrivacyMasked` 切換）與持倉標的直達戰情室／個股財報，僅綁定帶修飾鍵之 `Cmd/Ctrl + K` 並在 `closeLocked` 鎖定彈窗下避讓焦點。_Avoid_: Bare Single-Key Hotkeys, External Cmdk Dependency, Unmasked Privacy Trap
     4. **Visual Token Ratchet & Fitness Guard Invariants 24–29 (視覺債務單調遞減棘輪與架構不變量 24–29)**：於 `architecturalFitnessGuard.test.ts` 將模糊合成數（71→0）、硬編碼暗藍底色（612→0）、非測試 TSX 微字（468→0）鎖死為 `0`，禁止外部 Tailwind／Material Symbols CDN（不變量 26）並永久守衛 V9 外殼刪除與設定中心單軌收斂（不變量 29）；Wave 1–3 共用靜態掃描器收斂至 `noirSurfaceAuditTestHelper.ts`。_Avoid_: Ratchet Regression, Divergent Wave Test Scanners, External CDN Leakage
+
+- **Orthogonal War Room Cockpit & TDCC Gap Self-Healing Contract (主力戰情室正交作戰座艙收斂與 TDCC 集保斷層自癒契約)**:
+  - 核心模組：`scripts/market-sync/market-freshness-service.cjs`、`scripts/market-sync/ingest-tw-tdcc.cjs`、`scripts/market-sync/backfill-portfolio-series.cjs`、`scripts/market-sync/on-demand-backfill-orchestrator.cjs`、`scripts/market-sync/vite-market-middleware.cjs`、`scripts/market-sync/weekly-lakehouse-sync.cjs`、`scripts/market-sync/nas-autonomous-scheduler.cjs`、`src/engine/aiForceMarketAssembly.ts`、`src/engine/marketCacheLoader.ts`、`src/components/aiForceDashboard/AiForceDashboardView.tsx`、`src/components/aiForceDashboard/HeaderMarketBar.tsx`、`src/components/aiForceDashboard/TaskViewsSwitcher.tsx`、`src/components/aiForceDashboard/TaskPanels.tsx`、`src/components/aiForceDashboard/cards/MainForceVerdictCard.tsx`、`src/components/aiForceDashboard/cards/InstitutionalChipsDeckCard.tsx`、`src/components/aiForceDashboard/cards/TdccDistributionCard.tsx`、`src/components/aiForceDashboard/cards/DualRadarHealthCard.tsx`、`src/components/aiForceDashboard/cards/MomentumDayTradeCard.tsx`。
+  - 規格來源：Spec 0254 與 [ADR 0254](file:///d:/APP/股票紀錄/docs/adr/0254-orthogonal-war-room-cockpit-and-tdcc-gap-self-healing.md)，關聯 GitHub Issue `#643` / PR `#644`（剩餘舊子卡收斂登錄於 [Debt 0071](file:///d:/APP/股票紀錄/docs/debts/0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md)）。
+  - 核心領域術語與架構革新：
+    1. **TDCC Gap Self-Healing Contract (TDCC 集保斷層三層自癒契約)**：以 `detectTdccGapWeeks` 偵測近 12 週覆蓋檔數 `< 500` 之結構性漏週並透過 `tdcc.gapWeeks` 串接 `weekly-lakehouse-sync`、追趕同步與 NAS 排程觸發 `backfillPortfolioSeries`（連續 3 次 `403/429` 熔斷＋FinMind `FINMIND_TOKEN || FINMIND_API_KEY` 相容＋限流標記）；單檔提供受 `In-Flight Guard` 與 `AbortController` 保護之 `POST /api/market/tdcc-backfill/:symbol`；前端以 `startEnrichmentPolling`（`15.5s` 退避輪詢＋`SymbolRequestGuard` 防競態）與 `detectMissingTdccWeekDates` 誠實標記缺週並提供手動補齊鈕，絕不線性內插假數據。_Avoid_: Linear Interpolation Mock, Unthrottled Full-Market Scraping, Stale 4.5s Poll Cutoff
+    2. **Orthogonal War Room Cockpit (正交作戰座艙 `22 → 10` 模組、`5 → 3` 頁籤收斂)**：在不變更 `aiForceDashboardEngine` 計分公式的前提下，於視圖層重組為 `ZONE 01`（`M1` 主力總判 HUD ＋ `M2` 主 K 線共鳴中樞）、`ZONE 02`（`M3` 法人籌碼戦區、`M4` TDCC 自癒趨勢、`M5` 量價熱區、`M6` VWAP 成本）、`ZONE 03`（`M7` 月營收、`M8` 估值矩陣、`M9` 雙雷達健康表、`M10` 多空動能×隔日沖風控）及預設收合之 `ZONE 04` 抽屜（`06 預測路徑` + `WarRoomPromptCard`），並將頁籤收斂為 3 頁籤、於 `RawDataView` 新增 TDCC 週頻原始稽核表。_Avoid_: Duplicate Bull/Bear Gauges, Redundant Oscillator Tabs, Scoring Engine Drift
 
 
 

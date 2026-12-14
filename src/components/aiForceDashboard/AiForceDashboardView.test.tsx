@@ -5,7 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { AiForceDashboardView, createSymbolRequestGuard } from './AiForceDashboardView';
+import {
+  AiForceDashboardView,
+  createSymbolRequestGuard,
+  ENRICHMENT_POLL_DELAYS_MS,
+  startEnrichmentPolling,
+} from './AiForceDashboardView';
 import { TaskViewsSwitcher } from './TaskViewsSwitcher';
 import { HeaderExportBar } from './HeaderExportBar';
 import { WAR_ROOM_TYPOGRAPHY_FLOOR } from './typographyFloor';
@@ -24,7 +29,7 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
     vi.spyOn(priceFetcher, 'fetchStockQuote').mockResolvedValue(null);
   });
 
-  it('應呈現交易心理學 8 層 Bento-Grid 階層架構 (Layer 1 ~ Layer 8，含 Card 18 獨立滿版作戰列與 Layer 7 雙欄矩陣)', () => {
+  it('應呈現 Spec 0254 正交作戰座艙階層架構 (ZONE 01 M1/M2 -> ZONE 02 M3~M6 -> ZONE 03 M7~M10 -> ZONE 04 折疊抽屜)', () => {
     const html = renderToStaticMarkup(
       React.createElement(AiForceDashboardView, {
         initialSymbol: '2330',
@@ -33,41 +38,40 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       })
     );
 
-    // 驗證 8 大層級標記皆存在且按順序呈現 (Spec 0211)
-    expect(html).toContain('data-layer="1-kline"');
-    expect(html).toContain('data-layer="2-radars"');
-    expect(html).toContain('data-layer="3-position-chips"');
-    expect(html).toContain('data-layer="4-big-data"');
-    expect(html).toContain('data-layer="5-path-cost"');
-    expect(html).toContain('data-layer="6-energy-sentiment"');
-    expect(html).toContain('data-layer="7-chips-health-matrix"');
+    expect(html).toContain('data-testid="war-room-command-bar"');
+    expect(html).toContain('data-testid="lakehouse-freshness-pill"');
+    expect(html).toContain('data-testid="btn-quick-prompt"');
+    expect(html).toContain('data-testid="btn-export-dropdown"');
     expect(html).toContain('data-layer="8-main-force-verdict-deck"');
+    expect(html).toContain('data-layer="1-kline"');
+    expect(html).toContain('data-layer="zone02-chips-cost"');
+    expect(html).toContain('data-layer="zone03-fundamental-quant"');
+    expect(html).toContain('data-layer="zone04-advanced-drawer"');
+    expect(html).toContain('data-module="M1"');
+    expect(html).toContain('data-module="M2"');
+    expect(html).toContain('data-module="M3"');
+    expect(html).toContain('data-module="M4"');
+    expect(html).toContain('data-module="M5"');
+    expect(html).toContain('data-module="M6"');
+    expect(html).toContain('data-module="M7"');
+    expect(html).toContain('data-module="M8"');
+    expect(html).toContain('data-module="M9"');
+    expect(html).toContain('data-module="M10"');
 
-    // 驗證 Layer 2 包含雙雷達（卡片 03 + 卡片 05）
-    const layer1Index = html.indexOf('data-layer="1-kline"');
-    const layer2Index = html.indexOf('data-layer="2-radars"');
-    const layer3Index = html.indexOf('data-layer="3-position-chips"');
-    const layer4Index = html.indexOf('data-layer="4-big-data"');
-    const layer5Index = html.indexOf('data-layer="5-path-cost"');
-    const layer6Index = html.indexOf('data-layer="6-energy-sentiment"');
-    const layer7Index = html.indexOf('data-layer="7-chips-health-matrix"');
-    const layer8Index = html.indexOf('data-layer="8-main-force-verdict-deck"');
+    const idxM1 = html.indexOf('data-module="M1"');
+    const idxM2 = html.indexOf('data-module="M2"');
+    const idxZ2 = html.indexOf('data-layer="zone02-chips-cost"');
+    const idxZ3 = html.indexOf('data-layer="zone03-fundamental-quant"');
+    const idxZ4 = html.indexOf('data-layer="zone04-advanced-drawer"');
 
-    // Spec 0242: Card 18 司令台置頂於 Card 01 (Layer 1) 之前
-    expect(layer8Index).toBeGreaterThan(-1);
-    expect(layer8Index).toBeLessThan(layer1Index);
-    expect(layer1Index).toBeLessThan(layer2Index);
-    expect(layer2Index).toBeLessThan(layer3Index);
-    expect(layer3Index).toBeLessThan(layer4Index);
-    expect(layer4Index).toBeLessThan(layer5Index);
-    expect(layer5Index).toBeLessThan(layer6Index);
-    expect(layer6Index).toBeLessThan(layer7Index);
-
-    // 驗證 Card 18 獨立置頂滿版
+    expect(idxM1).toBeLessThan(idxM2);
+    expect(idxM2).toBeLessThan(idxZ2);
+    expect(idxZ2).toBeLessThan(idxZ3);
+    expect(idxZ3).toBeLessThan(idxZ4);
     expect(html).toContain('18 主力追蹤總評判');
   });
 
-  it('Layer 2 雙雷達應享有獨立雙欄大視野且具備響應式寬度保護', () => {
+  it('M9 雙雷達與健康度模組應露出多維度判讀、風險雷達與健康評級關鍵指標', () => {
     const html = renderToStaticMarkup(
       React.createElement(AiForceDashboardView, {
         initialSymbol: '2330',
@@ -76,9 +80,10 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       })
     );
 
-    // 雙雷達文字不折行且具備半寬/自適應大視野
+    expect(html).toContain('data-testid="m9-dual-radar-health-card"');
     expect(html).toContain('多維度判讀');
     expect(html).toContain('風險雷達圖');
+    expect(html).toContain('data-testid="m9-health-summary-strip"');
   });
 
   it('Ticket 01 (Spec 0179): 美股標的之 Card 19 TDCC 集保趨勢應呈現 Honest Empty State 與 13F 提示', () => {
@@ -95,8 +100,8 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
     expect(html).toContain('美股無集保機制 (採 13F 機構申報)');
   });
 
-  describe('Spec 0181 Ticket 17: 主力戰情室底層 AI 戰情提示詞中樞驗收', () => {
-    it('主力戰情室底層應渲染 AI 戰情提示詞中樞且具備一鍵複製按鈕', () => {
+  describe('Spec 0254: ZONE 04 進階抽屜預設收合與 Top Bar 戰情 Prompt 入口', () => {
+    it('預設主畫布應顯示 ZONE 04 進階折疊抽屜按鈕且預設收合，減少底部干擾', () => {
       const html = renderToStaticMarkup(
         React.createElement(AiForceDashboardView, {
           initialSymbol: '2330',
@@ -105,45 +110,162 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
         })
       );
 
-      expect(html).toContain('data-layer="war-room-prompt-hub"');
-      expect(html).toContain('一鍵複製 AI 戰情提示詞');
-      expect(html).toContain('已脫敏');
+      expect(html).toContain('data-layer="zone04-advanced-drawer"');
+      expect(html).toContain('data-testid="btn-toggle-advanced-drawer"');
+      expect(html).toContain('點擊展開');
+      expect(html).not.toContain('data-layer="war-room-prompt-hub"');
     });
 
-    it('切換至任務二技術警示視圖時，底層 AI 提示詞卡片依然常駐', () => {
-      const task2Report = {
+    it('ENRICHMENT_POLL_DELAYS_MS 總退避時窗應 >= 15000ms 以覆蓋後端 15 秒背景補齊上限', () => {
+      const totalMs = ENRICHMENT_POLL_DELAYS_MS.reduce((acc, ms) => acc + ms, 0);
+      expect(totalMs).toBeGreaterThanOrEqual(15000);
+    });
+
+    it('startEnrichmentPolling 應於 6 秒寫庫完成後自動停止輪詢並觸發 onComplete，切換標的時立即取消舊計時器', async () => {
+      vi.useFakeTimers();
+      try {
+        const guard = createSymbolRequestGuard();
+        const req1 = guard.next();
+        const ticks: number[] = [];
+        let completedCount = 0;
+
+        startEnrichmentPolling({
+          isActive: () => guard.isCurrent(req1),
+          onTick: async (attemptIdx) => {
+            ticks.push(attemptIdx);
+            // 1.5s (idx 0) -> pending, 4.0s (idx 1) -> pending, 7.5s (idx 2) -> 已完成補齊
+            return attemptIdx < 2;
+          },
+          onComplete: () => {
+            completedCount += 1;
+          },
+        });
+
+        await vi.advanceTimersByTimeAsync(1500);
+        expect(ticks).toEqual([0]);
+        expect(completedCount).toBe(0);
+
+        await vi.advanceTimersByTimeAsync(2500);
+        expect(ticks).toEqual([0, 1]);
+        expect(completedCount).toBe(0);
+
+        await vi.advanceTimersByTimeAsync(3500);
+        expect(ticks).toEqual([0, 1, 2]);
+        expect(completedCount).toBe(1);
+
+        // 確認不會再觸發後續排程
+        await vi.advanceTimersByTimeAsync(10000);
+        expect(ticks).toEqual([0, 1, 2]);
+
+        // 測試切換標的 (guard.next() + cancel) 立即取消舊輪詢
+        const req2 = guard.next();
+        const staleTicks: number[] = [];
+        const cancelStale = startEnrichmentPolling({
+          isActive: () => guard.isCurrent(req2),
+          onTick: async (attemptIdx) => {
+            staleTicks.push(attemptIdx);
+            return true;
+          },
+          onComplete: () => {
+            completedCount += 1;
+          },
+        });
+        guard.next();
+        cancelStale();
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(staleTicks).toEqual([]);
+        expect(completedCount).toBe(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  describe('Spec 0254 T5: 正交雙子矩陣 M1 / M3 / M10 零流失收斂驗收', () => {
+    it('M1 / M3 / M10 應完整保留原 Card 02/12/15/13/16/17 關鍵量化欄位且無英文 Tier 文案', () => {
+      const richReport = {
         ...readyReport,
-        activeTaskTab: 'TASK_2_TECHNICAL_ALERTS' as const,
+        decisionCore: {
+          ...readyReport.decisionCore,
+          trendJudgement: '多頭排列',
+          shortTermState: '突破創高',
+          chipStructure: '法人集中',
+          mainForceAction: '積極拉抬',
+          riskHorizonDays: '3~5 個交易日',
+          settlementNotice: '盤中試算僅供參考',
+        },
+        dynamicSignals: {
+          ...readyReport.dynamicSignals,
+          compositeScore: 84,
+          verdictLabel: '綠燈 (偏多)',
+          vwapBiasStdText: '+1.2σ',
+          keySupportPrice: 960,
+          keyPressurePrice: 1050,
+        },
+        chipsSummary: {
+          ...readyReport.chipsSummary,
+          foreignConsecutiveDays: 4,
+          trustConsecutiveDays: -2,
+          marginBalance: 12345,
+          shortBalance: 678,
+          verdictNote: '外資連買支撐強勁',
+        },
+        forceDistribution: {
+          ...readyReport.forceDistribution,
+          retailSellPressurePercent: 28,
+        },
+        bullBearStrength: {
+          ...readyReport.bullBearStrength,
+          bullStrengthPercent: 64,
+          bearStrengthPercent: 36,
+          volumeStrengthPercent: 72,
+          signalTierLevel: 4,
+          compositeScore: 78,
+        },
+        marketSentiment: {
+          ...readyReport.marketSentiment,
+          twMacroData: {
+            putCallRatio: 1.18,
+            foreignFuturesOi: -28500,
+            trustFuturesOi: 4200,
+          },
+        },
       };
 
       const html = renderToStaticMarkup(
         React.createElement(AiForceDashboardView, {
           initialSymbol: '2330',
           initialMarket: 'TW',
-          initialReport: task2Report,
+          initialReport: richReport,
         })
       );
 
-      expect(html).toContain('data-layer="war-room-prompt-hub"');
-    });
-  });
+      // M1 零流失欄位
+      expect(html).toContain('data-testid="m1-zero-loss-signals"');
+      expect(html).toContain('盤中試算僅供參考');
+      expect(html).toContain('多頭排列');
+      expect(html).toContain('突破創高');
+      expect(html).toContain('+1.2σ');
+      expect(html).toContain('綠燈 (偏多)');
 
-  describe('Spec 0195 Ticket 05B: Layer 6 四欄等高 250px 拓撲驗收', () => {
-    it('Layer 6 應包含雙子容器、Card 12 動態信號、Card 21 估值矩陣、Card 14 信心維度四欄', () => {
-      const html = renderToStaticMarkup(
-        React.createElement(AiForceDashboardView, {
-          initialSymbol: '2330',
-          initialMarket: 'TW',
-          initialReport: readyReport,
-        })
-      );
+      // M3 零流失欄位
+      expect(html).toContain('data-testid="m3-institutional-chips-deck"');
+      expect(html).toContain('data-testid="m3-chips-summary-strip"');
+      expect(html).toContain('連買4日');
+      expect(html).toContain('連賣2日');
+      expect(html).toContain('12,345');
+      expect(html).toContain('外資連買支撐強勁');
 
-      expect(html).toContain('data-layer="6-energy-sentiment"');
-      expect(html).toContain('data-testid="energy-sentiment-twin-card"');
-      expect(html).toContain('data-testid="dynamic-signals-card"');
-      expect(html).toContain('data-testid="valuation-metrics-card"');
-      expect(html).toContain('data-testid="ai-confidence-card"');
-      expect(html).toContain('height:250px');
+      // M10 零流失欄位與 100% 繁中
+      expect(html).toContain('data-testid="m10-momentum-daytrade-card"');
+      expect(html).toContain('data-testid="m10-unified-momentum-panel"');
+      expect(html).toContain('data-testid="m10-macro-sentiment-strip"');
+      expect(html).toContain('多空動能與市場情緒總覽');
+      expect(html).toContain('賣壓 28%');
+      expect(html).toContain('等級 4');
+      expect(html).not.toContain('(Tier 4)');
+      expect(html).toContain('1.18');
+      expect(html).toContain('-28,500');
     });
   });
 
@@ -223,7 +345,7 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       expect(html).toContain('980.00');
     });
 
-    it('TaskViewsSwitcher 應顯示「21 模組」徽章且全面改用 lucide-react SVG 圖示 (零 Emoji)', () => {
+    it('TaskViewsSwitcher 應顯示「10 模組」徽章且全面改用 lucide-react SVG 圖示 (零 Emoji)', () => {
       const html = renderToStaticMarkup(
         React.createElement(TaskViewsSwitcher, {
           activeTab: 'TASK_1_COMPREHENSIVE',
@@ -231,7 +353,8 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
         })
       );
 
-      expect(html).toContain('21 模組');
+      expect(html).toContain('10 模組');
+      expect(html).not.toContain('21 模組');
       expect(html).not.toContain('18 卡片');
       expect(html).toContain('<svg');
       expect(html).not.toContain('📊');
@@ -291,7 +414,7 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       });
     });
 
-    it('Layer 6 (6-energy-sentiment) 應採用雙界限防溢位 2x2 響應式網格且不再使用 260px', () => {
+    it('ZONE 02 與 ZONE 03 應採用雙欄大視野矩陣 minmax(440px, 1fr) 且絕不回退 260px', () => {
       const html = renderToStaticMarkup(
         React.createElement(AiForceDashboardView, {
           initialSymbol: '2330',
@@ -300,12 +423,13 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
         })
       );
 
-      const layer6Start = html.indexOf('data-layer="6-energy-sentiment"');
-      const zone04Start = html.indexOf('data-layer="7-chips-health-matrix"');
-      expect(layer6Start).toBeGreaterThan(-1);
-      const layer6Html = html.slice(layer6Start, zone04Start);
-      expect(layer6Html).toContain('minmax(min(100%, max(440px, calc(50% - 12px))), 1fr)');
-      expect(layer6Html).not.toContain('minmax(260px, 1fr)');
+      const zone02Start = html.indexOf('data-layer="zone02-chips-cost"');
+      const zone03Start = html.indexOf('data-layer="zone03-fundamental-quant"');
+      expect(zone02Start).toBeGreaterThan(-1);
+      expect(zone03Start).toBeGreaterThan(zone02Start);
+      const zone02Html = html.slice(zone02Start, zone03Start);
+      expect(zone02Html).toContain('minmax(440px, 1fr)');
+      expect(zone02Html).not.toContain('minmax(260px, 1fr)');
     });
 
     it('View 與頂部模組 (AiForceDashboardView / HeaderMarketBar / HeaderExportBar / TaskViewsSwitcher / WarRoomPromptCard) 不得含 #64748b 與 < 12px / < 0.75rem 微字級', () => {
@@ -341,70 +465,8 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
     });
   });
 
-  describe('Spec 0244: 主力戰情室 Layer 6 雙界限 2x2 與 ZONE 04 拓撲契約', () => {
-    it('T01: Layer 6 應鎖定最大 2 欄雙界限軌寬且卡片順序為 12 -> 21 -> 10.13 -> 14', () => {
-      const html = renderToStaticMarkup(
-        React.createElement(AiForceDashboardView, {
-          initialSymbol: '2330',
-          initialMarket: 'TW',
-          initialReport: readyReport,
-        })
-      );
-
-      const layer6Start = html.indexOf('data-layer="6-energy-sentiment"');
-      const zone04Start = html.indexOf('data-layer="7-chips-health-matrix"');
-      expect(layer6Start).toBeGreaterThan(-1);
-      expect(zone04Start).toBeGreaterThan(layer6Start);
-
-      const layer6Html = html.slice(layer6Start, zone04Start);
-      expect(layer6Html).toContain('minmax(min(100%, max(440px, calc(50% - 12px))), 1fr)');
-
-      const idx12 = layer6Html.indexOf('AI 主力動態信號判斷');
-      const idx21 = layer6Html.indexOf('估值與殖利率量化矩陣');
-      const idx1013 = layer6Html.indexOf('市場情緒');
-      const idx14 = layer6Html.indexOf('AI 信心維度');
-
-      expect(idx12).toBeGreaterThan(-1);
-      expect(idx21).toBeGreaterThan(idx12);
-      expect(idx1013).toBeGreaterThan(idx21);
-      expect(idx14).toBeGreaterThan(idx1013);
-    });
-
-    it('T04 & T05: ZONE 04 右欄應單欄直排 11 -> 16 -> 17（無雙欄並排容器），左欄 15 緊湊定錨且 09 縱向拉高', () => {
-      const html = renderToStaticMarkup(
-        React.createElement(AiForceDashboardView, {
-          initialSymbol: '2330',
-          initialMarket: 'TW',
-          initialReport: readyReport,
-        })
-      );
-
-      const zone04Start = html.indexOf('data-layer="7-chips-health-matrix"');
-      expect(zone04Start).toBeGreaterThan(-1);
-      const zone04Html = html.slice(zone04Start);
-
-      // T04: 右欄移除 minmax(236px, 1fr) 雙欄並排容器，三卡單欄依序堆疊 11 -> 16 -> 17
-      expect(zone04Html).not.toContain('minmax(236px, 1fr)');
-      const idx11 = zone04Html.indexOf('健康度綜合評估表');
-      const idx16 = zone04Html.indexOf('買賣力分布圖');
-      const idx17 = zone04Html.indexOf('多空強度分布');
-      expect(idx11).toBeGreaterThan(-1);
-      expect(idx16).toBeGreaterThan(idx11);
-      expect(idx17).toBeGreaterThan(idx16);
-
-      // T05: 左欄 15 緊湊定錨 (flex:0 0 auto)、09 獨佔剩餘高度拉高 (flex:1)
-      expect(zone04Html).toContain('data-slot="zone04-card-15"');
-      expect(zone04Html).toContain('data-slot="zone04-card-09"');
-      const slot15Start = zone04Html.indexOf('data-slot="zone04-card-15"');
-      const slot09Start = zone04Html.indexOf('data-slot="zone04-card-09"');
-      expect(slot09Start).toBeGreaterThan(slot15Start);
-      expect(zone04Html.slice(slot15Start, slot15Start + 120)).toContain('flex:0 0 auto');
-      expect(zone04Html.slice(slot09Start, slot09Start + 120)).toContain('flex:1');
-    });
-  });
-
   describe('Spec 0245 T07: ZONE 01 Card 01B 四維量價動能共鳴解碼卡落點與 Zero-Mock 閘門', () => {
-    it('ZONE 01 有效 K 線 >= 5 根時應依序渲染 Card 18 -> Card 01 -> Card 01B (1b-technical-resonance)，且位於 ZONE 02 之前', () => {
+    it('ZONE 01 有效 K 線 >= 5 根時應依序渲染 M1 -> M2 (1-kline -> 1b-technical-resonance)，且位於 ZONE 02 之前', () => {
       const reportWithCandles = {
         ...readyReport,
         klineSystem: {
@@ -430,12 +492,12 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       const idx18 = html.indexOf('data-layer="8-main-force-verdict-deck"');
       const idx01 = html.indexOf('data-layer="1-kline"');
       const idx01B = html.indexOf('data-layer="1b-technical-resonance"');
-      const idxLayer2 = html.indexOf('data-layer="2-radars"');
+      const idxZone02 = html.indexOf('data-layer="zone02-chips-cost"');
 
       expect(idx18).toBeGreaterThan(-1);
       expect(idx01).toBeGreaterThan(idx18);
       expect(idx01B).toBeGreaterThan(idx01);
-      expect(idxLayer2).toBeGreaterThan(idx01B);
+      expect(idxZone02).toBeGreaterThan(idx01B);
       expect(html).toContain('data-testid="technical-resonance-grid"');
       expect(html).toContain('data-testid="executive-verdict-strip"');
     });

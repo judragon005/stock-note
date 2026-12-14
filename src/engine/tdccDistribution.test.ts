@@ -284,4 +284,235 @@ describe('Ticket 06 - 台灣集保結算所 (TDCC) 股權分散與千張大戶�
       closeSqliteDb();
     });
   });
+
+  describe('Spec 0254 T1: TDCC 覆蓋斷崖偵測、FinMind 金鑰對齊、403/429 熔斷與手動補齊縫隙', () => {
+    it('T1-1: detectTdccGapWeeks 應檢出近 12 週覆蓋檔數 < 500 之漏週，且 checkMarketFreshness 透傳 tdcc.gapWeeks 而不改動 isStale 語意', () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { detectTdccGapWeeks, checkMarketFreshness } = require('../../scripts/market-sync/market-freshness-service.cjs');
+
+      closeSqliteDb();
+      const db = initSqliteLakehouseDb(testDbPath);
+      db.prepare('DELETE FROM tw_tdcc_distribution').run();
+
+      const ins = db.prepare(`
+        INSERT INTO tw_tdcc_distribution (symbol, date, total_shareholders, over_400_ratio, over_1000_ratio, under_10_ratio, updated_at)
+        VALUES (?, ?, 1000, 50, 40, 20, 1000)
+      `);
+      db.exec('BEGIN TRANSACTION;');
+      for (let i = 1; i <= 520; i++) {
+        const sym = String(1000 + i);
+        ins.run(sym, '2026-12-11');
+        ins.run(sym, '2026-11-27');
+      }
+      // 2026-12-04 僅 5 檔（模擬漏跑全市場週五快照）
+      for (let i = 1; i <= 5; i++) {
+        ins.run(String(1000 + i), '2026-12-04');
+      }
+      db.exec('COMMIT;');
+
+      const gaps = detectTdccGapWeeks(db, { weeks: 12, minCoverageCount: 500 });
+      expect(gaps).toEqual([{ date: '2026-12-04', count: 5 }]);
+
+      const freshness = checkMarketFreshness(db, new Date('2026-12-12T10:00:00+08:00'));
+      expect(freshness.tdcc.isStale).toBe(false);
+      expect(freshness.tdcc.gapWeeks).toEqual([{ date: '2026-12-04', count: 5 }]);
+
+      closeSqliteDb();
+    });
+
+    it('T1-2: backfillSymbolTdccHistory FinMind 備援應同時相容 FINMIND_API_KEY 與 FINMIND_TOKEN', async () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { backfillSymbolTdccHistory } = require('../../scripts/market-sync/ingest-tw-tdcc.cjs');
+
+      closeSqliteDb();
+      initSqliteLakehouseDb(testDbPath);
+
+      const prevToken = (process as any).env.FINMIND_TOKEN;
+      const prevApiKey = (process as any).env.FINMIND_API_KEY;
+      delete (process as any).env.FINMIND_TOKEN;
+      (process as any).env.FINMIND_API_KEY = 'demo-api-key-123';
+
+      const calledUrls: string[] = [];
+      const mockFetcher = async (url: string) => {
+        calledUrls.push(url);
+        if (url.includes('tdcc.com.tw')) {
+          return { ok: false, status: 503, text: async () => '' };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            data: [
+              { date: '2026-12-04', HoldingSharesLevel: '1-999', people: 1000, percent: 20 },
+              { date: '2026-12-04', HoldingSharesLevel: 'more than 1,000,001', people: 50, percent: 45 },
+              { date: '2026-12-04', HoldingSharesLevel: 'total', people: 2000, percent: 100 },
+            ],
+          }),
+        };
+      };
+
+      try {
+        const res = await backfillSymbolTdccHistory('2330', 12, testDbPath, mockFetcher);
+        expect(res.savedCount).toBe(1);
+        expect(calledUrls.some((u) => u.includes('finmindtrade.com') && u.includes('token=demo-api-key-123'))).toBe(true);
+      } finally {
+        if (prevToken === undefined) delete (process as any).env.FINMIND_TOKEN;
+        else (process as any).env.FINMIND_TOKEN = prevToken;
+        if (prevApiKey === undefined) delete (process as any).env.FINMIND_API_KEY;
+        else (process as any).env.FINMIND_API_KEY = prevApiKey;
+        closeSqliteDb();
+      }
+    });
+
+    it('T1-3: backfillPortfolioSeries 遇連續 3 次 403/429 限流時應立即熔斷中止並標記 abortedByRateLimit', async () => {
+      const { closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { backfillPortfolioSeries } = require('../../scripts/market-sync/backfill-portfolio-series.cjs');
+
+      closeSqliteDb();
+      const attempted: string[] = [];
+      const summary = await backfillPortfolioSeries(['0050', '2330', '2454', '2317', '2886'], {
+        dbPath: testDbPath,
+        tdccOnly: true,
+        throttleMs: 0,
+        handlers: {
+          backfillSymbolTdccHistory: async (sym: string) => {
+            attempted.push(sym);
+            return { savedCount: 0, rateLimited: true };
+          },
+        },
+      });
+
+      expect(attempted).toEqual(['0050', '2330', '2454']);
+      expect(summary.abortedByRateLimit).toBe(true);
+      closeSqliteDb();
+    });
+
+    it('T1-4: triggerManualTdccBackfill 應受 In-Flight Guard 互斥保護且可繞過冷卻立即觸發', async () => {
+      const { clearOnDemandBackfillState, triggerManualTdccBackfill } = require('../../scripts/market-sync/on-demand-backfill-orchestrator.cjs');
+      clearOnDemandBackfillState();
+
+      let callCount = 0;
+      const res1 = await triggerManualTdccBackfill('0050', {
+        customDbPath: testDbPath,
+        backfillFn: async () => {
+          callCount += 1;
+          return { savedCount: 1 };
+        },
+      });
+      // 第二次緊接著手動觸發應允許繞過 5 分鐘成功冷卻
+      const res2 = await triggerManualTdccBackfill('0050', {
+        customDbPath: testDbPath,
+        backfillFn: async () => {
+          callCount += 1;
+          return { savedCount: 0, skipped: true };
+        },
+      });
+
+      expect(callCount).toBe(2);
+      expect(res1.savedCount).toBe(1);
+      expect(res2.skipped).toBe(true);
+    });
+
+    it('T1-5: runWeeklyLakehouseSync 偵測到 TDCC 結構性漏週時應自動觸發持倉批次自癒', async () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { runWeeklyLakehouseSync } = require('../../scripts/market-sync/weekly-lakehouse-sync.cjs');
+
+      closeSqliteDb();
+      initSqliteLakehouseDb(testDbPath);
+
+      const healCalls: Array<{ symbols: any; opts: any }> = [];
+      const report = await runWeeklyLakehouseSync({
+        customDbPath: testDbPath,
+        portfolioSymbols: ['0050', '2330'],
+        handlers: {
+          runTdccIngestion: async () => ({ savedCount: 2338 }),
+          detectTdccGapWeeks: () => [{ date: '2026-12-04', count: 27 }],
+          backfillPortfolioSeries: async (syms: any, opts: any) => {
+            healCalls.push({ symbols: syms, opts });
+            return { tdccSavedTotal: 2, abortedByRateLimit: false };
+          },
+          runCorporateActionsIngestion: async () => ({ savedCount: 10 }),
+          runMonthlyRevenueIngestion: async () => ({ savedCount: 100 }),
+          fetchAndIngestEtfDailyNav: async () => ({ count: 50 }),
+          fetchAndIngestTwseEtfOpenApiMeta: async () => ({ savedCount: 50 }),
+        },
+      });
+
+      expect(report.ok).toBe(true);
+      expect(report.tdccGapHealing.triggered).toBe(true);
+      expect(report.tdccGapHealing.gapWeeks).toEqual([{ date: '2026-12-04', count: 27 }]);
+      expect(report.tdccGapHealing.tdccSavedTotal).toBe(2);
+      expect(healCalls).toHaveLength(1);
+      expect(healCalls[0].symbols).toEqual(['0050', '2330']);
+      expect(healCalls[0].opts.tdccOnly).toBe(true);
+      closeSqliteDb();
+    });
+
+    it('T1-6: FinMind 備援遇 HTTP 429 應明確標記 rateLimited: true', async () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { backfillSymbolTdccHistory } = require('../../scripts/market-sync/ingest-tw-tdcc.cjs');
+
+      closeSqliteDb();
+      initSqliteLakehouseDb(testDbPath);
+
+      const mockFetcher = async (url: string) => {
+        if (url.includes('tdcc.com.tw')) {
+          return { ok: false, status: 503, text: async () => '' };
+        }
+        return { ok: false, status: 429, json: async () => ({}) };
+      };
+
+      const res = await backfillSymbolTdccHistory('2330', 12, testDbPath, mockFetcher);
+      expect(res.savedCount).toBe(0);
+      expect(res.rateLimited).toBe(true);
+      closeSqliteDb();
+    });
+
+    it('T1-7: POST /api/market/tdcc-backfill 遇無效 URL 編碼時應回傳 HTTP 400 而非拋錯崩潰', async () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { createMarketApiMiddleware } = require('../../scripts/market-sync/vite-market-middleware.cjs');
+
+      closeSqliteDb();
+      initSqliteLakehouseDb(testDbPath);
+      const middleware = createMarketApiMiddleware(testDbPath);
+
+      let statusCode = 0;
+      let bodyText = '';
+      const req: any = { method: 'POST', url: '/api/market/tdcc-backfill/%E0%A4%A' };
+      const res: any = {
+        writeHead: (code: number) => {
+          statusCode = code;
+        },
+        end: (payload: string) => {
+          bodyText = payload;
+        },
+      };
+
+      middleware(req, res, () => {});
+      expect(statusCode).toBe(400);
+      expect(bodyText).toContain('INVALID_TW_SYMBOL');
+      closeSqliteDb();
+    });
+
+    it('T1-8: shouldTriggerMarketCatchup 與 evaluateWeeklyLaneDecision 於 tdcc.isStale=false 但存在 gapWeeks 時仍應觸發補漏', () => {
+      const { shouldTriggerMarketCatchup } = require('../../scripts/market-sync/vite-market-middleware.cjs');
+      const { evaluateWeeklyLaneDecision } = require('../../scripts/market-sync/nas-autonomous-scheduler.cjs');
+
+      const freshnessWithGap = {
+        tw: { isStale: false },
+        us: { isStale: false },
+        tdcc: { isStale: false, gapWeeks: [{ date: '2026-12-04', count: 27 }] },
+        revenue: { isStale: false },
+      };
+
+      expect(shouldTriggerMarketCatchup(freshnessWithGap, { hasGaps: false })).toBe(true);
+      const decision = evaluateWeeklyLaneDecision(
+        { dayOfWeek: 3, hour: 15, isoDate: '2026-12-16' },
+        freshnessWithGap,
+        { lanes: {} },
+        3
+      );
+      expect(decision.run).toBe(true);
+      expect(decision.reason).toBe('WEEKLY_DATA_STALE');
+    });
+  });
 });

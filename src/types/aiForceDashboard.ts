@@ -467,6 +467,8 @@ export interface TdccDistributionData {
   compareSpanWeeks?: number; // 實際比較跨度週數 (Spec 0245 T10)
   compareLabel?: string; // 動態變動標題，如 "近 4 週大戶變動" 或 "近 11 週大戶變動"
   hasDateGaps?: boolean; // 是否存在相鄰週距 > 11 天之斷層
+  missingWeekDates?: string[]; // 推算之缺漏週基準日 (Spec 0254 T2，絕不內插假數據)
+  isBackfilling?: boolean; // 背景或手動補齊進行中狀態 (Spec 0254 T2)
   retailScissorsText?: string; // 散戶剪刀差狀態，如 "大戶增持·散戶退場 (籌碼集中)"
   concentrationBadge: string; // '籌碼高度集中 (波段起漲)' | '散戶接刀警戒' | '大戶持續增持' | '大戶明顯調節' | '籌碼中性整理' | '美股不適用' | '機構高度控盤' | '軋空警戒 (Squeeze Alert)'
   asOfDateText: string; // e.g. "集保基準日: 2026-10-02"

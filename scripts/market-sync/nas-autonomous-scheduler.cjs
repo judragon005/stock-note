@@ -126,7 +126,11 @@ function isWeeklyReportOk(res) {
 function evaluateWeeklyLaneDecision(tp, freshness, lastRunState, maxRetries) {
   const lanes = lastRunState.lanes || null;
   const isSaturdayMorningWindow = tp.dayOfWeek === 6 && tp.hour >= 10;
-  const isWeeklyDataStale = Boolean(freshness?.tdcc?.isStale || freshness?.revenue?.isStale);
+  const isWeeklyDataStale = Boolean(
+    freshness?.tdcc?.isStale ||
+    (Array.isArray(freshness?.tdcc?.gapWeeks) && freshness.tdcc.gapWeeks.length > 0) ||
+    freshness?.revenue?.isStale
+  );
   const weeklyDoneToday =
     lanes?.weekly?.lastRunIsoDate === tp.isoDate && lanes?.weekly?.status === 'ok';
   const legacyWeeklyDone = !lanes && lastRunState.lastWeeklyIsoDate === tp.isoDate;

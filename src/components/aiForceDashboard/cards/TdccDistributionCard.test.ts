@@ -418,6 +418,77 @@ describe('TdccDistributionCard - TDD Unit Tests', () => {
       expect(html).toContain('stroke-dasharray');
     });
   });
+
+  describe('Spec 0254 T2: 缺週日期推算、補齊中微狀態與手動補齊按鈕', () => {
+    it('detectMissingTdccWeekDates 應在 11-27 與 12-11 (14天) 間誠實推算出缺漏週 2026-12-04，連假 10 天則不誤報', async () => {
+      const { detectMissingTdccWeekDates, buildTdccDistribution } = await import('../../../engine/aiForceMarketAssembly');
+
+      expect(detectMissingTdccWeekDates(['2026-11-27', '2026-12-11'])).toEqual(['2026-12-04']);
+      expect(detectMissingTdccWeekDates(['2026-10-16', '2026-10-22'])).toEqual([]);
+
+      const built = buildTdccDistribution(
+        [
+          { date: '2026-11-27', totalShareholders: 4121503, over1000Ratio: 21.73 },
+          { date: '2026-12-11', totalShareholders: 4127969, over1000Ratio: 22.01 },
+        ],
+        'TW',
+        '0050'
+      );
+      expect(built.missingWeekDates).toEqual(['2026-12-04']);
+      expect(built.hasDateGaps).toBe(true);
+    });
+
+    it('當存在斷層缺口時應標示缺漏週次 (缺漏: 12-04) 並提供立即補齊按鈕，isBackfilling 時顯示補齊中徽章', async () => {
+      const { buildTdccDistribution } = await import('../../../engine/aiForceMarketAssembly');
+      const React = await import('react');
+      const { renderToStaticMarkup } = await import('react-dom/server');
+      const { TdccDistributionCard } = await import('./TdccDistributionCard');
+
+      const data = buildTdccDistribution(
+        [
+          { date: '2026-11-27', totalShareholders: 4121503, over1000Ratio: 21.73 },
+          { date: '2026-12-11', totalShareholders: 4127969, over1000Ratio: 22.01 },
+        ],
+        'TW',
+        '0050'
+      );
+
+      const idleHtml = renderToStaticMarkup(
+        React.createElement(TdccDistributionCard, {
+          data,
+          colorTheme: 'taiwan',
+          isBackfilling: false,
+          onTriggerBackfill: () => {},
+        })
+      );
+      expect(idleHtml).toContain('缺漏: 12-04');
+      expect(idleHtml).toContain('data-testid="btn-tdcc-backfill"');
+      expect(idleHtml).toContain('立即補齊');
+
+      const busyHtml = renderToStaticMarkup(
+        React.createElement(TdccDistributionCard, {
+          data,
+          colorTheme: 'taiwan',
+          isBackfilling: true,
+          onTriggerBackfill: () => {},
+        })
+      );
+      expect(busyHtml).toContain('data-testid="tdcc-backfilling-badge"');
+      expect(busyHtml).toContain('補齊中...');
+      expect(busyHtml).not.toContain('data-testid="btn-tdcc-backfill"');
+
+      // 台股僅有 1 筆或 0 筆資料時也應顯示手動補齊鈕
+      const singleHtml = renderToStaticMarkup(
+        React.createElement(TdccDistributionCard, {
+          data: { ...data, history: [data.history[0]], hasDateGaps: false, missingWeekDates: [] },
+          colorTheme: 'taiwan',
+          isBackfilling: false,
+          onTriggerBackfill: () => {},
+        })
+      );
+      expect(singleHtml).toContain('data-testid="btn-tdcc-backfill"');
+    });
+  });
 });
 
 

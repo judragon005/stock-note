@@ -70,9 +70,10 @@ describe('Spec 0238 Ticket 12: 主力戰情室零微字人體工學、SVG 等比
     expect(violations).toEqual([]);
   });
 
-  it('4. AiForceDashboardView Layer 6 應採用雙欄大視野矩陣 minmax(440px, 1fr)', () => {
+  it('4. AiForceDashboardView 正交矩陣 (ZONE 02 / ZONE 03) 應採用雙欄大視野矩陣 minmax(440px, 1fr)', () => {
     const viewSource: string = fs.readFileSync(path.join(rootDir, 'AiForceDashboardView.tsx'), 'utf8');
-    expect(viewSource).toContain('data-layer="6-energy-sentiment"');
+    expect(viewSource).toContain('data-layer="zone02-chips-cost"');
+    expect(viewSource).toContain('data-layer="zone03-fundamental-quant"');
     expect(viewSource).not.toContain('minmax(260px, 1fr)');
     expect(viewSource).toContain('minmax(440px, 1fr)');
   });

@@ -643,4 +643,58 @@ export async function loadSymbolDispositionStatus(
   return 'NORMAL';
 }
 
+export interface ManualTdccBackfillResponse {
+  symbol: string;
+  savedCount: number;
+  skipped?: boolean;
+  rateLimited?: boolean;
+  inFlight?: boolean;
+  tdcc?: Array<{
+    date: string;
+    totalShareholders?: number;
+    over400Ratio?: number;
+    over1000Ratio?: number;
+    under10Ratio?: number;
+  }>;
+}
+
+/**
+ * Spec 0254 T2: 手動觸發單一台股標的 TDCC 集保斷層補齊
+ */
+export async function requestManualTdccBackfill(
+  symbol: string
+): Promise<ManualTdccBackfillResponse | null> {
+  if (!symbol) return null;
+  const cleanSym = symbol.replace(/\.(TW|TWO)$/i, '').trim().toUpperCase();
+  if (!cleanSym) return null;
+
+  try {
+    const res = await fetch(`/api/market/tdcc-backfill/${encodeURIComponent(cleanSym)}`, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const raw = await res.json();
+    const tdcc = Array.isArray(raw?.tdcc)
+      ? raw.tdcc.map((t: any) => ({
+          date: t.date,
+          totalShareholders: t.total_shareholders ?? t.totalShareholders,
+          over400Ratio: t.over_400_ratio ?? t.over400Ratio,
+          over1000Ratio: t.over_1000_ratio ?? t.over1000Ratio,
+          under10Ratio: t.under_10_ratio ?? t.under10Ratio,
+        }))
+      : undefined;
+    return {
+      symbol: raw?.symbol || cleanSym,
+      savedCount: Number(raw?.savedCount || 0),
+      skipped: Boolean(raw?.skipped),
+      rateLimited: Boolean(raw?.rateLimited),
+      inFlight: Boolean(raw?.inFlight),
+      tdcc,
+    };
+  } catch {
+    return null;
+  }
+}
+
 
