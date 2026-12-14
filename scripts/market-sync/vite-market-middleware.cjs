@@ -16,7 +16,6 @@ const {
   clearBreadthAnchorCache,
   isSqliteSupported,
   replaceTrackedSymbols,
-  listTrackedSymbols,
 } = require('./sqlite-db-core.cjs');
 const { buildSymbolAliases } = require('./market-sync-core.cjs');
 const {
@@ -732,8 +731,17 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
       if (!requirePostMethod()) return;
       readJsonBody(req)
         .then((body) => {
-          const rawSymbols = Array.isArray(body?.symbols) ? body.symbols : [];
-          const result = replaceTrackedSymbols(rawSymbols, customDbPath);
+          if (!body || !Array.isArray(body.symbols)) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            return res.end(
+              JSON.stringify({
+                ok: false,
+                error: 'INVALID_TRACKED_SYMBOLS_PAYLOAD',
+                message: 'symbols 欄位必須為陣列',
+              })
+            );
+          }
+          const result = replaceTrackedSymbols(body.symbols, customDbPath);
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
           return res.end(
             JSON.stringify({

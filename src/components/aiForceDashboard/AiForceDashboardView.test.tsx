@@ -597,8 +597,32 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       expect(plainText).toContain('散戶 42%');
       expect(plainText).toContain('法人 68%');
       expect(plainText).toContain('主力 74%');
+      expect(html).toContain('data-testid="m10-sentiment-bar-散戶"');
+      expect(html).toContain('data-testid="m10-sentiment-bar-法人"');
+      expect(html).toContain('data-testid="m10-sentiment-bar-主力"');
       expect(html).toContain('data-testid="m10-asof-date"');
       expect(html).toContain('基準日 2026-12-14');
+
+      // Zero-Mock 缺值誠實空狀態驗證（不得偽造 0%）
+      const missingSentimentReport = {
+        ...enrichedReport,
+        marketSentiment: {
+          ...enrichedReport.marketSentiment,
+          retailSentimentPercent: undefined as unknown as number,
+          institutionalSentimentPercent: Number.NaN,
+          mainForceSentimentPercent: undefined as unknown as number,
+        },
+      };
+      const emptyPlain = renderToStaticMarkup(
+        React.createElement(AiForceDashboardView, {
+          initialSymbol: '2330',
+          initialMarket: 'TW',
+          initialReport: missingSentimentReport,
+        })
+      ).replace(/<[^>]+>/g, '');
+      expect(emptyPlain).toContain('散戶 --');
+      expect(emptyPlain).toContain('法人 --');
+      expect(emptyPlain).toContain('主力 --');
     });
   });
 });

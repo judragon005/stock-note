@@ -154,7 +154,7 @@ export const MomentumDayTradeCard: React.FC<MomentumDayTradeCardProps> = ({
           </div>
         </div>
 
-        {/* 三類情緒分項比與資料基準日 (Spec 0255 T3) */}
+        {/* 三類情緒分項比進度條與資料基準日 (Spec 0255 T3 — Zero-Mock) */}
         <div
           data-testid="m10-sentiment-breakdown"
           style={{
@@ -162,7 +162,7 @@ export const MomentumDayTradeCard: React.FC<MomentumDayTradeCardProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '8px',
+            gap: '8px 12px',
             paddingTop: '6px',
             borderTop: '1px solid rgba(255, 255, 255, 0.06)',
             fontSize: '12px',
@@ -170,16 +170,41 @@ export const MomentumDayTradeCard: React.FC<MomentumDayTradeCardProps> = ({
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <span>
-              散戶 <strong style={{ color: '#fafafa' }}>{Math.round(sentimentData.retailSentimentPercent ?? 0)}%</strong>
-            </span>
-            <span>
-              法人 <strong style={{ color: '#fafafa' }}>{Math.round(sentimentData.institutionalSentimentPercent ?? 0)}%</strong>
-            </span>
-            <span>
-              主力 <strong style={{ color: '#fafafa' }}>{Math.round(sentimentData.mainForceSentimentPercent ?? 0)}%</strong>
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            {(
+              [
+                { label: '散戶', value: sentimentData.retailSentimentPercent, color: '#a1a1aa' },
+                { label: '法人', value: sentimentData.institutionalSentimentPercent, color: palette.upColor },
+                { label: '主力', value: sentimentData.mainForceSentimentPercent, color: '#ff7a1a' },
+              ] as const
+            ).map((item) => {
+              const hasVal = typeof item.value === 'number' && Number.isFinite(item.value);
+              const pct = hasVal ? Math.max(0, Math.min(100, Math.round(item.value))) : null;
+              return (
+                <div key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span>
+                    {item.label}{' '}
+                    <strong style={{ color: hasVal ? '#fafafa' : '#82828b' }}>
+                      {pct !== null ? `${pct}%` : '--'}
+                    </strong>
+                  </span>
+                  <div
+                    data-testid={`m10-sentiment-bar-${item.label}`}
+                    style={{
+                      width: '44px',
+                      height: '4px',
+                      borderRadius: '999px',
+                      background: '#111114',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {pct !== null && (
+                      <div style={{ width: `${pct}%`, height: '100%', background: item.color }} />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
           {(forceData.asOfDateText || sentimentData.twMacroData?.asOfDateText || sentimentData.usMacroData?.asOfDateText) && (
             <span data-testid="m10-asof-date" style={{ color: '#82828b' }}>

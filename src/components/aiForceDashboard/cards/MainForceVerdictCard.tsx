@@ -863,7 +863,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                 justifyContent: 'center',
               }}
             >
-              <div style={{ fontSize: '13.5px', color: '#f87171', fontWeight: 700, marginBottom: '4px' }}>
+              <div style={{ fontSize: '13.5px', color: '#fb7185', fontWeight: 700, marginBottom: '4px' }}>
                 防守停損
               </div>
               <div
@@ -1049,26 +1049,29 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                           color: '#82828b',
                         }}
                       >
-                        {dynamicSignals.trendSignal && (
-                          <span style={{ padding: '1px 6px', borderRadius: '4px', background: '#111114', border: '1px solid rgba(255,255,255,0.08)', color: '#a1a1aa' }}>
-                            趨勢:{dynamicSignals.trendSignal}
-                          </span>
-                        )}
-                        {dynamicSignals.chipSignal && (
-                          <span style={{ padding: '1px 6px', borderRadius: '4px', background: '#111114', border: '1px solid rgba(255,255,255,0.08)', color: '#a1a1aa' }}>
-                            籌碼:{dynamicSignals.chipSignal}
-                          </span>
-                        )}
-                        {dynamicSignals.momentumSignal && (
-                          <span style={{ padding: '1px 6px', borderRadius: '4px', background: '#111114', border: '1px solid rgba(255,255,255,0.08)', color: '#a1a1aa' }}>
-                            動能:{dynamicSignals.momentumSignal}
-                          </span>
-                        )}
-                        {dynamicSignals.riskSignal && (
-                          <span style={{ padding: '1px 6px', borderRadius: '4px', background: '#111114', border: '1px solid rgba(255,255,255,0.08)', color: '#a1a1aa' }}>
-                            風險:{dynamicSignals.riskSignal}
-                          </span>
-                        )}
+                        {(
+                          [
+                            ['趨勢', dynamicSignals.trendSignal],
+                            ['籌碼', dynamicSignals.chipSignal],
+                            ['動能', dynamicSignals.momentumSignal],
+                            ['風險', dynamicSignals.riskSignal],
+                          ] as const
+                        )
+                          .filter(([, val]) => Boolean(val))
+                          .map(([label, val]) => (
+                            <span
+                              key={label}
+                              style={{
+                                padding: '1px 6px',
+                                borderRadius: '4px',
+                                background: '#111114',
+                                border: '1px solid rgba(255,255,255,0.08)',
+                                color: '#a1a1aa',
+                              }}
+                            >
+                              {label}:{val}
+                            </span>
+                          ))}
                       </span>
                     )}
                     {dynamicSignals.vwapBiasStdText && (
@@ -1185,7 +1188,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
           <div
             style={{
               fontSize: '13.5px',
-              color: '#f87171',
+              color: '#fb7185',
               background: 'rgba(244, 63, 94, 0.08)',
               border: '1px solid rgba(244, 63, 94, 0.25)',
               borderRadius: '8px',

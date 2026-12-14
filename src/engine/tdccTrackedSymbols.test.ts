@@ -103,4 +103,61 @@ describe('Spec 0255 T5 (#647): TDCC { rows, rateLimited } 與純代碼 tracked_s
     // 若顯式傳入清單，優先採用顯式清單
     expect(resolveTrackedSymbolsForSync(['2454'], dbPath)).toEqual(['2454']);
   });
+
+  it('POST /api/market/tracked-symbols HTTP 端點應拒絕 GET (405) 與畸形非陣列請求 (400 不清空資料表)，並正常原子寫入純代碼', async () => {
+    const { EventEmitter } = require('node:events');
+    const {
+      initSqliteLakehouseDb,
+      listTrackedSymbols,
+    } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+    const { createMarketApiMiddleware } = require('../../scripts/market-sync/vite-market-middleware.cjs');
+
+    initSqliteLakehouseDb(dbPath);
+    const middleware = createMarketApiMiddleware(dbPath);
+
+    const invoke = (method: string, payload?: unknown) =>
+      new Promise<{ status: number; body: any }>((resolve) => {
+        const req = new EventEmitter() as any;
+        req.method = method;
+        req.url = '/api/market/tracked-symbols';
+        req.headers = { 'content-type': 'application/json' };
+        let status = 200;
+        let raw = '';
+        const res = {
+          writeHead(code: number) {
+            status = code;
+          },
+          setHeader() {},
+          end(chunk?: string) {
+            raw += chunk || '';
+            resolve({ status, body: raw ? JSON.parse(raw) : null });
+          },
+        };
+        middleware(req, res, () => resolve({ status: 404, body: null }));
+        if (payload !== undefined) {
+          req.emit('data', JSON.stringify(payload));
+        }
+        req.emit('end');
+      });
+
+    // 1. GET 應被拒收 (405)
+    const getRes = await invoke('GET');
+    expect(getRes.status).toBe(405);
+
+    // 2. 合法 POST 僅保存公開代碼（剝除財務欄位）
+    const okRes = await invoke('POST', {
+      symbols: [
+        { symbol: '2330', source: 'portfolio', shares: 5000, cost: 900 },
+        { symbol: 'NVDA', source: 'watchlist' },
+      ],
+    });
+    expect(okRes.status).toBe(200);
+    expect(okRes.body).toEqual({ ok: true, count: 2, symbols: ['2330', 'NVDA'] });
+
+    // 3. 畸形非陣列請求應回傳 400 且絕不清空既有資料表
+    const badRes = await invoke('POST', { symbols: '2330' });
+    expect(badRes.status).toBe(400);
+    expect(badRes.body.error).toBe('INVALID_TRACKED_SYMBOLS_PAYLOAD');
+    expect(listTrackedSymbols(dbPath)).toEqual(['2330', 'NVDA']);
+  });
 });

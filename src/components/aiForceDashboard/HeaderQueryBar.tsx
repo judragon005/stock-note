@@ -222,7 +222,7 @@ export const HeaderQueryBar: React.FC<HeaderQueryBarProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Database size={13} color="#60a5fa" />
-          <span style={{ color: '#cbd5e1' }}>{provenance.sourcesText}</span>
+          <span style={{ color: '#a1a1aa' }}>{provenance.sourcesText}</span>
         </div>
         <span style={{ opacity: 0.4 }}>|</span>
         <span style={{ color: '#82828b' }}>{provenance.rangeText}</span>

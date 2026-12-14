@@ -65,7 +65,7 @@ const OUTCOME_BTN_WIN_STYLE: React.CSSProperties = {
 
 const OUTCOME_BTN_LOSS_STYLE: React.CSSProperties = {
   background: 'rgba(244, 63, 94, 0.1)',
-  color: '#f87171',
+  color: '#fb7185',
   border: '1px solid rgba(244, 63, 94, 0.25)',
   borderRadius: '3px',
   padding: '1px 5px',
@@ -428,7 +428,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
               fontWeight: 500,
               cursor: 'pointer',
               background: desensitized ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)',
-              color: desensitized ? '#34d399' : '#f87171',
+              color: desensitized ? '#34d399' : '#fb7185',
               border: `1px solid ${desensitized ? 'rgba(16, 185, 129, 0.3)' : 'rgba(244, 63, 94, 0.3)'}`,
               transition: 'all 0.2s ease',
             }}
@@ -699,7 +699,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
                 onClick={() => handleCloseAllOutcomes('LOSS')}
                 style={{
                   background: 'rgba(244, 63, 94, 0.15)',
-                  color: '#f87171',
+                  color: '#fb7185',
                   border: '1px solid rgba(244, 63, 94, 0.3)',
                   borderRadius: '4px',
                   padding: '2px 6px',
@@ -769,7 +769,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
                     <span
                       style={{
                         fontSize: '12px',
-                        color: pin.isExpired ? '#f87171' : '#9ca3af',
+                        color: pin.isExpired ? '#fb7185' : '#9ca3af',
                       }}
                     >
                       {pin.isExpired ? '逾期' : `${daysLeft}天`}
@@ -891,7 +891,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
           {pasteError && (
             <div
               style={{
-                color: '#f87171',
+                color: '#fb7185',
                 fontSize: '12px',
                 background: 'rgba(244, 63, 94, 0.1)',
                 padding: '6px 10px',
@@ -1014,7 +1014,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
                     <span
                       style={{
                         fontWeight: 700,
-                        color: stat.winRatePct >= 60 ? '#4ade80' : stat.winRatePct >= 50 ? '#facc15' : '#f87171',
+                        color: stat.winRatePct >= 60 ? '#4ade80' : stat.winRatePct >= 50 ? '#facc15' : '#fb7185',
                       }}
                     >
                       勝率 {stat.winRatePct}%
@@ -1036,7 +1036,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
             borderRadius: '6px',
             background: 'rgba(244, 63, 94, 0.15)',
             border: '1px solid rgba(244, 63, 94, 0.3)',
-            color: '#f87171',
+            color: '#fb7185',
             fontSize: '13px',
             display: 'flex',
             alignItems: 'center',

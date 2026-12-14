@@ -1,4 +1,5 @@
 import type { ColorThemeMode, MarketType } from '../../../types/stock';
+import { resolveDirectionalPalette } from '../../../constants/designTokens';
 import { searchStockSuggestions } from '../../../engine/stockNameResolver';
 
 export type SystemBadgeType = 'AI_SCAN' | 'MAIN_FORCE' | 'MARKET_STATUS' | 'VOLATILITY';
@@ -17,7 +18,8 @@ export interface SystemBadgeConfig {
 export function formatMarketChange(
   change?: number,
   changePercent?: number,
-  theme: ColorThemeMode = 'taiwan'
+  theme: ColorThemeMode = 'taiwan',
+  market?: MarketType
 ): { changeText: string; percentText: string; color: string } {
   if (change === undefined || changePercent === undefined || isNaN(change) || isNaN(changePercent)) {
     return { changeText: '-', percentText: '-', color: '#82828b' };
@@ -31,15 +33,8 @@ export function formatMarketChange(
   const isPositive = change > 0;
   const changeText = `${isPositive ? '+' : ''}${change.toFixed(2)}`;
   const percentText = `${isPositive ? '+' : ''}${changePercent.toFixed(2)}%`;
-
-  const color =
-    theme === 'taiwan'
-      ? isPositive
-        ? '#f43f5e'
-        : '#10b981'
-      : isPositive
-      ? '#10b981'
-      : '#f43f5e';
+  const palette = resolveDirectionalPalette(theme, market);
+  const color = isPositive ? palette.upColor : palette.downColor;
 
   return { changeText, percentText, color };
 }

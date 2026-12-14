@@ -103,11 +103,13 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
           const list = await res.json();
           if (Array.isArray(list) && list.length > 0) {
             setSuggestions(
-              list.slice(0, 8).map((s: any) => ({
-                symbol: s.symbol,
-                name: s.name,
-                market: (s.market as MarketType) || inferMarketType(s.symbol),
-              }))
+              list
+                .slice(0, 8)
+                .map((s: { symbol: string; name: string; market?: MarketType }) => ({
+                  symbol: s.symbol,
+                  name: s.name,
+                  market: s.market || inferMarketType(s.symbol),
+                }))
             );
             return;
           }
@@ -126,17 +128,10 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
     };
   }, [inputVal]);
 
-  const changeMeta = formatMarketChange(data.change, data.changePercent, colorTheme);
-  const directionalPalette = resolveDirectionalPalette(
-    colorTheme,
-    currentMarket ?? (data.currency === 'USD' ? 'US' : 'TW')
-  );
-  const resolvedChangeColor =
-    data.change === undefined || isNaN(data.change) || Math.abs(data.change) < 0.0001
-      ? '#82828b'
-      : data.change > 0
-      ? directionalPalette.upColor
-      : directionalPalette.downColor;
+  const resolvedMarket: MarketType = currentMarket ?? (data.currency === 'USD' ? 'US' : 'TW');
+  const changeMeta = formatMarketChange(data.change, data.changePercent, colorTheme, resolvedMarket);
+  const directionalPalette = resolveDirectionalPalette(colorTheme, resolvedMarket);
+  const resolvedChangeColor = changeMeta.color;
   const changeArrow =
     data.change !== undefined && !isNaN(data.change) && Math.abs(data.change) >= 0.0001
       ? data.change > 0
