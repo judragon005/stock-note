@@ -1,6 +1,6 @@
 # Debt 0071: 主力戰情室舊子卡片歷史色票清零、次要欄位與 HeaderMarketBar 職責瘦身
 
-- **狀態 (Status)**: `OPEN`
+- **狀態 (Status)**: `RESOLVED`（已於 Spec 0255 / Issues `#645`–`#650` 全量收斂）
 - **優先級 (Priority)**: `P3`
 - **發現來源**: Spec 0254 `/code-review` 雙軸審查 (Issue `#643` / PR `#644`)
 - **標籤**: `Refactor` · `DesignSystem` · `AiForceDashboard` · `CleanCode`

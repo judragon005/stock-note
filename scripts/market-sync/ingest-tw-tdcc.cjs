@@ -461,11 +461,9 @@ async function fetchSymbolTdccHistoryFromOfficial(
 
   let { cookies, synToken, firDate, dates, rateLimited: initRateLimited } = await initSession();
   if (initRateLimited) {
-    const empty = [];
-    empty.rateLimited = true;
-    return empty;
+    return { rows: [], rateLimited: true };
   }
-  if (!synToken || dates.length === 0) return [];
+  if (!synToken || dates.length === 0) return { rows: [], rateLimited: false };
 
   const targetDates = dates.slice(0, Math.min(51, Math.max(1, weeks))).filter((d8) => {
     if (forceOverwrite) return true;
@@ -571,10 +569,7 @@ async function fetchSymbolTdccHistoryFromOfficial(
       await new Promise((r) => setTimeout(r, delayMs));
     }
   }
-  if (hitRateLimit) {
-    collected.rateLimited = true;
-  }
-  return collected;
+  return { rows: collected, rateLimited: hitRateLimit };
 }
 
 /**

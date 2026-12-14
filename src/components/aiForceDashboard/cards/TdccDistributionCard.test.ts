@@ -372,7 +372,7 @@ describe('TdccDistributionCard - TDD Unit Tests', () => {
 
       expect(html).not.toContain('width:50%');
       expect(html).not.toContain('width:10%');
-      expect(html).toContain('rgba(239, 68, 68, 0.35)');
+      expect(html).toContain('rgba(244, 63, 94, 0.35)');
       expect(html).toContain('data-testid="us13f-structure-empty"');
     });
   });

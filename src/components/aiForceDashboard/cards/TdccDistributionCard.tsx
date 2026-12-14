@@ -217,12 +217,12 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
       return { bg: bullBg, text: bullText, border: bullBorder };
     }
     if (badge.includes('軋空')) {
-      return { bg: 'rgba(239, 68, 68, 0.2)', text: '#f87171', border: 'rgba(239, 68, 68, 0.4)' };
+      return { bg: 'rgba(244, 63, 94, 0.2)', text: '#f87171', border: 'rgba(244, 63, 94, 0.4)' };
     }
     if (badge.includes('警戒') || badge.includes('調節') || badge.includes('發散')) {
       return { bg: bearBg, text: bearText, border: bearBorder };
     }
-    return { bg: 'rgba(148, 163, 184, 0.15)', text: '#94a3b8', border: 'rgba(148, 163, 184, 0.3)' };
+    return { bg: 'rgba(130, 130, 139, 0.15)', text: '#82828b', border: 'rgba(130, 130, 139, 0.3)' };
   }, [data?.concentrationBadge, bullBg, bullText, bullBorder, bearBg, bearText, bearBorder]);
 
   const usOwnership = useMemo(
@@ -260,7 +260,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -329,7 +329,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             padding: '24px 12px',
-            color: '#94a3b8',
+            color: '#82828b',
             textAlign: 'center',
             gap: '8px',
           }}
@@ -381,7 +381,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 border: '1px solid rgba(139, 92, 246, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>機構持股比 (13F)</div>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>機構持股比 (13F)</div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#c084fc' }}>
                 {data.us13fData.institutionalRatio !== undefined
                   ? `${data.us13fData.institutionalRatio.toFixed(2)}%`
@@ -396,12 +396,12 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 borderRadius: '8px',
                 border: `1px solid ${
                   isSqueeze
-                    ? 'rgba(239, 68, 68, 0.35)'
+                    ? 'rgba(244, 63, 94, 0.35)'
                     : 'rgba(59, 130, 246, 0.2)'
                 }`,
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
                 <TermTooltip termId="shortFloat">空單佔流通比 (Short Float)</TermTooltip>
               </div>
               <div
@@ -422,10 +422,10 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
-                border: '1px solid rgba(148, 163, 184, 0.2)',
+                border: '1px solid rgba(130, 130, 139, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>內部人持股比</div>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>內部人持股比</div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc' }}>
                 {data.us13fData.insiderRatio !== undefined
                   ? `${data.us13fData.insiderRatio.toFixed(2)}%`
@@ -436,7 +436,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
 
           {/* 持股結構分佈水平長條圖 */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '6px' }}>
+            <div style={{ fontSize: '0.75rem', color: '#82828b', marginBottom: '6px' }}>
               持股結構分佈 (機構 / 內部人 / 公眾流通)
             </div>
             {!usOwnership.hasStructureData ? (
@@ -446,9 +446,9 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                   padding: '8px 10px',
                   borderRadius: '6px',
                   background: 'rgba(24, 24, 27, 0.45)',
-                  border: '1px dashed rgba(148, 163, 184, 0.25)',
+                  border: '1px dashed rgba(130, 130, 139, 0.25)',
                   fontSize: '0.75rem',
-                  color: '#94a3b8',
+                  color: '#82828b',
                   textAlign: 'center',
                 }}
               >
@@ -533,7 +533,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 justifyContent: 'space-between',
                 marginTop: '10px',
                 fontSize: '0.75rem',
-                color: '#94a3b8',
+                color: '#82828b',
               }}
             >
               <div style={{ display: 'flex', gap: '12px' }}>
@@ -576,7 +576,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 border: '1px solid rgba(139, 92, 246, 0.15)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>千張大戶持股比</div>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>千張大戶持股比</div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#c084fc' }}>
                 {data.latestOver1000Ratio !== undefined ? `${data.latestOver1000Ratio.toFixed(2)}%` : '--'}
               </div>
@@ -590,7 +590,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 border: '1px solid rgba(59, 130, 246, 0.15)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
                 {data.compareLabel || '近 4 週大戶變動'}
               </div>
               <div
@@ -599,12 +599,12 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                   fontWeight: 800,
                   color:
                     data.change4WeeksRatio === undefined
-                      ? '#94a3b8'
+                      ? '#82828b'
                       : data.change4WeeksRatio > 0
                       ? bullText
                       : data.change4WeeksRatio < 0
                       ? bearText
-                      : '#94a3b8',
+                      : '#82828b',
                 }}
               >
                 {data.change4WeeksRatio !== undefined
@@ -618,10 +618,10 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
-                border: '1px solid rgba(148, 163, 184, 0.15)',
+                border: '1px solid rgba(130, 130, 139, 0.15)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>總股東人數</div>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>總股東人數</div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc' }}>
                 {data.latestShareholders !== undefined
                   ? data.latestShareholders.toLocaleString()
@@ -638,7 +638,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                   border: '1px solid rgba(245, 158, 11, 0.15)',
                 }}
               >
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>散戶持股比 (10張以下)</div>
+                <div style={{ fontSize: '0.78rem', color: '#82828b' }}>散戶持股比 (10張以下)</div>
                 <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fbbf24' }}>
                   {data.latestUnder10Ratio.toFixed(2)}%
                 </div>
@@ -663,7 +663,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 fontWeight: 600,
               }}
             >
-              <span style={{ color: '#94a3b8' }}>籌碼剪刀差判定</span>
+              <span style={{ color: '#82828b' }}>籌碼剪刀差判定</span>
               <span style={{ color: '#c084fc' }}>{data.retailScissorsText}</span>
             </div>
           )}
@@ -687,7 +687,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 y1={padding.top}
                 x2={chartWidth - 20}
                 y2={padding.top}
-                stroke="rgba(148, 163, 184, 0.12)"
+                stroke="rgba(130, 130, 139, 0.12)"
                 strokeDasharray="3 3"
               />
               <line
@@ -695,7 +695,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                 y1={chartHeight - padding.bottom}
                 x2={chartWidth - 20}
                 y2={chartHeight - padding.bottom}
-                stroke="rgba(148, 163, 184, 0.12)"
+                stroke="rgba(130, 130, 139, 0.12)"
               />
 
               {/* 右軸：總股東人數柱狀圖 */}
@@ -730,7 +730,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                         x={xCenter}
                         y={chartHeight - 6}
                         fontSize="12"
-                        fill="#94a3b8"
+                        fill="#82828b"
                         textAnchor="middle"
                       >
                         {h.date.substring(5)}

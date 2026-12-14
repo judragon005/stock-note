@@ -194,10 +194,41 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
     return matched.reduce((sum, h) => sum + h.avgCost * h.shares, 0) / totalShares;
   }, [_holdings, symbol]);
 
-  // ⚡ 戰情室專屬高濃度提示詞特徵模型 (Spec 0181 / Ticket 16)
+  // 戰情室專屬高濃度提示詞特徵模型 (Spec 0181 / Ticket 16)
   const warRoomDigest = useMemo(() => {
     return createWarRoomPromptDigest(report, _holdings);
   }, [report, _holdings]);
+
+  // Spec 0255 T5: 靜默同步公開標的代碼至伺服器端 Tracked Symbols Registry（持倉 + 檢視標的，嚴格零財務隱私）
+  const hasSyncedTrackedRef = useRef(false);
+  useEffect(() => {
+    if (typeof fetch !== 'function') return;
+    const dedup = new Map<string, 'portfolio' | 'watchlist'>();
+    for (const h of _holdings) {
+      if (h.shares > 0 && typeof h.symbol === 'string' && h.symbol.trim().length > 0) {
+        dedup.set(h.symbol.trim().toUpperCase(), 'portfolio');
+      }
+    }
+    const activeSym = typeof symbol === 'string' ? symbol.trim().toUpperCase() : '';
+    if (activeSym && !dedup.has(activeSym)) {
+      dedup.set(activeSym, 'watchlist');
+    }
+    const payloadSymbols = Array.from(dedup.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([sym, source]) => ({ symbol: sym, source }));
+
+    // 首次若完全為空則不覆寫伺服器表；一旦曾同步過且後續清空，仍送出 [] 以清除殘留
+    if (payloadSymbols.length === 0 && !hasSyncedTrackedRef.current) return;
+    const timer = setTimeout(() => {
+      hasSyncedTrackedRef.current = true;
+      fetch('/api/market/tracked-symbols', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ symbols: payloadSymbols }),
+      }).catch(() => {});
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [_holdings, symbol]);
 
   const loadDataForSymbol = async (targetSymbol: string, targetMarket: MarketType) => {
     const requestId = requestGuardRef.current.next();

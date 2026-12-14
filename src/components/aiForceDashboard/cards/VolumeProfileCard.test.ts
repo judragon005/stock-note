@@ -4,10 +4,10 @@ import { getBucketStyle, calculateBarWidthPercent } from './VolumeProfileCard';
 describe('VolumeProfileCard - 籌碼熱區圖元件樣式與計算規範 (Ticket 09)', () => {
   describe('getBucketStyle - 區間色彩與視覺樣式', () => {
     it('各類型應對應明確的語意色彩 (壓力紅、大量橙、密集藍、橫平灰、支撐綠)', () => {
-      expect(getBucketStyle('resistance').color).toBe('#ef4444');
+      expect(getBucketStyle('resistance').color).toBe('#f43f5e');
       expect(getBucketStyle('heavy').color).toBe('#f59e0b');
       expect(getBucketStyle('dense').color).toBe('#38bdf8');
-      expect(getBucketStyle('flat').color).toBe('#94a3b8');
+      expect(getBucketStyle('flat').color).toBe('#82828b');
       expect(getBucketStyle('support').color).toBe('#10b981');
     });
   });

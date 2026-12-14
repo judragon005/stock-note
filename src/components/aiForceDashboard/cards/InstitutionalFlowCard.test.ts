@@ -70,7 +70,7 @@ describe('InstitutionalFlowCard - 三大法人雙軸圖表與明細表規範 (Ti
 
       const zero = formatSharesCell(0);
       expect(zero.text).toBe('0');
-      expect(zero.color).toBe('#94a3b8');
+      expect(zero.color).toBe('#82828b');
     });
   });
 
@@ -212,7 +212,7 @@ describe('InstitutionalFlowCard - 三大法人雙軸圖表與明細表規範 (Ti
       expect(html).toContain('data-testid="inst-flow-empty-state"');
       expect(html).not.toContain('-64張');
       expect(html).not.toContain('+1,621張');
-      expect(html).not.toContain('#ef4444');
+      expect(html).not.toContain('#f43f5e');
     });
 
     it('單筆歷史資料應繪製累計圓點、移除 preserveAspectRatio="none"、表格含 tabular-nums 且底部標籤響應 colorTheme', async () => {

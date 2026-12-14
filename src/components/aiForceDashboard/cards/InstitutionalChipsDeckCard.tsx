@@ -139,19 +139,63 @@ export const InstitutionalChipsDeckCard: React.FC<InstitutionalChipsDeckCardProp
           </span>
         </div>
 
-        {!isUs && (summaryData.verdictNote || summaryData.marginBalance !== undefined || summaryData.shortBalance !== undefined) && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', color: '#a1a1aa' }}>
-            {summaryData.verdictNote && <span>{summaryData.verdictNote}</span>}
-            {summaryData.marginBalance !== undefined && (
-              <span style={{ color: '#82828b' }}>
-                融資餘額 <strong style={{ color: '#fafafa' }}>{summaryData.marginBalance.toLocaleString()} 張</strong>
-              </span>
-            )}
-            {summaryData.shortBalance !== undefined && (
-              <span style={{ color: '#82828b' }}>
-                融券餘額 <strong style={{ color: '#fafafa' }}>{summaryData.shortBalance.toLocaleString()} 張</strong>
-              </span>
-            )}
+        {(!isUs || (Array.isArray(summaryData.sparklineHistory) && summaryData.sparklineHistory.length >= 2)) &&
+          (summaryData.verdictNote ||
+            summaryData.marginBalance !== undefined ||
+            summaryData.shortBalance !== undefined ||
+            summaryData.sblBalance !== undefined ||
+            (Array.isArray(summaryData.sparklineHistory) && summaryData.sparklineHistory.length >= 2)) && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', color: '#a1a1aa' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              {!isUs && summaryData.verdictNote && <span>{summaryData.verdictNote}</span>}
+              {!isUs && summaryData.marginBalance !== undefined && (
+                <span style={{ color: '#82828b' }}>
+                  融資餘額 <strong style={{ color: '#fafafa' }}>{summaryData.marginBalance.toLocaleString()} 張</strong>
+                </span>
+              )}
+              {!isUs && summaryData.shortBalance !== undefined && (
+                <span style={{ color: '#82828b' }}>
+                  融券餘額 <strong style={{ color: '#fafafa' }}>{summaryData.shortBalance.toLocaleString()} 張</strong>
+                </span>
+              )}
+              {!isUs && summaryData.sblBalance !== undefined && Number.isFinite(summaryData.sblBalance) && (
+                <span data-testid="m3-sbl-balance" style={{ color: '#82828b', fontVariantNumeric: 'tabular-nums' }}>
+                  借券餘額 <strong style={{ color: '#fafafa' }}>{Math.round(summaryData.sblBalance).toLocaleString()} 張</strong>
+                </span>
+              )}
+            </div>
+            {Array.isArray(summaryData.sparklineHistory) && summaryData.sparklineHistory.length >= 2 && (() => {
+              const pts = summaryData.sparklineHistory.filter((n) => Number.isFinite(n));
+              if (pts.length < 2) return null;
+              const min = Math.min(...pts);
+              const max = Math.max(...pts);
+              const span = max - min || 1;
+              const width = 96;
+              const height = 22;
+              const poly = pts
+                .map((v, idx) => {
+                  const x = (idx / (pts.length - 1)) * width;
+                  const y = height - 2 - ((v - min) / span) * (height - 4);
+                  return `${x.toFixed(1)},${y.toFixed(1)}`;
+                })
+                .join(' ');
+              const isRising = pts[pts.length - 1] >= pts[0];
+              const strokeColor = isRising ? palette.upColor : palette.downColor;
+              return (
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '12px', color: '#82828b' }}>10日走勢</span>
+                  <svg
+                    data-testid="m3-sparkline-svg"
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    aria-label="近10日籌碼累計走勢"
+                  >
+                    <polyline fill="none" stroke={strokeColor} strokeWidth="1.75" points={poly} />
+                  </svg>
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>

@@ -144,6 +144,10 @@ _Avoid_: Fragmented 22-Card Wall, Redundant KD/MACD Tabs, Blue-Tint Dashboard
 針對集保每週快照因漏跑或連假產生之 `> 11` 天斷層，嚴禁線性內插造假，改採「前端 15 秒退避熱重繪 + 缺週日期誠實標註與一鍵手動補齊 + 持倉與自選股漏週批次補齊（含 403/429 連續熔斷）」三層閉環自癒機制。
 _Avoid_: Silent Polling Timeout, Linear Interpolation Fake Fill, Full-Market Brute-Force Crawl
 
+**Tracked Symbols Registry (純代碼追蹤清單)** _(新增於 Spec 0255)_:
+伺服器端僅記錄公開市場標的代碼與追蹤來源之零隱私清單（嚴格隔離股數、成本與金額等個人財務資料），作為 TDCC 漏週批次自癒之動態標的母體，並於冷啟動空表時安全回退至預設追蹤清單。
+_Avoid_: Server-Side Portfolio Dump, Hardcoded Symbol Array Only, Privacy-Leaking Sync
+
 ### 雙軌回補與統一金鑰網關 (Dual-Market Backfill & Unified Key Gateway) _(新增於 V8.81.0 / Spec 0168)_
 
 **Financial Data Gateway Self-Healing & Scalar Defense (金融數據海關自愈與標量守衛)** _(新增於 Spec 0210 / ADR 0210)_:

@@ -302,6 +302,14 @@ function initSqliteLakehouseDb(customPath) {
       updated_at INTEGER NOT NULL
     );
 
+    -- 11c. 純代碼追蹤清單表 (Spec 0255 T5: 僅存公開標的代碼與來源，嚴格零財務隱私)
+    CREATE TABLE IF NOT EXISTS tracked_symbols (
+      symbol TEXT PRIMARY KEY,
+      market TEXT NOT NULL,                -- 'TW' | 'US'
+      source TEXT NOT NULL DEFAULT 'portfolio', -- 'portfolio' | 'watchlist'
+      updated_at INTEGER NOT NULL
+    );
+
     -- 12. 財務三表核心科目表 (Spec 0203 Ticket 08 / Spec 0239 T01)
     CREATE TABLE IF NOT EXISTS financial_statements_quarterly (
       symbol TEXT NOT NULL,
@@ -1370,6 +1378,85 @@ function clearSchedulerLaneStates(customDbPath) {
   db.exec('DELETE FROM scheduler_lane_state;');
 }
 
+/**
+ * 正規化公開標的代碼（嚴格白名單，僅接受台股/美股合法代碼，剝除後綴與所有財務欄位）
+ */
+function normalizePublicTrackedSymbol(rawInput) {
+  const rawSymbol =
+    typeof rawInput === 'string'
+      ? rawInput
+      : rawInput && typeof rawInput === 'object'
+        ? rawInput.symbol
+        : '';
+  const cleaned = String(rawSymbol || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\.(TW|TWO|US)$/i, '');
+  if (!cleaned || cleaned.length > 12) return null;
+  const isTw = /^\d{4,6}[A-Z]?$/.test(cleaned);
+  const isUs = /^[A-Z]{1,6}(?:[.-][A-Z]{1,2})?$/.test(cleaned);
+  if (!isTw && !isUs) return null;
+  const rawSource =
+    rawInput && typeof rawInput === 'object' && typeof rawInput.source === 'string'
+      ? rawInput.source.trim().toLowerCase()
+      : 'portfolio';
+  const source = rawSource === 'watchlist' ? 'watchlist' : 'portfolio';
+  return {
+    symbol: cleaned,
+    market: isTw ? 'TW' : 'US',
+    source,
+  };
+}
+
+/**
+ * 原子置換純代碼追蹤清單 (Spec 0255 T5)
+ */
+function replaceTrackedSymbols(items, customDbPath) {
+  if (!isSqliteSupported()) return { count: 0, symbols: [] };
+  const db = initSqliteLakehouseDb(customDbPath);
+  const list = Array.isArray(items) ? items : [];
+  const dedup = new Map();
+  for (const item of list) {
+    const normalized = normalizePublicTrackedSymbol(item);
+    if (!normalized) continue;
+    if (!dedup.has(normalized.symbol)) {
+      dedup.set(normalized.symbol, normalized);
+    }
+  }
+  const sortedEntries = [...dedup.values()].sort((a, b) => a.symbol.localeCompare(b.symbol));
+  const now = Date.now();
+  const insertStmt = db.prepare(
+    'INSERT INTO tracked_symbols (symbol, market, source, updated_at) VALUES (?, ?, ?, ?)'
+  );
+  db.exec('BEGIN IMMEDIATE;');
+  try {
+    db.exec('DELETE FROM tracked_symbols;');
+    for (const entry of sortedEntries) {
+      insertStmt.run(entry.symbol, entry.market, entry.source, now);
+    }
+    db.exec('COMMIT;');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {}
+    throw err;
+  }
+  return {
+    count: sortedEntries.length,
+    symbols: sortedEntries.map((e) => e.symbol),
+  };
+}
+
+/**
+ * 讀取伺服器端純代碼追蹤清單 (Spec 0255 T5)
+ */
+function listTrackedSymbols(customDbPath) {
+  if (!isSqliteSupported()) return [];
+  const db = initSqliteLakehouseDb(customDbPath);
+  const rows = db.prepare('SELECT symbol FROM tracked_symbols ORDER BY symbol ASC').all();
+  return rows.map((r) => String(r.symbol));
+}
+
 module.exports = {
   DEFAULT_DB_PATH,
   getDbPath,
@@ -1381,6 +1468,9 @@ module.exports = {
   upsertSchedulerLaneState,
   listSchedulerLaneStates,
   clearSchedulerLaneStates,
+  normalizePublicTrackedSymbol,
+  replaceTrackedSymbols,
+  listTrackedSymbols,
   getTwMarketBreadthAndSpotSummary,
   getMarketMultiHorizonBreadth,
   getTwRevenueDiffusionAndYoY,

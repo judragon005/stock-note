@@ -8,6 +8,7 @@ import type {
   MarketSentimentData,
 } from '../../../types/aiForceDashboard';
 import type { ColorThemeMode, MarketType } from '../../../types/stock';
+import { calculateAlphaResonance } from '../../../engine/alphaResonanceEngine';
 import { DayTradeRiskCard } from './DayTradeRiskCard';
 
 export interface MomentumDayTradeCardProps {
@@ -72,9 +73,33 @@ export const MomentumDayTradeCard: React.FC<MomentumDayTradeCardProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: '#fafafa' }}>
-            多空動能與市場情緒總覽
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: '#fafafa' }}>
+              多空動能與市場情緒總覽
+            </span>
+            {(() => {
+              const resonance = calculateAlphaResonance(
+                energyData.bullBearRatio,
+                sentimentData.overallSentimentIndex
+              );
+              return (
+                <span
+                  data-testid="m10-alpha-resonance-badge"
+                  style={{
+                    padding: '2px 7px',
+                    borderRadius: '4px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    color: resonance.color,
+                    background: resonance.bg,
+                    border: `1px solid ${resonance.border}`,
+                  }}
+                >
+                  {resonance.label}
+                </span>
+              );
+            })()}
+          </div>
           <span style={{ fontSize: '12px', color: '#a1a1aa' }}>
             動能判定：<strong style={{ color: '#ff7a1a' }}>{energyData.bullBearConclusion}</strong> ({energyData.bullBearRatio.toFixed(2)}x)
           </span>
@@ -127,6 +152,67 @@ export const MomentumDayTradeCard: React.FC<MomentumDayTradeCardProps> = ({
               {sentimentData.overallSentimentIndex} ({sentimentText})
             </div>
           </div>
+        </div>
+
+        {/* 三類情緒分項比進度條與資料基準日 (Spec 0255 T3 — Zero-Mock) */}
+        <div
+          data-testid="m10-sentiment-breakdown"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px 12px',
+            paddingTop: '6px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+            fontSize: '12px',
+            color: '#a1a1aa',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            {(
+              [
+                { label: '散戶', value: sentimentData.retailSentimentPercent, color: '#a1a1aa' },
+                { label: '法人', value: sentimentData.institutionalSentimentPercent, color: palette.upColor },
+                { label: '主力', value: sentimentData.mainForceSentimentPercent, color: '#ff7a1a' },
+              ] as const
+            ).map((item) => {
+              const hasVal = typeof item.value === 'number' && Number.isFinite(item.value);
+              const pct = hasVal ? Math.max(0, Math.min(100, Math.round(item.value))) : null;
+              return (
+                <div key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <span>
+                    {item.label}{' '}
+                    <strong style={{ color: hasVal ? '#fafafa' : '#82828b' }}>
+                      {pct !== null ? `${pct}%` : '--'}
+                    </strong>
+                  </span>
+                  <div
+                    data-testid={`m10-sentiment-bar-${item.label}`}
+                    style={{
+                      width: '44px',
+                      height: '4px',
+                      borderRadius: '999px',
+                      background: '#111114',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {pct !== null && (
+                      <div style={{ width: `${pct}%`, height: '100%', background: item.color }} />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {(forceData.asOfDateText || sentimentData.twMacroData?.asOfDateText || sentimentData.usMacroData?.asOfDateText) && (
+            <span data-testid="m10-asof-date" style={{ color: '#82828b' }}>
+              {forceData.asOfDateText ||
+                sentimentData.twMacroData?.asOfDateText ||
+                sentimentData.usMacroData?.asOfDateText}
+            </span>
+          )}
         </div>
 
         {/* 宏觀情緒指標列 (原 Card 13 台美總經零流失映射) */}

@@ -104,7 +104,7 @@ describe('KLineChartCard - 三大水平關鍵價位引線計算規範 (Ticket 05
 
     const resistance = overlays.find((o) => o.type === 'resistance')!;
     expect(resistance.label).toBe('高檔壓力區 2,490.00');
-    expect(resistance.color).toBe('#ef4444');
+    expect(resistance.color).toBe('#f43f5e');
     expect(resistance.y).toBeGreaterThan(0);
 
     const cost = overlays.find((o) => o.type === 'cost')!;

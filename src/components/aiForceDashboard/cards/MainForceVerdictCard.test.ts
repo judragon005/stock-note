@@ -27,7 +27,7 @@ describe('MainForceVerdictCard - 等高與結構化三層佈局規範 (Ticket 05
 describe('MainForceVerdictCard & badge styling', () => {
   it('應該依據不同語意動詞給予對應的警示色彩', () => {
     const buyMeta = getVerbBadgeColor('積極進貨');
-    expect(buyMeta.color).toBe('#ef4444');
+    expect(buyMeta.color).toBe('#f43f5e');
 
     const sellMeta = getVerbBadgeColor('調節減碼');
     expect(sellMeta.color).toBe('#f59e0b');
@@ -52,9 +52,9 @@ describe('Ticket 01: 三軌色彩認知體系與燈號邏輯校正', () => {
   it('三軌認知體系各語意動詞應映射至精確主題色與燈號文字', () => {
     // 軌道一：多頭攻擊
     expect(getVerdictStatusInfo('鎖碼推升')).toEqual({
-      color: '#ef4444',
-      bg: 'rgba(239, 68, 68, 0.15)',
-      border: 'rgba(239, 68, 68, 0.4)',
+      color: '#f43f5e',
+      bg: 'rgba(244, 63, 94, 0.15)',
+      border: 'rgba(244, 63, 94, 0.4)',
       statusText: '● 偏多集結',
     });
 
@@ -80,9 +80,9 @@ describe('Ticket 01: 三軌色彩認知體系與燈號邏輯校正', () => {
       statusText: '● 區間警戒',
     });
     expect(getVerdictStatusInfo('區間觀望')).toEqual({
-      color: '#94a3b8',
-      bg: 'rgba(148, 163, 184, 0.15)',
-      border: 'rgba(148, 163, 184, 0.4)',
+      color: '#82828b',
+      bg: 'rgba(130, 130, 139, 0.15)',
+      border: 'rgba(130, 130, 139, 0.4)',
       statusText: '● 空手觀望',
     });
   });
@@ -93,7 +93,7 @@ describe('Ticket 01: 三軌色彩認知體系與燈號邏輯校正', () => {
     expect(metrics).toEqual(
       expect.arrayContaining([
         { label: '最新收盤價', value: '367.5 元', color: '#f8fafc' },
-        { label: '20日VWAP', value: '384.2 元', color: '#94a3b8' },
+        { label: '20日VWAP', value: '384.2 元', color: '#82828b' },
         { label: '成本乖離率', value: '-4.3%', color: '#38bdf8' },
       ])
     );
@@ -129,7 +129,7 @@ describe('Ticket 02: 5 態主力作戰光譜圖例條 (Micro Spectrum Bar)', () 
     const activePhase = phases.find((p) => p.isActive);
     expect(activePhase?.id).toBe('markup');
     expect(activePhase?.action).toBe('順勢加碼');
-    expect(activePhase?.color).toBe('#ef4444');
+    expect(activePhase?.color).toBe('#f43f5e');
   });
 
   it('命中超跌反彈時，應正確高亮 oversold 階段', () => {
@@ -217,7 +217,7 @@ describe('Ticket 04: 量化研判深度彈窗指南 (Modal Deep-Dive) 與流動�
 describe('Ticket 05: 邊界保護與向後相容優雅降級 (Fallback Defense)', () => {
   it('傳入空字串或未定義動詞時，所有函式應安全回退至中性預設，不發生異常拋錯', () => {
     const defaultInfo = getVerdictStatusInfo('');
-    expect(defaultInfo.color).toBe('#94a3b8');
+    expect(defaultInfo.color).toBe('#82828b');
     expect(defaultInfo.statusText).toBe('● 空手觀望');
 
     const defaultPhases = getMainForceSpectrumPhases('');

@@ -3,12 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   TechnicalAlertsView,
-  KdMaView,
-  MacdView,
   RawDataView,
   generateTechnicalAlerts,
-  deriveKdMaMetrics,
-  deriveMacdMetrics,
   paginateCandles,
 } from './TaskPanels';
 import { createDefaultAiForceReport } from '../../engine/aiForceDashboardEngine';
@@ -175,114 +171,6 @@ describe('TaskPanels 底部任務視圖真實資料動態連動 (Spec 0143 Ticke
     });
   });
 
-  describe('任務三：KD + MA 視圖 (KdMaView & deriveKdMaMetrics)', () => {
-    it('deriveKdMaMetrics 應取得最新日 K 的真實 K、D 與 MA20 數值', () => {
-      const last = mockCandles[mockCandles.length - 1];
-      const metrics = deriveKdMaMetrics(mockReport);
-
-      expect(metrics.k).toBe(last.k);
-      expect(metrics.d).toBe(last.d);
-      expect(metrics.ma20).toBe(last.ma20);
-      expect(metrics.kdCrossingState).toBeDefined();
-    });
-
-    it('Ticket 07: deriveKdMaMetrics 應包含日/週/月多週期共振判定與歷史低檔金叉勝率統計', () => {
-      const metrics = deriveKdMaMetrics(mockReport);
-
-      // 多週期共振
-      expect(metrics.multiTimeframeResonance).toBeDefined();
-      expect(metrics.multiTimeframeResonance.dailyKd).toBeDefined();
-      expect(metrics.multiTimeframeResonance.weeklyKd).toBeDefined();
-      expect(metrics.multiTimeframeResonance.monthlyKd).toBeDefined();
-      expect(typeof metrics.multiTimeframeResonance.resonanceLabel).toBe('string');
-
-      // 歷史低檔金叉勝率統計
-      expect(metrics.historicalOversoldStats).toBeDefined();
-      expect(typeof metrics.historicalOversoldStats.winRate).toBe('number');
-      expect(typeof metrics.historicalOversoldStats.sampleCount).toBe('number');
-      expect(typeof metrics.historicalOversoldStats.avgReturnPercent).toBe('number');
-    });
-
-    it('Ticket 11: deriveKdMaMetrics 應使用真實聚合週/月 K 計算週 KD 與月 KD，且無低檔金叉時回傳 0', () => {
-      // mockCandles 內 k 永遠大於 d (70+i%15 > 65+i%15)，goldenCrossCount === 0
-      const metrics = deriveKdMaMetrics(mockReport);
-      expect(metrics.historicalOversoldStats).toEqual({
-        sampleCount: 0,
-        winRate: 0,
-        avgReturnPercent: 0,
-      });
-
-      // 確認週 KD / 月 KD 不是舊版偽造公式 (k * 0.55 + 65 * 0.45)
-      const last = mockCandles[mockCandles.length - 1];
-      const fakeWeeklyK = Math.round(((last.k ?? 50) * 0.55 + (last.close >= (last.ma20 ?? last.close) ? 65 : 35) * 0.45) * 10) / 10;
-      const fakeWeeklyD = Math.round(((last.d ?? 50) * 0.55 + 50 * 0.45) * 10) / 10;
-      expect(metrics.multiTimeframeResonance.weeklyKd.k).not.toBe(fakeWeeklyK);
-      expect(metrics.multiTimeframeResonance.weeklyKd.d).not.toBe(fakeWeeklyD);
-    });
-
-    it('KdMaView 渲染時應包含真實指標數值並繪製原生 SVG 走勢圖與多週期共振看板', () => {
-      const last = mockCandles[mockCandles.length - 1];
-      const html = renderToStaticMarkup(React.createElement(KdMaView, { report: mockReport }));
-
-      // 包含真實 K 與 D 值
-      expect(html).toContain(String(last.k));
-      expect(html).toContain(String(last.d));
-
-      // 應包含 <svg> 向量圖形元素，而非舊版的純文字 placeholder
-      expect(html).toContain('<svg');
-      expect(html).not.toContain('視覺化已就緒');
-
-      // Ticket 07: 應渲染日週月多週期共振與勝率標籤
-      expect(html).toMatch(/日 KD|週 KD|月 KD/);
-      expect(html).toContain('勝率');
-      expect(html).toContain('多週期共振');
-    });
-  });
-
-  describe('任務四：MACD 視圖 (MacdView & deriveMacdMetrics)', () => {
-    it('deriveMacdMetrics 應取得最新日 K 的真實 DIF、MACD 與 OSC 數值', () => {
-      const last = mockCandles[mockCandles.length - 1];
-      const metrics = deriveMacdMetrics(mockReport);
-
-      expect(metrics.dif).toBe(last.dif);
-      expect(metrics.macd).toBe(last.macd);
-      expect(metrics.macdHist).toBe(last.macdHist);
-    });
-
-    it('Ticket 07: deriveMacdMetrics 應具備自動頂底背離量化偵測與零軸多空分水嶺判定', () => {
-      const metrics = deriveMacdMetrics(mockReport);
-
-      // 頂底背離量化狀態
-      expect(metrics.divergenceInfo).toBeDefined();
-      expect(['BEARISH_DIVERGENCE', 'BULLISH_DIVERGENCE', 'NONE']).toContain(metrics.divergenceInfo.type);
-      expect(typeof metrics.divergenceInfo.label).toBe('string');
-      expect(typeof metrics.divergenceInfo.description).toBe('string');
-
-      // 零軸多空分水嶺
-      expect(metrics.zeroAxisState).toBeDefined();
-      expect(typeof metrics.zeroAxisState.label).toBe('string');
-
-      // 動能預警
-      expect(metrics.momentumAlert).toBeDefined();
-    });
-
-    it('MacdView 渲染時應包含真實 DIF/MACD 數值並繪製原生 SVG 圖表與頂底背離警報卡', () => {
-      const last = mockCandles[mockCandles.length - 1];
-      const html = renderToStaticMarkup(React.createElement(MacdView, { report: mockReport }));
-
-      expect(html).toContain(String(last.dif));
-      expect(html).toContain(String(last.macd));
-
-      // 應包含原生 <svg> 圖表
-      expect(html).toContain('<svg');
-      expect(html).not.toContain('零軸向上發散中');
-
-      // Ticket 07: 應包含背離偵測與零軸分水嶺
-      expect(html).toMatch(/頂底背離|背離量化/);
-      expect(html).toContain('零軸');
-    });
-  });
-
   describe('任務五：原始資料總表 (RawDataView & paginateCandles)', () => {
     it('paginateCandles 應正確分頁計算歷史日 K 數列', () => {
       const page1 = paginateCandles(mockCandles, 1, 10);
@@ -398,28 +286,6 @@ describe('TaskPanels 底部任務視圖真實資料動態連動 (Spec 0143 Ticke
 
       const usAlertHtml = renderToStaticMarkup(React.createElement(TechnicalAlertsView, { report: usReport }));
       expect(usAlertHtml).toContain('LULD 價格帶熔斷機制');
-
-      // 驗證負值 DIF 底背離：價格創低 (90 < 95) 但 DIF 回升 (-3 > -6)
-      const divergenceCandles: KlineCandleItem[] = Array.from({ length: 20 }, (_, i) => ({
-        date: `2026-10-${String(i + 1).padStart(2, '0')}`,
-        open: i === 19 ? 90 : 100,
-        high: i === 19 ? 91 : 102,
-        low: i === 5 ? 95 : i === 19 ? 88 : 98,
-        close: i === 5 ? 95 : i === 19 ? 90 : 100,
-        volume: 5000,
-        dif: i === 5 ? -6 : i === 19 ? -3 : -4,
-        macd: -4,
-        macdHist: i === 19 ? 1 : -1,
-      }));
-      const divReport = {
-        ...mockReport,
-        klineSystem: {
-          ...mockReport.klineSystem,
-          candles: divergenceCandles,
-        },
-      };
-      const macdMetrics = deriveMacdMetrics(divReport);
-      expect(macdMetrics.divergenceInfo.type).toBe('BULLISH_DIVERGENCE');
 
       const rawTwHtml = renderToStaticMarkup(React.createElement(RawDataView, { report: mockReport }));
       expect(rawTwHtml).toContain('成交量 (張)');

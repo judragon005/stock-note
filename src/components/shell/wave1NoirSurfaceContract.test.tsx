@@ -127,7 +127,8 @@ describe('Spec 0253 Wave 1 — Noir Keynote 表面零債與渲染契約 (T05 / T
     ];
 
     it('S02–S04 三大戰情工作區所有元件達成零模糊、零硬編碼暗藍底色、零 <12px 微字', () => {
-      expect(T06_FILES.length).toBeGreaterThanOrEqual(50);
+      // Spec 0255 物理移除 11 支退場舊戰情室卡片後，三大工作區有效檔數收斂至 ~46 支
+      expect(T06_FILES.length).toBeGreaterThanOrEqual(40);
       const debt = scanFilesForNoirDebt(T06_FILES);
       expect(debt.blur).toEqual([]);
       expect(debt.slate).toEqual([]);

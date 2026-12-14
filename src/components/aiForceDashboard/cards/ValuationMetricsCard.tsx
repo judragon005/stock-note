@@ -30,8 +30,8 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
       return {
         label: data?.valuationTierText || '高估偏貴',
         color: '#f87171',
-        bg: 'rgba(239, 68, 68, 0.15)',
-        border: 'rgba(239, 68, 68, 0.3)',
+        bg: 'rgba(244, 63, 94, 0.15)',
+        border: 'rgba(244, 63, 94, 0.3)',
       };
     }
     return {
@@ -52,7 +52,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(17, 17, 20, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
@@ -75,7 +75,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -139,14 +139,14 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             padding: '20px',
-            color: '#94a3b8',
+            color: '#82828b',
             textAlign: 'center',
             gap: '8px',
           }}
         >
           <Calculator size={28} opacity={0.3} />
           <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>尚無估值數據</div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <div style={{ fontSize: '0.75rem', color: '#82828b' }}>
             {data?.asOfDateText || '等待財務報表或即時價格合流'}
           </div>
         </div>
@@ -186,7 +186,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <TermTooltip termId="etfDiscountPremium">
-                          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>折溢價率</span>
+                          <span style={{ fontSize: '0.78rem', color: '#82828b' }}>折溢價率</span>
                         </TermTooltip>
                         {current.etfPremiumDiscountRate !== undefined && current.etfPremiumDiscountRate > 0.5 && (
                           <span style={{ fontSize: '0.75rem', color: '#f87171', fontWeight: 800 }}>溢價警戒</span>
@@ -218,7 +218,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(59, 130, 246, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>總費用率</div>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>總費用率</div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'monospace' }}>
                         {current.etfExpenseRatio !== undefined ? `${current.etfExpenseRatio.toFixed(2)}%` : '--'}
                       </div>
@@ -233,7 +233,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(16, 185, 129, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>年化配息率</div>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>年化配息率</div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace' }}>
                         {current.dividendYield !== undefined ? `${current.dividendYield.toFixed(2)}%` : '--'}
                       </div>
@@ -253,7 +253,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <TermTooltip termId="psRatio">
-                          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>市銷率 (PS)</span>
+                          <span style={{ fontSize: '0.78rem', color: '#82828b' }}>市銷率 (PS)</span>
                         </TermTooltip>
                         <span style={{ fontSize: '0.75rem', color: '#fbbf24', fontWeight: 700 }}>虧損轉機</span>
                       </div>
@@ -271,7 +271,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(59, 130, 246, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>股價淨值比 (PB)</div>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>股價淨值比 (PB)</div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'monospace' }}>
                         {current.pb !== undefined ? current.pb.toFixed(2) : '--'}
                       </div>
@@ -287,7 +287,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                        <span style={{ fontSize: '0.78rem', color: '#82828b' }}>
                           {isUs ? '年化殖利率' : '年化現金殖利率'}
                         </span>
                         {isUs && (
@@ -319,7 +319,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(139, 92, 246, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
                         {current.forwardPe !== undefined ? 'Forward PE' : '本益比 (PE)'}
                       </div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#c084fc', fontFamily: 'monospace' }}>
@@ -338,7 +338,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(59, 130, 246, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>股價淨值比 (PB)</div>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>股價淨值比 (PB)</div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'monospace' }}>
                         {current.pb !== undefined ? current.pb.toFixed(2) : '--'}
                       </div>
@@ -354,7 +354,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>年化殖利率</span>
+                        <span style={{ fontSize: '0.78rem', color: '#82828b' }}>年化殖利率</span>
                         <span style={{ fontSize: '0.75rem', color: '#a78bfa', fontWeight: 700 }}>30% 稅後</span>
                       </div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace' }}>
@@ -378,7 +378,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(139, 92, 246, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>本益比 (PE)</div>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>本益比 (PE)</div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#c084fc', fontFamily: 'monospace' }}>
                         {current.pe !== undefined ? current.pe.toFixed(2) : '--'}
                       </div>
@@ -393,7 +393,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(59, 130, 246, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>股價淨值比 (PB)</div>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>股價淨值比 (PB)</div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'monospace' }}>
                         {current.pb !== undefined ? current.pb.toFixed(2) : '--'}
                       </div>
@@ -408,7 +408,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         border: '1px solid rgba(16, 185, 129, 0.15)',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>年化現金殖利率</div>
+                      <div style={{ fontSize: '0.78rem', color: '#82828b' }}>年化現金殖利率</div>
                       <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace' }}>
                         {current.dividendYield !== undefined ? `${current.dividendYield.toFixed(2)}%` : '--'}
                       </div>
@@ -433,23 +433,23 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                     marginBottom: '8px',
                   }}
                 >
-                  <span style={{ color: '#94a3b8' }}>
+                  <span style={{ color: '#82828b' }}>
                     {current.peMin !== undefined ? '自身 PE 區間' : '自身 PB 區間'}
                   </span>
                   <div style={{ display: 'flex', gap: '6px', fontFamily: 'monospace' }}>
                     <span style={{ color: '#34d399' }}>
                       {current.peMin !== undefined ? `${current.peMin}x` : `${current.pbMin}x`}{' '}
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>低</span>
+                      <span style={{ fontSize: '0.75rem', color: '#82828b' }}>低</span>
                     </span>
-                    <span style={{ color: '#94a3b8' }}>—</span>
+                    <span style={{ color: '#82828b' }}>—</span>
                     <span style={{ color: '#fbbf24' }}>
                       {current.peMedian !== undefined ? `${current.peMedian}x` : `${current.pbMedian}x`}{' '}
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>中</span>
+                      <span style={{ fontSize: '0.75rem', color: '#82828b' }}>中</span>
                     </span>
-                    <span style={{ color: '#94a3b8' }}>—</span>
+                    <span style={{ color: '#82828b' }}>—</span>
                     <span style={{ color: '#f87171' }}>
                       {current.peMax !== undefined ? `${current.peMax}x` : `${current.pbMax}x`}{' '}
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>高</span>
+                      <span style={{ fontSize: '0.75rem', color: '#82828b' }}>高</span>
                     </span>
                   </div>
                 </div>
@@ -466,7 +466,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                   marginBottom: '10px',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#94a3b8' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#82828b' }}>
                   <span>{isEtf ? '折溢價位階' : '歷史位階'}</span>
                   <span style={{ color: tierMeta.color, fontWeight: 700 }}>{tierMeta.label}</span>
                 </div>
@@ -528,7 +528,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                           style={{
                             width: '33%',
                             borderRadius: '0 999px 999px 0',
-                            background: 'linear-gradient(90deg, #ef4444 0%, #f87171 100%)',
+                            background: 'linear-gradient(90deg, #f43f5e 0%, #f87171 100%)',
                             opacity: activeTier === 'OVERVALUED' ? 1 : 0.35,
                           }}
                           title={isEtf ? '溢價警戒 (>+0.5%)' : '高估偏貴'}
@@ -582,7 +582,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         ? `近 ${current.etfNavStats.sampleDays} 日折溢價波動區間`
                         : 'ETF 淨值與折溢價定錨'}
                     </span>
-                    <span style={{ color: '#94a3b8', fontFamily: 'monospace' }}>
+                    <span style={{ color: '#82828b', fontFamily: 'monospace' }}>
                       合理帶 -0.3% ~ +0.5%
                     </span>
                   </div>
@@ -596,7 +596,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>區間最低</div>
+                      <div style={{ color: '#82828b', fontSize: '0.75rem' }}>區間最低</div>
                       <div style={{ color: '#34d399', fontWeight: 800, fontFamily: 'monospace', marginTop: '2px' }}>
                         {current.etfNavStats?.minPremiumDiscount !== undefined
                           ? `${current.etfNavStats.minPremiumDiscount > 0 ? '+' : ''}${current.etfNavStats.minPremiumDiscount.toFixed(2)}%`
@@ -611,7 +611,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>區間均值</div>
+                      <div style={{ color: '#82828b', fontSize: '0.75rem' }}>區間均值</div>
                       <div style={{ color: '#38bdf8', fontWeight: 800, fontFamily: 'monospace', marginTop: '2px' }}>
                         {current.etfNavStats?.avgPremiumDiscount !== undefined
                           ? `${current.etfNavStats.avgPremiumDiscount > 0 ? '+' : ''}${current.etfNavStats.avgPremiumDiscount.toFixed(2)}%`
@@ -626,7 +626,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                         textAlign: 'center',
                       }}
                     >
-                      <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>區間最高</div>
+                      <div style={{ color: '#82828b', fontSize: '0.75rem' }}>區間最高</div>
                       <div style={{ color: '#f87171', fontWeight: 800, fontFamily: 'monospace', marginTop: '2px' }}>
                         {current.etfNavStats?.maxPremiumDiscount !== undefined
                           ? `${current.etfNavStats.maxPremiumDiscount > 0 ? '+' : ''}${current.etfNavStats.maxPremiumDiscount.toFixed(2)}%`
@@ -721,7 +721,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                       </span>
                     )}
                     {current.operatingMargin !== undefined && (
-                      <span style={{ color: '#94a3b8' }}>
+                      <span style={{ color: '#82828b' }}>
                         營利: <strong>{current.operatingMargin}%</strong>
                       </span>
                     )}
@@ -729,7 +729,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                       <span
                         data-testid="valuation-director-pledge"
                         style={{
-                          color: current.directorPledgeRatio >= 30 ? '#f87171' : '#94a3b8',
+                          color: current.directorPledgeRatio >= 30 ? '#f87171' : '#82828b',
                           fontWeight: current.directorPledgeRatio >= 30 ? 700 : 500,
                         }}
                       >
@@ -750,7 +750,7 @@ export const ValuationMetricsCard: React.FC<ValuationMetricsCardProps> = ({
                   paddingTop: '6px',
                   borderTop: '1px solid rgba(255, 255, 255, 0.05)',
                   fontSize: '0.78rem',
-                  color: '#94a3b8',
+                  color: '#82828b',
                   marginTop: 'auto',
                 }}
               >

@@ -93,9 +93,9 @@ export function getVerdictStatusInfo(verb: string): VerdictStatusInfo {
   switch (phaseId) {
     case 'markup':
       return {
-        color: '#ef4444',
-        bg: 'rgba(239, 68, 68, 0.15)',
-        border: 'rgba(239, 68, 68, 0.4)',
+        color: '#f43f5e',
+        bg: 'rgba(244, 63, 94, 0.15)',
+        border: 'rgba(244, 63, 94, 0.4)',
         statusText: '● 偏多集結',
       };
     case 'oversold':
@@ -122,9 +122,9 @@ export function getVerdictStatusInfo(verb: string): VerdictStatusInfo {
     case 'consolidation':
     default:
       return {
-        color: '#94a3b8',
-        bg: 'rgba(148, 163, 184, 0.15)',
-        border: 'rgba(148, 163, 184, 0.4)',
+        color: '#82828b',
+        bg: 'rgba(130, 130, 139, 0.15)',
+        border: 'rgba(130, 130, 139, 0.4)',
         statusText: '● 空手觀望',
       };
   }
@@ -174,7 +174,7 @@ export function getMainForceSpectrumPhases(verb: string): MainForcePhase[] {
       id: 'markup',
       label: '鎖碼推升',
       action: '順勢加碼',
-      color: '#ef4444',
+      color: '#f43f5e',
       tooltip: '突破成本區，籌碼高度鎖定，順勢攻擊 (> +3% 且法人大買)',
       isActive: activeId === 'markup',
     },
@@ -190,7 +190,7 @@ export function getMainForceSpectrumPhases(verb: string): MainForcePhase[] {
       id: 'consolidation',
       label: '區間震盪',
       action: '空手觀望',
-      color: '#94a3b8',
+      color: '#82828b',
       tooltip: '均線糾纏，多空量能均衡，無明顯方向，觀望為主',
       isActive: activeId === 'consolidation',
     },
@@ -373,7 +373,7 @@ export const QUANT_VERDICT_THRESHOLDS: QuantVerdictThreshold[] = [
   },
   {
     phase: '鎖碼推升',
-    color: '#ef4444',
+    color: '#f43f5e',
     quantRule: 'VWAP 乖離率 > +3% 且法人 5 日累計買超突破',
     roleAction: '主力突破整理區並鎖碼，順勢發動多頭主升段攻勢',
   },
@@ -385,7 +385,7 @@ export const QUANT_VERDICT_THRESHOLDS: QuantVerdictThreshold[] = [
   },
   {
     phase: '區間震盪',
-    color: '#94a3b8',
+    color: '#82828b',
     quantRule: 'VWAP 乖離率在 -3% ~ +3% 之間，籌碼無單向集中',
     roleAction: '均線糾纏，多空雙方力量均勢，主力來回洗盤測試支撐',
   },
@@ -466,7 +466,7 @@ export function parseVerdictMetrics(
     metrics.push({
       label: '20日VWAP',
       value: isUsd ? `$${val}` : `${val} 元`,
-      color: '#94a3b8',
+      color: '#82828b',
     });
   }
 
@@ -477,7 +477,7 @@ export function parseVerdictMetrics(
     metrics.push({
       label: '成本乖離率',
       value: val,
-      color: val.startsWith('-') ? '#38bdf8' : '#ef4444',
+      color: val.startsWith('-') ? '#38bdf8' : '#f43f5e',
     });
   }
 
@@ -783,7 +783,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {phase.isActive && '★'}
+                  {phase.isActive && '•'}
                   {phase.label}
                 </span>
                 <span style={{ fontSize: '13px', color: phase.isActive ? '#fafafa' : '#82828b', fontWeight: 600 }}>
@@ -836,7 +836,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
               實戰操盤點位看板
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '13.5px', color: '#94a3b8' }}>預估勝率</span>
+              <span style={{ fontSize: '13.5px', color: '#82828b' }}>預估勝率</span>
               <span style={{ fontSize: '15px', fontWeight: 800, color: '#38bdf8', fontFamily: 'monospace' }}>
                 {playbook.winRate}
               </span>
@@ -854,8 +854,8 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
             {/* 防守停損價 */}
             <div
               style={{
-                background: 'rgba(239, 68, 68, 0.08)',
-                border: '1px solid rgba(239, 68, 68, 0.25)',
+                background: 'rgba(244, 63, 94, 0.08)',
+                border: '1px solid rgba(244, 63, 94, 0.25)',
                 borderRadius: '10px',
                 padding: '14px 16px',
                 display: 'flex',
@@ -863,7 +863,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                 justifyContent: 'center',
               }}
             >
-              <div style={{ fontSize: '13.5px', color: '#f87171', fontWeight: 700, marginBottom: '4px' }}>
+              <div style={{ fontSize: '13.5px', color: '#fb7185', fontWeight: 700, marginBottom: '4px' }}>
                 防守停損
               </div>
               <div
@@ -871,7 +871,7 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                 style={{
                   fontSize: '26px',
                   fontWeight: 900,
-                  color: '#ef4444',
+                  color: '#f43f5e',
                   fontFamily: 'monospace',
                   letterSpacing: '-0.3px',
                 }}
@@ -1009,6 +1009,22 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                         {decisionCore.warningBadgeText}
                       </span>
                     )}
+                    {Number.isFinite(decisionCore.chipHealthScore) && (
+                      <span
+                        data-testid="m1-chip-health-badge"
+                        style={{
+                          padding: '2px 7px',
+                          borderRadius: '4px',
+                          background: '#111114',
+                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                          color: '#a1a1aa',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        籌碼健康 <strong style={{ color: '#fafafa' }}>{Math.round(decisionCore.chipHealthScore)}</strong>
+                        {decisionCore.chipHealthLabel ? ` (${decisionCore.chipHealthLabel})` : ''}
+                      </span>
+                    )}
                   </>
                 )}
                 {dynamicSignals && (
@@ -1017,6 +1033,45 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
                       <span style={{ color: '#a1a1aa' }}>
                         綜合分 <strong style={{ color: '#ff7a1a' }}>{dynamicSignals.compositeScore}</strong> (
                         {dynamicSignals.verdictLabel})
+                      </span>
+                    )}
+                    {(dynamicSignals.trendSignal ||
+                      dynamicSignals.chipSignal ||
+                      dynamicSignals.momentumSignal ||
+                      dynamicSignals.riskSignal) && (
+                      <span
+                        data-testid="m1-four-dim-signals"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          flexWrap: 'wrap',
+                          color: '#82828b',
+                        }}
+                      >
+                        {(
+                          [
+                            ['趨勢', dynamicSignals.trendSignal],
+                            ['籌碼', dynamicSignals.chipSignal],
+                            ['動能', dynamicSignals.momentumSignal],
+                            ['風險', dynamicSignals.riskSignal],
+                          ] as const
+                        )
+                          .filter(([, val]) => Boolean(val))
+                          .map(([label, val]) => (
+                            <span
+                              key={label}
+                              style={{
+                                padding: '1px 6px',
+                                borderRadius: '4px',
+                                background: '#111114',
+                                border: '1px solid rgba(255,255,255,0.08)',
+                                color: '#a1a1aa',
+                              }}
+                            >
+                              {label}:{val}
+                            </span>
+                          ))}
                       </span>
                     )}
                     {dynamicSignals.vwapBiasStdText && (
@@ -1133,9 +1188,9 @@ export const MainForceVerdictCard: React.FC<MainForceVerdictCardProps> = ({
           <div
             style={{
               fontSize: '13.5px',
-              color: '#f87171',
-              background: 'rgba(239, 68, 68, 0.08)',
-              border: '1px solid rgba(239, 68, 68, 0.25)',
+              color: '#fb7185',
+              background: 'rgba(244, 63, 94, 0.08)',
+              border: '1px solid rgba(244, 63, 94, 0.25)',
               borderRadius: '8px',
               padding: '10px 14px',
               lineHeight: 1.5,

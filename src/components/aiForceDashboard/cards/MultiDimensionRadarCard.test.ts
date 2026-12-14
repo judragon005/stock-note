@@ -81,7 +81,7 @@ describe('MultiDimensionRadarCard - 六角蛛網雷達圖數學與座標規範 (
       expect(getGradeBadgeStyle('A').color).toBe('#10b981');
       expect(getGradeBadgeStyle('B').color).toBe('#38bdf8');
       expect(getGradeBadgeStyle('C').color).toBe('#f59e0b');
-      expect(getGradeBadgeStyle('D').color).toBe('#ef4444');
+      expect(getGradeBadgeStyle('D').color).toBe('#f43f5e');
     });
   });
 

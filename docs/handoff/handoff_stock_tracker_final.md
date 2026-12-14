@@ -1,7 +1,14 @@
 # 股票紀錄與分析儀 (Stock Tracker & Analyzer) - 專案全量交接手冊 (Final Handoff Dossier)
 
-> **交接產生時間**：2026-12-14 13:30 (UTC+8)  
+> **交接產生時間**：2026-12-14 15:55 (UTC+8)  
 > **當前最新里程碑**：
+> - **V10.1.1 主力戰情室 Noir 色票鎖零、正交次要欄位補全、指揮列拆解與 TDCC 純代碼追蹤清單（Debt 0071 全收斂）**（ADR 0255, Spec 0255, Issues #645–#650）：
+>   - **退場死碼物理收縮 (T1 / `#646`)**：抽離 `dashboardExportActions.ts`、`alphaResonanceEngine.ts` 與 `calculateOverallHealthScore`，物理移除 11 支零生產引用退場舊卡、`dynamicSignals/` 子檔、`HeaderExportBar` 及 `TaskPanels` 內 `KdMaView`/`MacdView`（淨減 4,700+ 行死碼）。
+>   - **指揮列模組拆解與 2 層收斂 (T2 / `#648`)**：將 `HeaderMarketBar.tsx` 拆解為 `HeaderCommandRow`（312 行）、`HeaderExportMenu`（195 行）、`HeaderQuoteHudRow`（287 行）與 `headerMarketBarUtils`（委託 `resolveDirectionalPalette` 單一事實來源），主協調檔收斂至 259 行並納入 `architecturalFitnessGuard` 不變量 5（`<= 350` 行）守門。
+>   - **正交次要量化欄位補全 (T3 / `#649`)**：`M1` 內嵌籌碼健康分與四維動態信號、`M3` 頂帶內嵌近 10 日純 SVG 迷你走勢圖與 `sblBalance`、`M10` 內嵌 `calculateAlphaResonance` 共振標籤、三類情緒分項進度條（Zero-Mock 缺值呈現 `--`）與 `asOfDateText` 基準日。
+>   - **戰情室視覺棘輪鎖零與 Debt 0071 結案 (T4 / `#650`)**：全戰情室 17 支在線元件清零歷史色票（`#94a3b8`/`#ef4444`/`#cbd5e1`/`#f87171`/深藍底）與 17 處功能性 Emoji；`architecturalFitnessGuard.test.ts` 擴充至 **30 條硬不變量**（不變量 30 永久鎖零）；[Debt 0071](../debts/0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md) 標記 `RESOLVED`（全站 **71/71 技術債 100% 清零**）。
+>   - **TDCC 結構化回傳與純代碼追蹤清單 (T5 / `#647`)**：`fetchSymbolTdccHistoryFromOfficial` 改回傳 `{ rows, rateLimited }`；本機湖倉新增零財務隱私 SQLite `tracked_symbols` 表與受 NAS 邊界守衛保護之 `POST /api/market/tracked-symbols`（非陣列畸形輸入回傳 HTTP `400` 拒收且不清空原表）；前端合併持倉與檢視標的去抖動靜默同步（支援出清歸零）；週同步與追趕排程優先讀表、空表安全回退預設清單。
+>   - **品質狀態**：雙軸程式碼審查複審 **PASS**（0 硬違規、0 規格缺口），前端與整合測試 **2,704/2,704 通過 (100% Passed / 325 個測試套件)**，TypeScript Strict 0 錯誤，生產打包 `npm run build` 100% 綠燈。
 > - **V10.1.0 主力戰情室正交作戰座艙重構與 TDCC 集保斷層自癒契約**（ADR 0254, Spec 0254, Issue #643, PR #644）：
 >   - **TDCC 斷層三層自癒閉環 (T1–T2)**：`market-freshness-service.cjs` 擴充 `detectTdccGapWeeks`（近 12 週覆蓋 `< 500` 檔偵測）並串接 `weekly-lakehouse-sync.cjs`、追趕同步與 NAS 排程自動觸發 `backfillPortfolioSeries`（含連續 3 次 `403/429` 熔斷、FinMind `FINMIND_TOKEN || FINMIND_API_KEY` 與雙路徑 `rateLimited` 標記）；新增受 `In-Flight Guard` 與 `AbortController` 保護之 `POST /api/market/tdcc-backfill/:symbol`；前端抽出 `startEnrichmentPolling`（`15.5s` 退避輪詢＋`SymbolRequestGuard` 防競態）與 `detectMissingTdccWeekDates`，於 `TdccDistributionCard` 顯示缺週日期、補齊中微狀態與「立即補齊」按鈕。
 >   - **正交作戰座艙（`22 → 10` 模組、`5 → 3` 頁籤）與 `M1` Noir 收斂 (T3–T6)**：在不變更 `aiForceDashboardEngine` 計分契約下，將綜合頁籤收斂為 `ZONE 01`（`M1` 主力總判 HUD ＋ `M2` 主 K 線共鳴中樞）、`ZONE 02`（`M3` 法人籌碼戰區、`M4` TDCC 自癒趨勢、`M5` 量價熱區、`M6` VWAP 成本）、`ZONE 03`（`M7` 月營收、`M8` 估值矩陣、`M9` 雙雷達健康表、`M10` 多空動能×隔日沖風控）及預設收合之 `ZONE 04` 抽屜；清零 `M1` 霓虹光暈與 `#94a3b8`、移除 13 個 `void` 死碼、抽出 `executeDashboardExportAction` 與 `buildReportOptions`；未觸碰舊子卡片歷史色票與 `HeaderMarketBar` 職責瘦身建檔於 [Debt 0071](../debts/0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md)。

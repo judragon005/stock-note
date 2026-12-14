@@ -7,11 +7,11 @@ import {
 
 describe('HeaderMarketBar - 行情 Bar 格式化與狀態燈規範 (Ticket 02)', () => {
   describe('formatMarketChange - 漲跌額與漲幅色彩格式化', () => {
-    it('台股模式下，正報酬應顯示帶 "+" 號且標註為上漲色 (#ef4444)', () => {
+    it('台股模式下，正報酬應顯示帶 "+" 號且標註為上漲色 (#f43f5e)', () => {
       const res = formatMarketChange(205.0, 9.83, 'taiwan');
       expect(res.changeText).toBe('+205.00');
       expect(res.percentText).toBe('+9.83%');
-      expect(res.color).toBe('#ef4444');
+      expect(res.color).toBe('#f43f5e');
     });
 
     it('台股模式下，負報酬應顯示 "-" 號且標註為下跌色 (#10b981)', () => {
@@ -21,19 +21,19 @@ describe('HeaderMarketBar - 行情 Bar 格式化與狀態燈規範 (Ticket 02)',
       expect(res.color).toBe('#10b981');
     });
 
-    it('國際/美股模式下，正報酬應標註為綠色 (#10b981)，負報酬為紅色 (#ef4444)', () => {
+    it('國際/美股模式下，正報酬應標註為綠色 (#10b981)，負報酬為紅色 (#f43f5e)', () => {
       const resUp = formatMarketChange(10.0, 1.5, 'international');
       expect(resUp.color).toBe('#10b981');
 
       const resDown = formatMarketChange(-10.0, -1.5, 'international');
-      expect(resDown.color).toBe('#ef4444');
+      expect(resDown.color).toBe('#f43f5e');
     });
 
     it('持平時應顯示 "+0.00" 與中性灰白色', () => {
       const res = formatMarketChange(0, 0, 'taiwan');
       expect(res.changeText).toBe('0.00');
       expect(res.percentText).toBe('0.00%');
-      expect(res.color).toBe('#94a3b8');
+      expect(res.color).toBe('#82828b');
     });
   });
 
@@ -48,7 +48,7 @@ describe('HeaderMarketBar - 行情 Bar 格式化與狀態燈規範 (Ticket 02)',
     it('波動異常預警警戒時應回傳紅色警告色彩與繁體中文標籤', () => {
       const badge = getSystemBadgeConfig('VOLATILITY', true);
       expect(badge.label).toBe('波動異常預警');
-      expect(badge.color).toBe('#ef4444');
+      expect(badge.color).toBe('#f43f5e');
     });
 
     it('主力行為追蹤啟用時應回傳藍色追蹤徽章與繁體中文標籤', () => {
@@ -120,7 +120,7 @@ describe('HeaderMarketBar - 行情 Bar 格式化與狀態燈規範 (Ticket 02)',
       const changeMeta = formatMarketChange(undefined, undefined);
       expect(changeMeta.changeText).toBe('-');
       expect(changeMeta.percentText).toBe('-');
-      expect(changeMeta.color).toBe('#94a3b8');
+      expect(changeMeta.color).toBe('#82828b');
     });
   });
 

@@ -139,7 +139,7 @@ export const HeaderQueryBar: React.FC<HeaderQueryBarProps> = ({
         >
           <Search
             size={16}
-            color="#94a3b8"
+            color="#82828b"
             style={{ position: 'absolute', left: '10px', pointerEvents: 'none' }}
           />
           <input
@@ -217,15 +217,15 @@ export const HeaderQueryBar: React.FC<HeaderQueryBarProps> = ({
           gap: '12px',
           flexWrap: 'wrap',
           fontSize: '0.78rem',
-          color: '#94a3b8',
+          color: '#82828b',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Database size={13} color="#60a5fa" />
-          <span style={{ color: '#cbd5e1' }}>{provenance.sourcesText}</span>
+          <span style={{ color: '#a1a1aa' }}>{provenance.sourcesText}</span>
         </div>
         <span style={{ opacity: 0.4 }}>|</span>
-        <span style={{ color: '#94a3b8' }}>{provenance.rangeText}</span>
+        <span style={{ color: '#82828b' }}>{provenance.rangeText}</span>
       </div>
     </div>
   );

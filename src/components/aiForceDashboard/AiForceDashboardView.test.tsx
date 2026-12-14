@@ -12,7 +12,6 @@ import {
   startEnrichmentPolling,
 } from './AiForceDashboardView';
 import { TaskViewsSwitcher } from './TaskViewsSwitcher';
-import { HeaderExportBar } from './HeaderExportBar';
 import { WAR_ROOM_TYPOGRAPHY_FLOOR } from './typographyFloor';
 import { createDefaultAiForceReport } from '../../engine/aiForceDashboardEngine';
 import type { HoldingPosition } from '../../types/stock';
@@ -364,19 +363,7 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       expect(html).not.toContain('📑');
     });
 
-    it('HeaderExportBar 與 AiForceDashboardView 應渲染零 Emoji SVG 圖示、4 大戰術區標題 (ZONE 01 ~ ZONE 04) 與首屏決策摘要帶', () => {
-      const exportHtml = renderToStaticMarkup(
-        React.createElement(HeaderExportBar, {
-          report: readyReport,
-          onOpenDeepDive: () => { },
-        })
-      );
-
-      expect(exportHtml).toContain('<svg');
-      expect(exportHtml).not.toContain('⬇');
-      expect(exportHtml).not.toContain('🖨️');
-      expect(exportHtml).not.toContain('🔍');
-
+    it('AiForceDashboardView 應渲染零 Emoji SVG 圖示、4 大戰術區標題 (ZONE 01 ~ ZONE 04) 與首屏決策摘要帶', () => {
       const reportWithXai = {
         ...readyReport,
         decisionCore: {
@@ -393,6 +380,7 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
         })
       );
 
+      expect(html).toContain('<svg');
       expect(html).toContain('ZONE 01');
       expect(html).toContain('ZONE 02');
       expect(html).toContain('ZONE 03');
@@ -410,7 +398,7 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
         labelMinRem: '0.8125rem',
         bodyMinRem: '0.875rem',
         kpiMinRem: '1.125rem',
-        minContrastSecondary: '#94a3b8',
+        minContrastSecondary: '#82828b',
       });
     });
 
@@ -432,11 +420,10 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       expect(zone02Html).not.toContain('minmax(260px, 1fr)');
     });
 
-    it('View 與頂部模組 (AiForceDashboardView / HeaderMarketBar / HeaderExportBar / TaskViewsSwitcher / WarRoomPromptCard) 不得含 #64748b 與 < 12px / < 0.75rem 微字級', () => {
+    it('View 與頂部模組 (AiForceDashboardView / HeaderMarketBar / TaskViewsSwitcher / WarRoomPromptCard) 不得含 #64748b 與 < 12px / < 0.75rem 微字級', () => {
       const files = [
         'AiForceDashboardView.tsx',
         'HeaderMarketBar.tsx',
-        'HeaderExportBar.tsx',
         'TaskViewsSwitcher.tsx',
         'WarRoomPromptCard.tsx',
       ];
@@ -538,6 +525,104 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
         })
       );
       expect(html).not.toContain('data-layer="1b-technical-resonance"');
+    });
+  });
+
+  describe('Spec 0255 T3 (#649): M1 / M3 / M10 次要量化欄位精簡內嵌常駐 (S1 Seam)', () => {
+    it('M1 / M3 / M10 應內嵌籌碼健康分與四維信號、10日迷你圖與借券餘額、Alpha共振標籤與三類情緒分項及基準日', () => {
+      const enrichedReport = {
+        ...readyReport,
+        decisionCore: {
+          ...readyReport.decisionCore,
+          chipHealthScore: 78,
+          chipHealthLabel: '籌碼集中偏多',
+        },
+        dynamicSignals: {
+          ...readyReport.dynamicSignals,
+          trendSignal: '多頭排列',
+          chipSignal: '外資鎖碼',
+          momentumSignal: '動能加速',
+          riskSignal: '波動溫和',
+        },
+        chipsSummary: {
+          ...readyReport.chipsSummary,
+          sparklineHistory: [100, 120, 115, 140, 160, 155, 180, 195, 210, 230],
+          sblBalance: 12450,
+        },
+        bullBearEnergy: {
+          ...readyReport.bullBearEnergy,
+          bullBearRatio: 1.35,
+        },
+        marketSentiment: {
+          ...readyReport.marketSentiment,
+          overallSentimentIndex: 28,
+          retailSentimentPercent: 42,
+          institutionalSentimentPercent: 68,
+          mainForceSentimentPercent: 74,
+        },
+        forceDistribution: {
+          ...readyReport.forceDistribution,
+          asOfDateText: '基準日 2026-12-14',
+        },
+      };
+
+      const html = renderToStaticMarkup(
+        React.createElement(AiForceDashboardView, {
+          initialSymbol: '2330',
+          initialMarket: 'TW',
+          initialReport: enrichedReport,
+        })
+      );
+
+      // M1: 籌碼健康分 + 四維信號
+      expect(html).toContain('data-testid="m1-chip-health-badge"');
+      expect(html).toContain('78');
+      expect(html).toContain('籌碼集中偏多');
+      expect(html).toContain('data-testid="m1-four-dim-signals"');
+      expect(html).toContain('多頭排列');
+      expect(html).toContain('外資鎖碼');
+      expect(html).toContain('動能加速');
+      expect(html).toContain('波動溫和');
+
+      // M3: 10日迷你 SVG 圖 + 借券餘額
+      expect(html).toContain('data-testid="m3-sparkline-svg"');
+      expect(html).toContain('data-testid="m3-sbl-balance"');
+      expect(html).toContain('12,450');
+
+      // M10: Alpha 共振標籤 + 三類情緒分項 + 基準日
+      const plainText = html.replace(/<[^>]+>/g, '');
+      expect(html).toContain('data-testid="m10-alpha-resonance-badge"');
+      expect(html).toContain('逆勢抗跌 (Alpha 領頭羊)');
+      expect(html).toContain('data-testid="m10-sentiment-breakdown"');
+      expect(plainText).toContain('散戶 42%');
+      expect(plainText).toContain('法人 68%');
+      expect(plainText).toContain('主力 74%');
+      expect(html).toContain('data-testid="m10-sentiment-bar-散戶"');
+      expect(html).toContain('data-testid="m10-sentiment-bar-法人"');
+      expect(html).toContain('data-testid="m10-sentiment-bar-主力"');
+      expect(html).toContain('data-testid="m10-asof-date"');
+      expect(html).toContain('基準日 2026-12-14');
+
+      // Zero-Mock 缺值誠實空狀態驗證（不得偽造 0%）
+      const missingSentimentReport = {
+        ...enrichedReport,
+        marketSentiment: {
+          ...enrichedReport.marketSentiment,
+          retailSentimentPercent: undefined as unknown as number,
+          institutionalSentimentPercent: Number.NaN,
+          mainForceSentimentPercent: undefined as unknown as number,
+        },
+      };
+      const emptyPlain = renderToStaticMarkup(
+        React.createElement(AiForceDashboardView, {
+          initialSymbol: '2330',
+          initialMarket: 'TW',
+          initialReport: missingSentimentReport,
+        })
+      ).replace(/<[^>]+>/g, '');
+      expect(emptyPlain).toContain('散戶 --');
+      expect(emptyPlain).toContain('法人 --');
+      expect(emptyPlain).toContain('主力 --');
     });
   });
 });
