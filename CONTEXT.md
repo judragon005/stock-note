@@ -136,6 +136,14 @@ _Avoid_: Fragmented Grid, Compressed Column
 針對主力運作的 5 大週期階段（超跌反彈、低接吸籌、鎖碼推升、高檔調節、區間震盪），動態給予嚴格的資金配置上限（如吸籌 30%~40%、推升 50%~70%）與回測勝率指標，防止散戶逆勢重倉。
 _Avoid_: Unbounded Trading, Flat Allocation
 
+**Orthogonal War Room Cockpit (正交作戰座艙)** _(新增於 Spec 0254 / ADR 0254)_:
+將主力戰情室重構為訊號互不重疊之單列指揮列、3 大正交頁籤（綜合戰情座艙／風控與壓力測試／原始數據與稽核）、10 塊高凝聚量化模組（`M1`–`M10`）與 1 進階折疊抽屜，並 100% 遵循 `Noir Keynote V10` 純中性炭黑視覺憲法，杜絕多卡複述同一多空分數之認知過載。
+_Avoid_: Fragmented 22-Card Wall, Redundant KD/MACD Tabs, Blue-Tint Dashboard
+
+**TDCC Gap Self-Healing Contract (TDCC 斷層自癒契約)** _(新增於 Spec 0254 / ADR 0254)_:
+針對集保每週快照因漏跑或連假產生之 `> 11` 天斷層，嚴禁線性內插造假，改採「前端 15 秒退避熱重繪 + 缺週日期誠實標註與一鍵手動補齊 + 持倉與自選股漏週批次補齊（含 403/429 連續熔斷）」三層閉環自癒機制。
+_Avoid_: Silent Polling Timeout, Linear Interpolation Fake Fill, Full-Market Brute-Force Crawl
+
 ### 雙軌回補與統一金鑰網關 (Dual-Market Backfill & Unified Key Gateway) _(新增於 V8.81.0 / Spec 0168)_
 
 **Financial Data Gateway Self-Healing & Scalar Defense (金融數據海關自愈與標量守衛)** _(新增於 Spec 0210 / ADR 0210)_:

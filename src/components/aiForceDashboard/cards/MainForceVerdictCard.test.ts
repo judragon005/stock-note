@@ -270,6 +270,60 @@ describe('Ticket 05: 邊界保護與向後相容優雅降級 (Fallback Defense)'
     expect(usPlaybook.stopLossPrice).toMatch(/^\$\d+\.\d+/);
     expect(usPlaybook.targetPrice).toMatch(/^\$\d+\.\d+/);
   });
+
+  it('Spec 0254 T4: MainForceVerdictCard 整合決策核心 XAI、支壓區間、戰術建議與可展開 AI 信心徽章', async () => {
+    const React = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { MainForceVerdictCard } = await import('./MainForceVerdictCard');
+
+    const html = renderToStaticMarkup(
+      React.createElement(MainForceVerdictCard, {
+        data: {
+          primaryVerb: '低接吸籌',
+          semanticTag: '法人動作',
+          fullVerdictText: 'AI 結論：最新收盤價 105.0 元，20 日 VWAP 主力成本 (110.0 元)，乖離 -4.5%。',
+        },
+        decisionCore: {
+          warningBadgeText: 'AI NORMAL',
+          trendJudgement: '中性偏多',
+          shortTermState: '築底吸籌',
+          mainForceAction: '逢低承接',
+          chipStructure: '集中',
+          dayTradeRiskPercent: 25,
+          chipHealthScore: 76,
+          chipHealthLabel: '穩健',
+          supportRange: [100, 103],
+          resistanceRange: [115, 120],
+          riskHorizonDays: '3~5 日',
+          xaiExplanation: '外資連買三日且站穩支撐區，籌碼集中度上升。',
+        },
+        dynamicSignals: {
+          trendSignal: '偏多偏強',
+          chipSignal: '籌碼集中',
+          momentumSignal: '動能偏強',
+          riskSignal: '波動溫和',
+          verdictLight: 'GREEN',
+          verdictLabel: '綠燈 (偏多)',
+          actionableAdvice: '沿 103 元防守分批佈局',
+        },
+        aiConfidence: {
+          overallConfidence: 82,
+          modelAccuracy: 78,
+          dataCompleteness: 100,
+          signalStability: 84,
+          strategyApplicability: 80,
+        },
+        market: 'TW',
+      })
+    );
+
+    expect(html).toContain('外資連買三日且站穩支撐區，籌碼集中度上升。');
+    expect(html).toContain('沿 103 元防守分批佈局');
+    expect(html).toContain('AI 信心 82%');
+    expect(html).toContain('100 ~ 103');
+    expect(html).toContain('115 ~ 120');
+    expect(html).toContain('data-testid="m1-confidence-toggle"');
+  });
 });
 
 

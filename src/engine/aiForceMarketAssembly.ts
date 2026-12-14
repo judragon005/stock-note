@@ -34,6 +34,31 @@ export function calcCalendarDayGap(dateA: string, dateB: string): number {
 }
 
 /**
+ * Spec 0254 T2: 依據相鄰週距 > TDCC_GAP_THRESHOLD_DAYS (11 天) 誠實推算缺漏週次日期清單
+ * 僅供 UI 標示缺週日期，絕不以內插捏造數值 (Zero-Mock)
+ */
+export function detectMissingTdccWeekDates(dates: string[]): string[] {
+  if (!Array.isArray(dates) || dates.length <= 1) return [];
+  const sorted = [...dates].map((d) => String(d).slice(0, 10)).sort((a, b) => a.localeCompare(b));
+  const missing: string[] = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = sorted[i - 1];
+    const curr = sorted[i];
+    const gapDays = calcCalendarDayGap(curr, prev);
+    if (gapDays > TDCC_GAP_THRESHOLD_DAYS) {
+      const prevMs = Date.parse(`${prev}T00:00:00Z`);
+      const currMs = Date.parse(`${curr}T00:00:00Z`);
+      if (Number.isFinite(prevMs) && Number.isFinite(currMs)) {
+        for (let cursor = prevMs + 7 * 86400000; cursor < currMs - 3 * 86400000; cursor += 7 * 86400000) {
+          missing.push(new Date(cursor).toISOString().slice(0, 10));
+        }
+      }
+    }
+  }
+  return missing;
+}
+
+/**
  * 單一權威資產型態判定 (委託 assetClassifier.ts，Spec 0239 T02/T08)
  */
 export function isEtfSymbol(
@@ -159,13 +184,8 @@ export function buildTdccDistribution(
   const compareLabel =
     compareSpanWeeks === 4 ? '近 4 週大戶變動' : `近 ${compareSpanWeeks} 週大戶變動`;
 
-  let hasDateGaps = false;
-  for (let i = 1; i < history.length; i++) {
-    if (calcCalendarDayGap(history[i].date, history[i - 1].date) > TDCC_GAP_THRESHOLD_DAYS) {
-      hasDateGaps = true;
-      break;
-    }
-  }
+  const missingWeekDates = detectMissingTdccWeekDates(history.map((h) => h.date));
+  const hasDateGaps = missingWeekDates.length > 0 || history.some((h, i) => i > 0 && calcCalendarDayGap(h.date, history[i - 1].date) > TDCC_GAP_THRESHOLD_DAYS);
 
   const change4WeeksRatio = Number((latest.over1000Ratio - baseline.over1000Ratio).toFixed(2));
   const change4WeeksShareholders = latest.totalShareholders - baseline.totalShareholders;
@@ -211,6 +231,7 @@ export function buildTdccDistribution(
     compareSpanWeeks,
     compareLabel,
     hasDateGaps,
+    missingWeekDates,
     retailScissorsText,
     concentrationBadge,
     asOfDateText: `集保基準日: ${latest.date}`,

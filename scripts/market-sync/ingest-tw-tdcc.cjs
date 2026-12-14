@@ -446,15 +446,21 @@ async function fetchSymbolTdccHistoryFromOfficial(
       },
     });
     if (!initRes || !initRes.ok || typeof initRes.text !== 'function') {
-      return { cookies: '', synToken: '', firDate: '', dates: [] };
+      const rateLimited = Boolean(initRes && (initRes.status === 403 || initRes.status === 429));
+      return { cookies: '', synToken: '', firDate: '', dates: [], rateLimited };
     }
     const cookies = mergeCookies('', initRes);
     const initHtml = await initRes.text();
     const meta = parseTdccQryPageMeta(initHtml);
-    return { cookies, ...meta };
+    return { cookies, ...meta, rateLimited: false };
   };
 
-  let { cookies, synToken, firDate, dates } = await initSession();
+  let { cookies, synToken, firDate, dates, rateLimited: initRateLimited } = await initSession();
+  if (initRateLimited) {
+    const empty = [];
+    empty.rateLimited = true;
+    return empty;
+  }
   if (!synToken || dates.length === 0) return [];
 
   const targetDates = dates.slice(0, Math.min(51, Math.max(1, weeks))).filter((d8) => {
@@ -467,8 +473,9 @@ async function fetchSymbolTdccHistoryFromOfficial(
   }
 
   const collected = [];
+  let hitRateLimit = false;
   for (let i = 0; i < targetDates.length; i++) {
-    if (signal?.aborted) break;
+    if (signal?.aborted || hitRateLimit) break;
     const d8 = targetDates[i];
     const dateIso = `${d8.slice(0, 4)}-${d8.slice(4, 6)}-${d8.slice(6, 8)}`;
 
@@ -500,9 +507,17 @@ async function fetchSymbolTdccHistoryFromOfficial(
           },
           body: body.toString(),
         });
+        if (postRes && (postRes.status === 403 || postRes.status === 429)) {
+          hitRateLimit = true;
+          break;
+        }
         if (!postRes || !postRes.ok || typeof postRes.text !== 'function') {
           if (attempt < maxRetries && !signal?.aborted) {
             const refreshed = await initSession();
+            if (refreshed.rateLimited) {
+              hitRateLimit = true;
+              break;
+            }
             if (refreshed.synToken) {
               cookies = refreshed.cookies;
               synToken = refreshed.synToken;
@@ -544,9 +559,12 @@ async function fetchSymbolTdccHistoryFromOfficial(
       }
     }
 
-    if (delayMs > 0 && i < targetDates.length - 1 && !signal?.aborted) {
+    if (delayMs > 0 && i < targetDates.length - 1 && !signal?.aborted && !hitRateLimit) {
       await new Promise((r) => setTimeout(r, delayMs));
     }
+  }
+  if (hitRateLimit) {
+    collected.rateLimited = true;
   }
   return collected;
 }
@@ -594,8 +612,9 @@ async function backfillSymbolTdccHistory(
     let officialSaved = 0;
     let officialCalendarSynced = false;
     let officialMissingCount = -1;
+    let officialRateLimited = false;
     try {
-      await fetchSymbolTdccHistoryFromOfficial(
+      const officialCollected = await fetchSymbolTdccHistoryFromOfficial(
         cleanSymbol,
         targetCount,
         existingDatesSet,
@@ -614,6 +633,10 @@ async function backfillSymbolTdccHistory(
           },
         }
       );
+      officialRateLimited = Boolean(officialCollected?.rateLimited);
+      if (officialRateLimited) {
+        return { savedCount: officialSaved, rateLimited: true };
+      }
       if (officialSaved > 0) {
         return { savedCount: officialSaved };
       }
@@ -628,11 +651,12 @@ async function backfillSymbolTdccHistory(
 
     if (signal?.aborted) return { savedCount: officialSaved };
 
-    // 2. Fallback: FinMind API (僅於自帶 FINMIND_TOKEN 或測試 mock 時生效)
+    // 2. Fallback: FinMind API (統一相容 FINMIND_TOKEN / FINMIND_API_KEY)
     const startDateObj = new Date(Date.now() - (targetCount * 7 + 21) * 86400000);
     const startDate = startDateObj.toISOString().slice(0, 10);
     const querySym = cleanSymbol.endsWith('O') ? cleanSymbol.slice(0, -1) : cleanSymbol;
-    const tokenParam = process.env.FINMIND_TOKEN ? `&token=${encodeURIComponent(process.env.FINMIND_TOKEN)}` : '';
+    const finmindToken = process.env.FINMIND_TOKEN || process.env.FINMIND_API_KEY || '';
+    const tokenParam = finmindToken ? `&token=${encodeURIComponent(finmindToken)}` : '';
     const apiUrl = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockHoldingSharesPer&data_id=${encodeURIComponent(querySym)}&start_date=${startDate}${tokenParam}`;
 
     const res = await fetchWithTimeout(apiUrl, {

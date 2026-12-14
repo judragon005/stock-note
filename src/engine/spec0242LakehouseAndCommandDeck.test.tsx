@@ -204,7 +204,7 @@ describe('Spec 0242: 台股全市場配息/集保歷史庫、NAS 無人值守排
     expect(idxCard18).toBeLessThan(idxCard01);
 
     const card18Html = renderToStaticMarkup(<MainForceVerdictCard data={baseReport.mainForceVerdict} />);
-    expect(card18Html).toContain('data-layout="vertical-stack"');
+    expect(card18Html).toContain('data-layout="trading-desk-3col"');
 
     const card20Html = renderToStaticMarkup(
       <MonthlyRevenueCard

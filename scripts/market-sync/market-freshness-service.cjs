@@ -308,6 +308,7 @@ function checkMarketFreshness(db, now = new Date()) {
   // Spec 0246 Ticket 01: 空表 (null) 必判陳舊，確保全新部署 NAS 會觸發首次週集保與月營收建庫
   const isTdccStale = Boolean(!tdccLatest || tdccLatest < tdccAnchor);
   const isRevenueStale = Boolean(!revenueLatest || revenueLatest < revenueAnchor);
+  const tdccGapWeeks = detectTdccGapWeeks(db, { weeks: 12, minCoverageCount: 500 });
 
   return {
     tw: {
@@ -319,9 +320,38 @@ function checkMarketFreshness(db, now = new Date()) {
       missingPlanes,
     },
     us: { latestDate: usLatest, anchorDate: usAnchor, isStale: isUsStale },
-    tdcc: { latestDate: tdccLatest, anchorDate: tdccAnchor, isStale: isTdccStale },
+    tdcc: { latestDate: tdccLatest, anchorDate: tdccAnchor, isStale: isTdccStale, gapWeeks: tdccGapWeeks },
     revenue: { latestMonth: revenueLatest, anchorMonth: revenueAnchor, isStale: isRevenueStale },
   };
+}
+
+/**
+ * Spec 0254 T1: 偵測近 N 週 tw_tdcc_distribution 覆蓋檔數低於門檻之結構性漏週（不改動 tdcc.isStale 語意）
+ * @param {object} db
+ * @param {{ weeks?: number, minCoverageCount?: number }} [options]
+ * @returns {Array<{ date: string, count: number }>}
+ */
+function detectTdccGapWeeks(db, options = {}) {
+  const weeks = Math.max(1, Number(options.weeks ?? 12));
+  const minCoverageCount = Math.max(1, Number(options.minCoverageCount ?? 500));
+  if (!db || typeof db.prepare !== 'function') return [];
+  try {
+    const rows = db
+      .prepare(
+        `SELECT date, COUNT(*) AS cnt
+         FROM tw_tdcc_distribution
+         GROUP BY date
+         ORDER BY date DESC
+         LIMIT ?`
+      )
+      .all(weeks);
+    if (!Array.isArray(rows)) return [];
+    return rows
+      .filter((r) => r && r.date && Number(r.cnt) < minCoverageCount)
+      .map((r) => ({ date: String(r.date), count: Number(r.cnt) }));
+  } catch {
+    return [];
+  }
 }
 
 module.exports = {
@@ -330,6 +360,7 @@ module.exports = {
   getLatestSettledTdccFriday,
   getLatestTdccPublishDate,
   getLatestSettledRevenueMonth,
+  detectTdccGapWeeks,
   checkMarketFreshness,
 };
 

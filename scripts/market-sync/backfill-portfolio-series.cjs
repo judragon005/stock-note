@@ -51,8 +51,11 @@ async function backfillPortfolioSeries(symbols = DEFAULT_PORTFOLIO_SYMBOLS, opti
     twSucceeded: 0,
     usSucceeded: 0,
     tdccSavedTotal: 0,
+    abortedByRateLimit: false,
     errors: [],
   };
+
+  let consecutiveRateLimits = 0;
 
   for (let i = 0; i < symbols.length; i++) {
     const raw = String(symbols[i] || '').trim().toUpperCase();
@@ -70,6 +73,16 @@ async function backfillPortfolioSeries(symbols = DEFAULT_PORTFOLIO_SYMBOLS, opti
           { forceOverwrite: forceTdccOverwrite }
         );
         summary.tdccSavedTotal += Number(tdccRes?.savedCount || 0);
+        if (tdccRes?.rateLimited) {
+          consecutiveRateLimits += 1;
+          if (consecutiveRateLimits >= 3) {
+            summary.abortedByRateLimit = true;
+            summary.errors.push({ symbol: raw, error: 'TDCC_RATE_LIMIT_CIRCUIT_BREAKER' });
+            break;
+          }
+        } else {
+          consecutiveRateLimits = 0;
+        }
         if (!tdccOnly) {
           if (!isTwEtfSymbol(raw)) {
             await runRev(raw, 12, dbPath);

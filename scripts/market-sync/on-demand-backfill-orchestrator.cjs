@@ -418,6 +418,42 @@ function queryTtmDividendProfiles(symbols = [], customDbPath, todayStr) {
   return profiles;
 }
 
+/**
+ * 手動觸發單一標的 TDCC 集保歷史補齊 (Spec 0254 T1)
+ * 維持 onDemandBackfillInFlight 並發互斥鎖，但允許使用者顯式點擊「立即補齊」時繞過冷卻立即執行。
+ */
+async function triggerManualTdccBackfill(
+  symbol,
+  { customDbPath, signal, weeks = 12, backfillFn } = {}
+) {
+  const cleanSym = String(symbol || '').trim().toUpperCase();
+  if (!cleanSym || isUsMarketSymbol(cleanSym)) {
+    return { savedCount: 0, skipped: true, rateLimited: false, inFlight: false };
+  }
+  if (onDemandBackfillInFlight.has(cleanSym)) {
+    return { savedCount: 0, skipped: true, rateLimited: false, inFlight: true };
+  }
+
+  onDemandBackfillInFlight.add(cleanSym);
+  try {
+    const runner = backfillFn || require('./ingest-tw-tdcc.cjs').backfillSymbolTdccHistory;
+    const res = await runner(cleanSym, weeks, customDbPath, globalThis.fetch, signal);
+    const savedCount = Number(res?.savedCount || 0);
+    const rateLimited = Boolean(res?.rateLimited);
+    const skipped = Boolean(res?.skipped);
+    onDemandBackfillCooldown.set(cleanSym, {
+      at: Date.now(),
+      succeeded: savedCount > 0 || skipped,
+    });
+    return { savedCount, skipped, rateLimited, inFlight: false };
+  } catch {
+    onDemandBackfillCooldown.set(cleanSym, { at: Date.now(), succeeded: false });
+    return { savedCount: 0, skipped: false, rateLimited: false, inFlight: false };
+  } finally {
+    onDemandBackfillInFlight.delete(cleanSym);
+  }
+}
+
 module.exports = {
   ON_DEMAND_COOLDOWN_MS,
   ON_DEMAND_FAILURE_COOLDOWN_MS,
@@ -432,4 +468,5 @@ module.exports = {
   backfillUsHoldingsDividends,
   queryTtmDividendProfiles,
   runOnDemandSymbolBackfill,
+  triggerManualTdccBackfill,
 };

@@ -138,16 +138,16 @@ export const HeaderExportBar: React.FC<HeaderExportBarProps> = ({
         flexWrap: 'wrap',
         gap: '10px',
         padding: '6px 14px',
-        backgroundColor: '#0B101B',
+        backgroundColor: '#111114',
         borderRadius: '10px',
-        border: '1px solid rgba(255, 255, 255, 0.07)',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         fontVariantNumeric: 'tabular-nums',
       }}
     >
       {/* 左側：資料來源與區間說明 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', flexWrap: 'wrap' }}>
-        <span style={{ color: '#38bdf8', fontWeight: 600 }}>{sourcesText}</span>
-        <span style={{ color: '#94a3b8' }}>{rangeText}</span>
+        <span style={{ color: '#fafafa', fontWeight: 600 }}>{sourcesText}</span>
+        <span style={{ color: '#82828b' }}>{rangeText}</span>
       </div>
 
       {/* 右側：7步投研按鈕與 5 大匯出按鈕 */}

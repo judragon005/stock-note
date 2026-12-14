@@ -2,10 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { resolveDirectionalPalette } from '../../constants/designTokens';
 import { MarketBarData } from '../../types/aiForceDashboard';
 import { ColorThemeMode, HoldingPosition, MarketType } from '../../types/stock';
-import { Activity, AlertOctagon, AlertTriangle, Briefcase, Cpu, Radio, RefreshCw, ShieldAlert } from 'lucide-react';
+import { AlertOctagon, AlertTriangle, Briefcase, ChevronDown, Database, Download, Printer, RefreshCw, Search, Zap } from 'lucide-react';
 import { inferMarketType, resolveSymbolAndMarket } from './HeaderQueryBar';
 import { searchStockSuggestions } from '../../engine/stockNameResolver';
 import { TermTooltip } from '../common/TermTooltip';
+import { AiForceDashboardReport } from '../../types/aiForceDashboard';
+import { EXPORT_ACTIONS_CONFIG, ExportActionItem } from './HeaderExportBar';
+import {
+  triggerCsvDownload,
+  triggerHtmlDownload,
+  triggerPrintPdf,
+  triggerAllChartsDownload,
+} from '../../engine/exportReportPipeline';
+import { triggerDashboardCanvasPngDownload } from '../../engine/dashboardCanvasExporter';
+import { getInvestmentMemo } from '../../utils/investmentMemoStorage';
 
 export type SystemBadgeType = 'AI_SCAN' | 'MAIN_FORCE' | 'MARKET_STATUS' | 'VOLATILITY';
 
@@ -157,6 +167,7 @@ export function searchCandidateSymbols(
 
 export interface HeaderMarketBarProps {
   data: MarketBarData;
+  report?: AiForceDashboardReport;
   colorTheme?: ColorThemeMode;
   currentSymbol?: string;
   currentName?: string;
@@ -165,10 +176,13 @@ export interface HeaderMarketBarProps {
   holdings?: HoldingPosition[];
   vwapCost?: number;
   onAnalyze?: (symbol: string, market: MarketType) => void;
+  onOpenDeepDive?: () => void;
+  onQuickPrompt?: () => void;
 }
 
 export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
   data,
+  report,
   colorTheme = 'taiwan',
   currentSymbol = '0050',
   currentName = '元大台灣50',
@@ -177,11 +191,17 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
   holdings = [],
   vwapCost,
   onAnalyze,
+  onOpenDeepDive,
+  onQuickPrompt,
 }) => {
   const [inputVal, setInputVal] = useState(currentSymbol);
   const [suggestions, setSuggestions] = useState<Array<{ symbol: string; name: string; market: MarketType }>>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const [exportToast, setExportToast] = useState<string | null>(null);
   const searchContainerRef = React.useRef<HTMLDivElement>(null);
+  const exportContainerRef = React.useRef<HTMLDivElement>(null);
+  const exportToastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setInputVal(currentSymbol);
@@ -193,11 +213,17 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
       if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
         setIsDropdownOpen(false);
       }
+      if (exportContainerRef.current && !exportContainerRef.current.contains(e.target as Node)) {
+        setIsExportOpen(false);
+      }
     };
 
     document.addEventListener('mousedown', handleDocumentClick);
     return () => {
       document.removeEventListener('mousedown', handleDocumentClick);
+      if (exportToastTimerRef.current) {
+        clearTimeout(exportToastTimerRef.current);
+      }
     };
   }, []);
 
@@ -244,11 +270,59 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
   }, [inputVal]);
 
   const changeMeta = formatMarketChange(data.change, data.changePercent, colorTheme);
+  const directionalPalette = resolveDirectionalPalette(colorTheme, currentMarket ?? (data.currency === 'USD' ? 'US' : 'TW'));
+  const resolvedChangeColor =
+    data.change === undefined || isNaN(data.change) || Math.abs(data.change) < 0.0001
+      ? '#82828b'
+      : data.change > 0
+      ? directionalPalette.upColor
+      : directionalPalette.downColor;
+  const changeArrow =
+    data.change !== undefined && !isNaN(data.change) && Math.abs(data.change) >= 0.0001
+      ? data.change > 0
+        ? '▲ '
+        : '▼ '
+      : '';
 
-  const scanBadge = getSystemBadgeConfig('AI_SCAN', data.statusBadges.aiScanActive);
-  const mainForceBadge = getSystemBadgeConfig('MAIN_FORCE', data.statusBadges.mainForceTracking);
-  const marketBadge = getSystemBadgeConfig('MARKET_STATUS', true);
-  const volBadge = getSystemBadgeConfig('VOLATILITY', data.statusBadges.volatilityAlert);
+  const showExportToast = (msg: string) => {
+    if (exportToastTimerRef.current) clearTimeout(exportToastTimerRef.current);
+    setExportToast(msg);
+    exportToastTimerRef.current = setTimeout(() => {
+      setExportToast(null);
+      exportToastTimerRef.current = null;
+    }, 3000);
+  };
+
+  const handleExportAction = (id: ExportActionItem['id']) => {
+    setIsExportOpen(false);
+    if (!report) return;
+    switch (id) {
+      case 'CSV':
+        triggerCsvDownload(report);
+        showExportToast('已匯出 CSV');
+        break;
+      case 'HTML':
+        triggerHtmlDownload(report);
+        showExportToast('已匯出 HTML 報告');
+        break;
+      case 'PDF':
+        triggerPrintPdf();
+        break;
+      case 'DASHBOARD_PNG': {
+        const memo = getInvestmentMemo(report.symbol);
+        Promise.resolve(triggerDashboardCanvasPngDownload(report, memo || undefined)).then((ok) => {
+          showExportToast(ok !== false ? '已下載決策快照 PNG' : '快照生成失敗');
+        });
+        break;
+      }
+      case 'ALL_CHARTS_PNG':
+        showExportToast('打包圖表中...');
+        triggerAllChartsDownload(report.symbol).then((count) => {
+          showExportToast(count > 0 ? `已匯出 ${count} 張圖表` : '無可匯出圖表');
+        });
+        break;
+    }
+  };
 
   const handleSelectSymbol = (sym: string, mkt: MarketType) => {
     setInputVal(sym);
@@ -297,20 +371,22 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
 
   return (
     <div
+      data-testid="war-room-command-bar"
       style={{
         display: 'flex',
         flexDirection: 'column',
         gap: '10px',
-        padding: '10px 16px',
-        background: '#0B101B',
-        borderRadius: '12px',
-        border: '1px solid rgba(255, 255, 255, 0.07)',
+        padding: '12px 16px',
+        background: '#111114',
+        borderRadius: '10px',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
+        boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
         width: '100%',
         boxSizing: 'border-box',
         fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {/* 1. 第一層：股票搜尋操作、處置/注意警示與 4 大狀態指示燈 (Ticket 03: 單行清爽化) */}
+      {/* 1. 第一層：單列整合指揮列（搜尋 + 監管警燈 + 湖倉新鮮度 + Prompt 快捷 + 深度投研 + 匯出下拉） */}
       <div
         data-testid="header-market-bar-row1"
         style={{
@@ -318,14 +394,14 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '16px',
+          gap: '12px',
           width: '100%',
-          paddingBottom: '8px',
+          paddingBottom: '10px',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
         {/* 左側：股票代號輸入框、即時下拉提示與分析按鈕 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flexShrink: 0 }}>
           <div ref={searchContainerRef} style={{ position: 'relative' }}>
             <form
               onSubmit={handleSearchSubmit}
@@ -333,11 +409,10 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                background: 'var(--bg-card)',
-                padding: '4px 12px 4px 8px',
-                borderRadius: '10px',
-                border: '1px solid rgba(59, 130, 246, 0.45)',
-                boxShadow: '0 0 12px rgba(59, 130, 246, 0.15)',
+                background: '#18181b',
+                padding: '4px 10px 4px 8px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
               }}
             >
               <input
@@ -351,21 +426,21 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                 placeholder="代號/中文"
                 aria-label="股票代號"
                 style={{
-                  minWidth: '95px',
+                  minWidth: '90px',
                   maxWidth: '140px',
                   width: `${Math.max(6, inputVal.length + 1)}ch`,
                   padding: '0 4px',
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#38bdf8',
-                  fontSize: '1.15rem',
+                  color: '#ff7a1a',
+                  fontSize: '1.1rem',
                   fontWeight: 800,
                   textAlign: 'center',
-                  letterSpacing: '0.8px',
+                  letterSpacing: '0.5px',
                 }}
               />
-              <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '1rem', fontWeight: 700, color: '#fafafa', whiteSpace: 'nowrap' }}>
                 {currentName}
               </span>
               <button
@@ -374,21 +449,19 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                 style={{
                   padding: '4px 12px',
                   borderRadius: '6px',
-                  background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+                  background: '#ff7a1a',
                   border: 'none',
-                  color: '#ffffff',
+                  color: '#09090b',
                   fontSize: '0.8rem',
-                  fontWeight: 700,
+                  fontWeight: 800,
                   cursor: isLoading ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
-                  boxShadow: '0 2px 6px rgba(37, 99, 235, 0.4)',
-                  transition: 'all 0.15s ease',
                   flexShrink: 0,
                 }}
               >
-                {isLoading ? <RefreshCw size={12} className="animate-spin" /> : <span>分析</span>}
+                {isLoading ? <RefreshCw size={12} /> : <span>分析</span>}
               </button>
             </form>
 
@@ -401,8 +474,8 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                   top: 'calc(100% + 4px)',
                   left: 0,
                   width: '280px',
-                  background: '#111114',
-                  border: '1px solid rgba(59, 130, 246, 0.4)',
+                  background: '#18181b',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
                   borderRadius: '8px',
                   boxShadow: '0 8px 24px rgba(0, 0, 0, 0.6)',
                   zIndex: 50,
@@ -420,29 +493,28 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                       justifyContent: 'space-between',
                       padding: '8px 12px',
                       cursor: 'pointer',
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                      transition: 'background 0.15s ease',
+                      borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
                     }}
                     onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.background = 'rgba(59, 130, 246, 0.2)';
+                      (e.currentTarget as HTMLElement).style.background = 'rgba(255, 122, 26, 0.14)';
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLElement).style.background = 'transparent';
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ color: '#38bdf8', fontWeight: 800, fontSize: '0.9rem' }}>
+                      <span style={{ color: '#ff7a1a', fontWeight: 800, fontSize: '0.9rem' }}>
                         {item.symbol}
                       </span>
-                      <span style={{ color: '#f8fafc', fontSize: '0.85rem' }}>{item.name}</span>
+                      <span style={{ color: '#fafafa', fontSize: '0.85rem' }}>{item.name}</span>
                     </div>
                     <span
                       style={{
                         fontSize: '0.75rem',
                         padding: '1px 5px',
                         borderRadius: '4px',
-                        background: item.market === 'US' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(59, 130, 246, 0.2)',
-                        color: item.market === 'US' ? '#34d399' : '#60a5fa',
+                        background: item.market === 'US' ? 'rgba(16, 185, 129, 0.16)' : 'rgba(255, 255, 255, 0.08)',
+                        color: item.market === 'US' ? '#34d399' : '#a1a1aa',
                       }}
                     >
                       {item.market}
@@ -452,162 +524,223 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
               </div>
             )}
           </div>
+
+          {/* 處置/注意股票動態警示徽章 */}
+          {data.marketStatusTag === 'DISPOSITION' && (
+            <span
+              data-testid="market-disposition-badge"
+              style={{
+                padding: '4px 10px',
+                borderRadius: '6px',
+                background: 'rgba(244, 63, 94, 0.16)',
+                color: '#fb7185',
+                border: '1px solid rgba(244, 63, 94, 0.45)',
+                fontSize: '0.75rem',
+                fontWeight: 800,
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              <AlertOctagon size={13} />
+              <span>處置股票 (分盤撮合)</span>
+            </span>
+          )}
+          {data.marketStatusTag === 'ATTENTION' && (
+            <span
+              data-testid="market-attention-badge"
+              style={{
+                padding: '4px 10px',
+                borderRadius: '6px',
+                background: 'rgba(245, 158, 11, 0.16)',
+                color: '#fbbf24',
+                border: '1px solid rgba(245, 158, 11, 0.45)',
+                fontSize: '0.75rem',
+                fontWeight: 800,
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              <AlertTriangle size={13} />
+              <span>注意股票</span>
+            </span>
+          )}
         </div>
 
-        {/* 處置/注意股票警示徽章 (Ticket 13) */}
-        {data.marketStatusTag === 'DISPOSITION' && (
+        {/* 右側：單一湖倉新鮮度膠囊 + 快捷 Prompt + 7 步深度投研 + 匯出下拉 (Spec 0254 T3) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <span
-            data-testid="market-disposition-badge"
+            data-testid="lakehouse-freshness-pill"
+            title={data.dataRangeText || data.dataSourceText}
             style={{
-              padding: '4px 10px',
-              borderRadius: '6px',
-              background: 'rgba(239, 68, 68, 0.16)',
-              color: '#f87171',
-              border: '1px solid rgba(239, 68, 68, 0.5)',
-              fontSize: '0.75rem',
-              fontWeight: 800,
-              letterSpacing: '0.5px',
-              whiteSpace: 'nowrap',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '5px',
-              flexShrink: 0,
-            }}
-          >
-            <AlertOctagon size={13} />
-            <span>處置股票 (分盤撮合)</span>
-          </span>
-        )}
-        {data.marketStatusTag === 'ATTENTION' && (
-          <span
-            data-testid="market-attention-badge"
-            style={{
+              gap: '6px',
               padding: '4px 10px',
               borderRadius: '6px',
-              background: 'rgba(245, 158, 11, 0.16)',
-              color: '#fbbf24',
-              border: '1px solid rgba(245, 158, 11, 0.5)',
+              background: '#18181b',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               fontSize: '0.75rem',
-              fontWeight: 800,
-              letterSpacing: '0.5px',
-              whiteSpace: 'nowrap',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              flexShrink: 0,
+              color: '#a1a1aa',
+              fontWeight: 600,
             }}
           >
-            <AlertTriangle size={13} />
-            <span>注意股票</span>
+            <Database size={12} color={data.statusBadges.aiScanActive ? '#10b981' : '#82828b'} />
+            <span>湖倉 {data.latestTradingDate || '--'}</span>
           </span>
-        )}
 
-        {/* 右側：4 大全繁體中文科技感狀態指示燈 (Ticket 03: 單行不折行保護) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap', flexShrink: 0, maxWidth: '100%', overflowX: 'auto' }}>
-          {/* 1. AI 智慧掃描 */}
-          <TermTooltip termId="aiConfidence" underline={false}>
-            <div
+          {onQuickPrompt && (
+            <button
+              type="button"
+              data-testid="btn-quick-prompt"
+              onClick={onQuickPrompt}
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '5px',
                 padding: '5px 10px',
-                borderRadius: '7px',
-                background: scanBadge.bgColor,
-                border: `1px solid ${scanBadge.borderColor}`,
+                borderRadius: '6px',
+                background: '#18181b',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                color: '#fafafa',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+              title="展開並定位至外聯 AI 戰情提示詞中樞"
+            >
+              <Zap size={12} color="#ff7a1a" />
+              <span>戰情 Prompt</span>
+            </button>
+          )}
+
+          {onOpenDeepDive && (
+            <button
+              type="button"
+              data-testid="export-btn-deep-dive"
+              onClick={onOpenDeepDive}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '5px 10px',
+                borderRadius: '6px',
+                border: '1px solid rgba(255, 122, 26, 0.45)',
+                background: 'rgba(255, 122, 26, 0.14)',
+                color: '#ff7a1a',
                 fontSize: '0.75rem',
                 fontWeight: 700,
-                color: scanBadge.color,
-                letterSpacing: '0.3px',
+                cursor: 'pointer',
               }}
+              title="開啟全市場個股 7 步深度投研與決策閉環視窗"
             >
-              <Cpu size={13} />
-              <span>{scanBadge.label}</span>
-              <span
+              <Search size={12} />
+              <span>7步深度投研</span>
+            </button>
+          )}
+
+          {report && (
+            <div ref={exportContainerRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                data-testid="btn-export-dropdown"
+                onClick={() => setIsExportOpen((prev) => !prev)}
                 style={{
-                  width: '6px',
-                  height: '6px',
-                  borderRadius: '50%',
-                  backgroundColor: scanBadge.color,
-                  boxShadow: `0 0 6px ${scanBadge.color}`,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '5px 10px',
+                  borderRadius: '6px',
+                  background: '#18181b',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  color: '#a1a1aa',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
                 }}
-              />
+              >
+                <Download size={12} />
+                <span>匯出</span>
+                <ChevronDown size={12} />
+              </button>
+              {isExportOpen && (
+                <div
+                  data-testid="export-dropdown-menu"
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 4px)',
+                    right: 0,
+                    minWidth: '180px',
+                    background: '#18181b',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    borderRadius: '8px',
+                    boxShadow: '0 10px 28px rgba(0, 0, 0, 0.65)',
+                    zIndex: 60,
+                    padding: '4px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '2px',
+                  }}
+                >
+                  {EXPORT_ACTIONS_CONFIG.map((act) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      data-testid={`export-btn-${act.id}`}
+                      onClick={() => handleExportAction(act.id)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        width: '100%',
+                        textAlign: 'left',
+                        padding: '7px 10px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#fafafa',
+                        fontSize: '0.75rem',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {act.icon === 'printer' ? <Printer size={12} color="#a1a1aa" /> : <Download size={12} color="#a1a1aa" />}
+                      <span>{act.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-          </TermTooltip>
+          )}
 
-          {/* 2. 主力行為追蹤 */}
-          <TermTooltip termId="mainForceAction" underline={false}>
-            <div
+          {exportToast && (
+            <span
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '5px 10px',
-                borderRadius: '7px',
-                background: mainForceBadge.bgColor,
-                border: `1px solid ${mainForceBadge.borderColor}`,
                 fontSize: '0.75rem',
-                fontWeight: 700,
-                color: mainForceBadge.color,
+                color: '#ff7a1a',
+                background: 'rgba(255, 122, 26, 0.12)',
+                padding: '3px 8px',
+                borderRadius: '4px',
+                border: '1px solid rgba(255, 122, 26, 0.35)',
               }}
             >
-              <Radio size={13} />
-              <span>{mainForceBadge.label}</span>
-            </div>
-          </TermTooltip>
-
-          {/* 3. 市場即時狀態 */}
-          <TermTooltip termId="shortTermState" underline={false}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '5px 10px',
-                borderRadius: '7px',
-                background: marketBadge.bgColor,
-                border: `1px solid ${marketBadge.borderColor}`,
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                color: marketBadge.color,
-              }}
-            >
-              <Activity size={13} />
-              <span>{marketBadge.label}</span>
-            </div>
-          </TermTooltip>
-
-          {/* 4. 波動異常預警 */}
-          <TermTooltip termId="radarVolatility" underline={false}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '5px 10px',
-                borderRadius: '7px',
-                background: volBadge.bgColor,
-                border: `1px solid ${volBadge.borderColor}`,
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                color: volBadge.color,
-              }}
-            >
-              <ShieldAlert size={13} />
-              <span>{volBadge.label}</span>
-            </div>
-          </TermTooltip>
+              {exportToast}
+            </span>
+          )}
         </div>
       </div>
 
-      {/* 2. 第二層：寬幅即時行情大面板 (10 大 KPI 舒展橫排，徹底告別緊縮) */}
+      {/* 2. 第二層：寬幅即時行情大面板 (Noir Keynote 精準數據列) */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '16px',
+          gap: '14px',
           width: '100%',
           fontSize: '0.85rem',
           paddingTop: '2px',
@@ -617,7 +750,7 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <TermTooltip termId="closePrice">
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+              <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
                 {data.isSettled === false ? '前日收盤價' : '今日收盤價'}
               </span>
             </TermTooltip>
@@ -632,7 +765,6 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                   color: '#fbbf24',
                   border: '1px solid rgba(245, 158, 11, 0.4)',
                   fontWeight: 700,
-                  letterSpacing: '0.02em',
                   whiteSpace: 'nowrap',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -646,7 +778,7 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
             )}
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#ffffff' }}>
+            <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#fafafa' }}>
               {formatMarketMetric(data.currentPrice, 2)}
             </span>
             {data.currency && (
@@ -655,10 +787,11 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                 style={{
                   fontSize: '0.75rem',
                   fontWeight: 700,
-                  color: '#94a3b8',
-                  background: 'rgba(255, 255, 255, 0.08)',
+                  color: '#a1a1aa',
+                  background: '#18181b',
                   padding: '1px 5px',
                   borderRadius: '4px',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
                 }}
               >
                 {data.currency}
@@ -669,8 +802,8 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                 data-testid="market-intraday-reference"
                 style={{
                   fontSize: '0.75rem',
-                  color: '#94a3b8',
-                  background: 'rgba(255, 255, 255, 0.05)',
+                  color: '#a1a1aa',
+                  background: '#18181b',
                   padding: '1px 6px',
                   borderRadius: '4px',
                   border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -679,13 +812,12 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
               >
                 盤中即時:{' '}
                 {(() => {
-                  const palette = resolveDirectionalPalette(colorTheme);
                   const intradayColor =
                     data.intradayQuote.change > 0
-                      ? palette.upColor
+                      ? directionalPalette.upColor
                       : data.intradayQuote.change < 0
-                      ? palette.downColor
-                      : palette.neutralColor;
+                      ? directionalPalette.downColor
+                      : directionalPalette.neutralColor;
                   return (
                     <span style={{ color: intradayColor, fontWeight: 700 }}>
                       {formatMarketMetric(data.intradayQuote.price, 2)} (
@@ -704,39 +836,39 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
         {/* 今日漲跌 */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <TermTooltip termId="closePrice">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
               {data.isSettled === false ? '前日漲跌' : '今日漲跌'}
             </span>
           </TermTooltip>
-          <span style={{ fontSize: '1.15rem', fontWeight: 800, color: changeMeta.color }}>
-            {changeMeta.changeText}
+          <span style={{ fontSize: '1.15rem', fontWeight: 800, color: resolvedChangeColor }}>
+            {changeArrow}{changeMeta.changeText}
           </span>
         </div>
 
         {/* 今日漲幅 */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <TermTooltip termId="closePrice">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
               {data.isSettled === false ? '前日漲幅' : '今日漲幅'}
             </span>
           </TermTooltip>
-          <span style={{ fontSize: '1.15rem', fontWeight: 800, color: changeMeta.color }}>
-            {changeMeta.percentText}
+          <span style={{ fontSize: '1.15rem', fontWeight: 800, color: resolvedChangeColor }}>
+            {changeArrow}{changeMeta.percentText}
           </span>
         </div>
 
-        <div style={{ width: '1px', height: '26px', background: 'rgba(255,255,255,0.12)' }} />
+        <div style={{ width: '1px', height: '26px', background: 'rgba(255,255,255,0.08)' }} />
 
         {/* 成交量 (張/股) */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <TermTooltip termId="volumeShares">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
               {data.isSettled === false
                 ? `前日成交量(${data.volumeUnit ?? (data.currency === 'USD' ? '股' : '張')})`
                 : `成交量(${data.volumeUnit ?? (data.currency === 'USD' ? '股' : '張')})`}
             </span>
           </TermTooltip>
-          <span style={{ fontSize: '1.02rem', fontWeight: 700, color: '#38bdf8' }}>
+          <span style={{ fontSize: '1.02rem', fontWeight: 700, color: '#fafafa' }}>
             {formatMarketMetric(data.volumeShares, 0)}
           </span>
         </div>
@@ -744,11 +876,11 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
         {/* 成交筆數 */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <TermTooltip termId="transactionCount">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
               {data.isSettled === false ? '前日筆數' : '成交筆數'}
             </span>
           </TermTooltip>
-          <span style={{ fontSize: '1.02rem', fontWeight: 700, color: '#f1f5f9' }}>
+          <span style={{ fontSize: '1.02rem', fontWeight: 700, color: '#a1a1aa' }}>
             {formatMarketMetric(data.transactionCount, 0)}
           </span>
         </div>
@@ -756,36 +888,36 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
         {/* 開盤 / 最高 / 最低 */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <TermTooltip termId="openPrice">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>開盤</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>開盤</span>
           </TermTooltip>
-          <span style={{ fontSize: '0.98rem', fontWeight: 700, color: '#e2e8f0' }}>
+          <span style={{ fontSize: '0.98rem', fontWeight: 700, color: '#fafafa' }}>
             {formatMarketMetric(data.openPrice, 2)}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <TermTooltip termId="highPrice">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>最高</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>最高</span>
           </TermTooltip>
-          <span style={{ fontSize: '0.98rem', fontWeight: 700, color: '#f87171' }}>
+          <span style={{ fontSize: '0.98rem', fontWeight: 700, color: directionalPalette.upLightColor }}>
             {formatMarketMetric(data.highPrice, 2)}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <TermTooltip termId="lowPrice">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>最低</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>最低</span>
           </TermTooltip>
-          <span style={{ fontSize: '0.98rem', fontWeight: 700, color: '#34d399' }}>
+          <span style={{ fontSize: '0.98rem', fontWeight: 700, color: directionalPalette.downLightColor }}>
             {formatMarketMetric(data.lowPrice, 2)}
           </span>
         </div>
 
-        <div style={{ width: '1px', height: '26px', background: 'rgba(255,255,255,0.12)' }} />
+        <div style={{ width: '1px', height: '26px', background: 'rgba(255,255,255,0.08)' }} />
 
         {/* 最新交易日 */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
             {data.isSettled === false ? '定錨基準日' : '最新交易日'}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -793,7 +925,7 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
               style={{
                 fontSize: '0.88rem',
                 fontWeight: 600,
-                color: data.isSettled === false ? '#fbbf24' : '#94a3b8',
+                color: data.isSettled === false ? '#fbbf24' : '#a1a1aa',
               }}
             >
               {data.latestTradingDate}
@@ -808,8 +940,8 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
 
         {/* 資料筆數 */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>資料筆數</span>
-          <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fbbf24' }}>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>資料筆數</span>
+          <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fafafa' }}>
             {data.dataPointsCount} 日
           </span>
         </div>
@@ -824,7 +956,7 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
           flexWrap: 'wrap',
           gap: '8px',
           paddingTop: '8px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.07)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -839,10 +971,10 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                   padding: '3px 9px',
                   borderRadius: '6px',
                   border: isActive
-                    ? '1px solid rgba(56, 189, 248, 0.5)'
-                    : '1px solid rgba(255, 255, 255, 0.07)',
-                  background: isActive ? 'rgba(56, 189, 248, 0.14)' : 'rgba(255, 255, 255, 0.03)',
-                  color: isActive ? '#38bdf8' : '#94a3b8',
+                    ? '1px solid rgba(255, 122, 26, 0.5)'
+                    : '1px solid rgba(255, 255, 255, 0.08)',
+                  background: isActive ? 'rgba(255, 122, 26, 0.14)' : '#18181b',
+                  color: isActive ? '#ff7a1a' : '#a1a1aa',
                   fontSize: '0.75rem',
                   fontWeight: isActive ? 700 : 500,
                   cursor: 'pointer',
@@ -852,7 +984,7 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                 }}
               >
                 <span>{chip.symbol}</span>
-                <span style={{ opacity: 0.75 }}>{chip.name}</span>
+                <span style={{ color: isActive ? '#fafafa' : '#82828b' }}>{chip.name}</span>
               </button>
             );
           })}
@@ -897,10 +1029,10 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
               gap: '10px',
               padding: '4px 10px',
               borderRadius: '7px',
-              background: 'rgba(16, 185, 129, 0.08)',
-              border: '1px solid rgba(16, 185, 129, 0.25)',
+              background: '#18181b',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
               fontSize: '0.75rem',
-              color: '#e2e8f0',
+              color: '#fafafa',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -908,8 +1040,8 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
               <Briefcase size={12} />
               <span>持倉 {heldShares.toLocaleString()} 股</span>
             </span>
-            <span style={{ color: '#94a3b8' }}>
-              均價 <strong style={{ color: '#f8fafc' }}>{heldAvgCost.toFixed(2)}</strong>
+            <span style={{ color: '#82828b' }}>
+              均價 <strong style={{ color: '#fafafa' }}>{heldAvgCost.toFixed(2)}</strong>
             </span>
             {hasVwapComparison && (
               <span style={{ color: vwapDiffPct <= 0 ? '#34d399' : '#fbbf24', fontWeight: 600 }}>
