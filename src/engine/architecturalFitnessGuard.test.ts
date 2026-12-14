@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { NOIR_AUDIT_REGEXES } from '../components/shell/noirSurfaceAuditTestHelper';
 
 declare const require: (id: string) => any;
 declare const process: { cwd: () => string };
@@ -464,7 +465,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     for (const file of srcFiles) {
       const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
       for (const line of lines) {
-        if (/backdropFilter|backdrop-filter/i.test(line)) {
+        if (NOIR_AUDIT_REGEXES.BLUR_RE.test(line)) {
           blurCount += 1;
         }
       }
@@ -485,7 +486,7 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     for (const file of srcFiles) {
       const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
       for (const line of lines) {
-        if (/#0f172a|#1e293b|#080c14|15,\s*23,\s*42|30,\s*41,\s*59/i.test(line)) {
+        if (NOIR_AUDIT_REGEXES.CORE_SLATE_RE.test(line)) {
           slateCount += 1;
         }
       }
@@ -528,16 +529,13 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     const tsxFiles = collectFiles(path.join(ROOT, 'src', 'components'), '.tsx').filter(
       (f) => !f.endsWith('.test.tsx')
     );
-    const microFontRegex =
-      /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7(?:[0-4]\d*)?rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
-
     let totalMicro = 0;
     const shellViolations: string[] = [];
     for (const file of tsxFiles) {
       const rel = path.relative(ROOT, file).replace(/\\/g, '/');
       const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
       lines.forEach((line: string, idx: number) => {
-        if (microFontRegex.test(line)) {
+        if (NOIR_AUDIT_REGEXES.CORE_MICRO_FONT_RE.test(line)) {
           totalMicro += 1;
           if (rel.startsWith('src/components/shell/')) {
             shellViolations.push(`${rel}:${idx + 1}`);

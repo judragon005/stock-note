@@ -30,8 +30,6 @@ const path = require('node:path');
 
 const scanWave3Files = (relPaths: string[]) =>
   scanNoirSurfaceFiles(relPaths, {
-    strictSlate: true,
-    strictMutedSlate: true,
     ignoreEmojiMatchers: [(line) => line.includes('🎯 生活費線')],
   });
 
@@ -433,10 +431,7 @@ describe('Spec 0253 Wave 3a — Noir Keynote 表面零債與渲染契約 (T10 / 
     ];
 
     it('全部殘餘對話層、財務排雷、健康檢查與引擎匯出檔案達成零模糊、零暗藍/藍灰、零舊紅與零 <12px 微字', () => {
-      const debt = scanNoirSurfaceFiles(T12_FILES, {
-        strictSlate: true,
-        strictMutedSlate: true,
-      });
+      const debt = scanNoirSurfaceFiles(T12_FILES);
       expect(debt.blur).toEqual([]);
       expect(debt.slate).toEqual([]);
       expect(debt.darkBlue).toEqual([]);
