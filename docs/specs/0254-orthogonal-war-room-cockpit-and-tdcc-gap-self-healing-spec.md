@@ -12,7 +12,7 @@
 2. **主力戰情室認知過載、同質分數卡重複與 Noir Keynote V10 表面未收斂**：
    - 綜合分析頁累積高達 `22` 塊卡片與 `5` 個頁籤（垂直高度逾 `3,500px`），其中 `8` 張卡片重複表述同一組多空分數／方向結論（`02`, `03`, `10`, `11`, `12`, `13`, `16`, `17`, `18`），而 `Task 3 (KD+MA)` 與 `Task 4 (MACD)` 頁籤與主 K 線內建副圖切換及共鳴解碼卡 `100%` 重疊。
    - 頂部行情列與匯出列佔據雙層首屏高度，4 顆常亮靜態系統燈號形成視覺噪音，外聯 AI 戰情提示詞中樞被埋於頁面最底端。
-   - 戰情室多處元件仍殘留偏藍底色（如 `#0B101B`）、非標準邊框與靜音灰對比色，尚未 100% 對齊 [DESIGN.md](../design-v10/DESIGN.md) 之 `Noir Keynote Carbon Ladder` 視覺憲法。
+   - 戰情室多處元件仍殘留偏藍底色（如 `#0B101B`）、非標準邊框與靜音灰對比色，尚未 100% 對齊 `docs/design-v10/DESIGN.md` 之 `Noir Keynote Carbon Ladder` 視覺憲法。
 
 ---
 
@@ -96,5 +96,5 @@
 ## Further Notes
 
 - 關聯 ADR：[ADR 0254](../adr/0254-orthogonal-war-room-cockpit-and-tdcc-gap-self-healing.md)
-- 關聯視覺憲法：[DESIGN.md](../design-v10/DESIGN.md)（屏號 `S02`：`aiforce`）
+- 關聯視覺憲法：`docs/design-v10/DESIGN.md`（屏號 `S02`：`aiforce`）
 - 關聯前置規格：[Spec 0245](./0245-portal-modal-kline-resonance-and-tdcc-gap-healing-spec.md)、[Spec 0253](./0253-v10-noir-keynote-zero-loss-three-wave-rollout-spec.md)
