@@ -10,9 +10,9 @@
 
 ## 📌 背景與問題陳述
 
-在 V8.92.0 (Spec 0179 / PR #231) 中，我們重構了主力戰情室 Card 12「AI 主力動態信號判斷」([DynamicSignalsCard.tsx](file:///d:/APP/股票紀錄/src/components/aiForceDashboard/cards/DynamicSignalsCard.tsx))，徹底廢除了硬編碼紅燈，並納入了量化多因子綜合評分、三色動態呼吸燈號、多空矛盾智能仲裁與四重視角整合。
+在 V8.92.0 (Spec 0179 / PR #231) 中，我們重構了主力戰情室 Card 12「AI 主力動態信號判斷」(`DynamicSignalsCard.tsx`（已於 Spec 0255 物理退場）)，徹底廢除了硬編碼紅燈，並納入了量化多因子綜合評分、三色動態呼吸燈號、多空矛盾智能仲裁與四重視角整合。
 
-在當前實作中，為了恪守 KISS 原則與保持單一卡片聚合度，[DynamicSignalsCard.tsx](file:///d:/APP/股票紀錄/src/components/aiForceDashboard/cards/DynamicSignalsCard.tsx)（約 380 行）聚合了以下多個邏輯區塊：
+在當前實作中，為了恪守 KISS 原則與保持單一卡片聚合度，`DynamicSignalsCard.tsx`（已於 Spec 0255 物理退場）（約 380 行）聚合了以下多個邏輯區塊：
 1. **頂部狀態區**：Card 12 標籤、標題、三色綜合結論徽章與 $0 \sim 100$ 分多因子綜合評分條。
 2. **核心維度區**：趨勢、籌碼、動能、風險四維數值與動態顏色對齊。
 3. **專業監理與券商風控層**：交易所處置（分盤撮合）/注意股票標籤與券商融資浮額/斷頭防守警戒徽章。
