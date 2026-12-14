@@ -5,7 +5,7 @@ import {
   calculateHealthSummaryFromCandles,
   buildMonthlyRevenue,
 } from './aiForceDashboardEngine';
-import { calculateOverallHealthScore } from '../components/aiForceDashboard/cards/HealthSummaryCard';
+import { calculateOverallHealthScore } from './aiForceDashboardEngine';
 import type { AiForceDashboardReport } from '../types/aiForceDashboard';
 import { parseYahooQuoteResponse } from './priceFetcher';
 import { buildTechnicalResonance } from './technicalResonanceEngine';

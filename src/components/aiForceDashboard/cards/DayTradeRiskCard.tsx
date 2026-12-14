@@ -20,8 +20,8 @@ export function getProgressBarStyle(percentage: number): ProgressBarStyle {
   let bgGrad = 'linear-gradient(90deg, rgba(16, 185, 129, 0.3) 0%, rgba(16, 185, 129, 0.9) 100%)';
 
   if (clamped >= 60) {
-    color = '#ef4444';
-    bgGrad = 'linear-gradient(90deg, rgba(239, 68, 68, 0.3) 0%, rgba(239, 68, 68, 0.9) 100%)';
+    color = '#f43f5e';
+    bgGrad = 'linear-gradient(90deg, rgba(244, 63, 94, 0.3) 0%, rgba(244, 63, 94, 0.9) 100%)';
   } else if (clamped >= 40) {
     color = '#f59e0b';
     bgGrad = 'linear-gradient(90deg, rgba(245, 158, 11, 0.3) 0%, rgba(245, 158, 11, 0.9) 100%)';
@@ -49,9 +49,9 @@ export function getDayTradeRiskBadge(level: DayTradeRiskData['riskLevel']): DayT
     case 'HIGH':
       return {
         label: '高',
-        color: '#ef4444',
-        bg: 'rgba(239, 68, 68, 0.2)',
-        border: 'rgba(239, 68, 68, 0.5)',
+        color: '#f43f5e',
+        bg: 'rgba(244, 63, 94, 0.2)',
+        border: 'rgba(244, 63, 94, 0.5)',
       };
     case 'MEDIUM':
       return {
@@ -128,16 +128,16 @@ export function formatDayTradeExtraMetrics(data?: Partial<DayTradeRiskData> | nu
 function renderDayTradeIcon(iconKey: string): React.ReactNode {
   switch (iconKey) {
     case 'alert':
-      return <AlertOctagon size={13} strokeWidth={1.5} color="#94a3b8" />;
+      return <AlertOctagon size={13} strokeWidth={1.5} color="#82828b" />;
     case 'refresh':
-      return <RefreshCw size={13} strokeWidth={1.5} color="#94a3b8" />;
+      return <RefreshCw size={13} strokeWidth={1.5} color="#82828b" />;
     case 'zap':
-      return <Zap size={13} strokeWidth={1.5} color="#94a3b8" />;
+      return <Zap size={13} strokeWidth={1.5} color="#82828b" />;
     case 'trending-down':
-      return <TrendingDown size={13} strokeWidth={1.5} color="#94a3b8" />;
+      return <TrendingDown size={13} strokeWidth={1.5} color="#82828b" />;
     case 'activity':
     default:
-      return <Activity size={13} strokeWidth={1.5} color="#94a3b8" />;
+      return <Activity size={13} strokeWidth={1.5} color="#82828b" />;
   }
 }
 
@@ -157,7 +157,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
   const extraMetrics = useMemo(() => (isUs ? { sblText: null, marginChangeText: null } : formatDayTradeExtraMetrics(data)), [data, isUs]);
   const marginChangeVal = data.marginBalanceChange ?? 0;
   const marginChangeColor =
-    marginChangeVal > 0 ? '#ef4444' : marginChangeVal < 0 ? '#10b981' : '#94a3b8';
+    marginChangeVal > 0 ? '#f43f5e' : marginChangeVal < 0 ? '#10b981' : '#82828b';
 
   return (
     <div
@@ -166,7 +166,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(17, 17, 20, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
@@ -187,7 +187,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -266,7 +266,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
                     height: '100%',
                     borderRadius: '4px',
                     background: style.bgGrad,
-                    boxShadow: item.value >= 60 ? '0 0 8px rgba(239, 68, 68, 0.4)' : 'none',
+                    boxShadow: item.value >= 60 ? '0 0 8px rgba(244, 63, 94, 0.4)' : 'none',
                     transition: 'width 0.4s ease',
                   }}
                 />
@@ -294,7 +294,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
             termId="dayTradeRisk"
             dynamicDiagnosis={diagnoseDayTradeRisk(displayRiskIndex, data.dayTradeRatio)}
           >
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
               {isUs ? '日內波動風險等級：' : '隔日沖風險等級：'}
             </span>
           </TermTooltip>
@@ -318,7 +318,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
             termId="dayTradeRisk"
             dynamicDiagnosis={diagnoseDayTradeRisk(displayRiskIndex, data.dayTradeRatio)}
           >
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>風險指數：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>風險指數：</span>
           </TermTooltip>
           <span
             style={{
@@ -343,7 +343,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
               paddingLeft: '8px',
             }}
           >
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>券資比：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>券資比：</span>
             <span
               style={{
                 fontSize: '0.82rem',
@@ -422,7 +422,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
         >
           {extraMetrics.sblText !== null && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ color: '#94a3b8' }}>借券賣出餘額：</span>
+              <span style={{ color: '#82828b' }}>借券賣出餘額：</span>
               <span style={{ color: '#f8fafc', fontWeight: 700, fontFamily: 'monospace' }}>
                 {extraMetrics.sblText}
               </span>
@@ -430,7 +430,7 @@ export const DayTradeRiskCard: React.FC<DayTradeRiskCardProps> = ({ data, market
           )}
           {extraMetrics.marginChangeText !== null && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ color: '#94a3b8' }}>融資增減：</span>
+              <span style={{ color: '#82828b' }}>融資增減：</span>
               <span
                 style={{
                   color: marginChangeColor,

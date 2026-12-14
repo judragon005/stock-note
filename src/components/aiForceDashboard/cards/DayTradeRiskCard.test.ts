@@ -10,7 +10,7 @@ describe('DayTradeRiskCard - 隔日沖風險進度條元件規範 (Ticket 19)', 
   describe('getProgressBarStyle - 風險進度條色彩與長度', () => {
     it('百分比大於等於 60% 應判定為高警戒色 (紅色)', () => {
       const style = getProgressBarStyle(62);
-      expect(style.color).toBe('#ef4444');
+      expect(style.color).toBe('#f43f5e');
       expect(style.width).toBe('62%');
     });
 
@@ -35,7 +35,7 @@ describe('DayTradeRiskCard - 隔日沖風險進度條元件規範 (Ticket 19)', 
   describe('getDayTradeRiskBadge - 隔日沖綜合等級徽章', () => {
     it('HIGH 為高、MEDIUM 為中、LOW 為低', () => {
       expect(getDayTradeRiskBadge('HIGH').label).toBe('高');
-      expect(getDayTradeRiskBadge('HIGH').color).toBe('#ef4444');
+      expect(getDayTradeRiskBadge('HIGH').color).toBe('#f43f5e');
 
       expect(getDayTradeRiskBadge('MEDIUM').label).toBe('中');
       expect(getDayTradeRiskBadge('MEDIUM').color).toBe('#f59e0b');
@@ -99,10 +99,10 @@ describe('DayTradeRiskCard - 隔日沖風險進度條元件規範 (Ticket 19)', 
       );
 
       expect(html).toContain('73%');
-      expect(html).not.toContain('風險指數：</span></span><span style="font-size:0.82rem;font-weight:800;font-family:monospace;color:#ef4444">20%');
+      expect(html).not.toContain('風險指數：</span></span><span style="font-size:0.82rem;font-weight:800;font-family:monospace;color:#f43f5e">20%');
     });
 
-    it('shortMarginRatio 為 null 時不應渲染券資比徽章，marginBalanceChange === 0 應顯示中性灰 #94a3b8', async () => {
+    it('shortMarginRatio 為 null 時不應渲染券資比徽章，marginBalanceChange === 0 應顯示中性灰 #82828b', async () => {
       const React = await import('react');
       const { renderToStaticMarkup } = await import('react-dom/server');
       const { DayTradeRiskCard } = await import('./DayTradeRiskCard');
@@ -125,7 +125,7 @@ describe('DayTradeRiskCard - 隔日沖風險進度條元件規範 (Ticket 19)', 
 
       expect(html).not.toContain('data-testid="margin-ratio-badge"');
       expect(html).toContain('0 張');
-      expect(html).toContain('color:#94a3b8;font-weight:700;font-family:monospace');
+      expect(html).toContain('color:#82828b;font-weight:700;font-family:monospace');
     });
 
     it('第 1 項指標 termId 不應與卡片總覽 dayTradeRisk 重複錯綁', () => {

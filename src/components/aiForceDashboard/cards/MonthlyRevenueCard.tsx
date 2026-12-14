@@ -139,7 +139,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -206,7 +206,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             padding: '24px 12px',
-            color: '#94a3b8',
+            color: '#82828b',
             textAlign: 'center',
             gap: '8px',
           }}
@@ -215,7 +215,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
           <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#cbd5e1' }}>
             ETF 規模與配息資料待補
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+          <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
             {data.emptyMessage || data.asOfDateText || 'ETF 配息與受益人資料累積中'}
           </div>
         </div>
@@ -238,7 +238,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                 border: '1px solid rgba(16, 185, 129, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>ETF 資產規模</div>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>ETF 資產規模</div>
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#34d399' }}>
                 {etfMetrics.aumText}
               </div>
@@ -252,7 +252,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                 border: '1px solid rgba(56, 189, 248, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>平均年化殖利率</div>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>平均年化殖利率</div>
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#38bdf8' }}>
                 {etfMetrics.yieldText}
               </div>
@@ -263,10 +263,10 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                 background: 'rgba(17, 17, 20, 0.55)',
                 padding: '8px 10px',
                 borderRadius: '8px',
-                border: '1px solid rgba(148, 163, 184, 0.2)',
+                border: '1px solid rgba(130, 130, 139, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
                 {isUs ? '計價幣別' : '總受益人人數'}
               </div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc' }}>
@@ -280,7 +280,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
             data-testid="etf-dividend-section"
             style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 600, color: '#82828b', marginBottom: '6px' }}>
               <span>歷年配息紀錄與單期殖利率 {isUs ? '(USD)' : '(TWD)'}</span>
               {data.etfData.quarterlyDividends.length > 0 && (
                 <span style={{ color: '#38bdf8' }}>共 {data.etfData.quarterlyDividends.length} 期</span>
@@ -293,10 +293,10 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                   padding: '14px 12px',
                   borderRadius: '8px',
                   background: 'rgba(24, 24, 27, 0.45)',
-                  border: '1px dashed rgba(148, 163, 184, 0.25)',
+                  border: '1px dashed rgba(130, 130, 139, 0.25)',
                   textAlign: 'center',
                   fontSize: '0.78rem',
-                  color: '#94a3b8',
+                  color: '#82828b',
                 }}
               >
                 尚無歷史現金配息紀錄（或屬不配息累積型 ETF）
@@ -324,7 +324,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                       textAlign: 'center',
                     }}
                   >
-                    <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{q.quarter}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#82828b' }}>{q.quarter}</div>
                     <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#f8fafc', margin: '2px 0' }}>
                       ${q.amount.toFixed(2)}
                     </div>
@@ -344,7 +344,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
               justifyContent: 'space-between',
               marginTop: '6px',
               fontSize: '0.75rem',
-              color: '#94a3b8',
+              color: '#82828b',
             }}
           >
             <span>智慧自適應：ETF 指數型基金視圖</span>
@@ -361,7 +361,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             padding: '24px 12px',
-            color: '#94a3b8',
+            color: '#82828b',
             textAlign: 'center',
             gap: '8px',
           }}
@@ -370,7 +370,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
           <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#cbd5e1' }}>
             {data.emptyMessage || '營收數據累積中'}
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+          <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
             {data.asOfDateText || '每月 10 日前公布前月營收'}
           </div>
         </div>
@@ -393,7 +393,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                 border: '1px solid rgba(16, 185, 129, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
                 {isQuarterly ? '最新季度營收' : '單月最新營收'}
               </div>
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#38bdf8' }}>
@@ -409,7 +409,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                 border: '1px solid rgba(59, 130, 246, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>營收年增率 YoY</div>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>營收年增率 YoY</div>
               <div
                 style={{
                   fontSize: '1.1rem',
@@ -431,7 +431,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                 border: '1px solid rgba(245, 158, 11, 0.2)',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.78rem', color: '#82828b' }}>
                 {isQuarterly ? '連續雙增季數' : '連續雙增月數'}
               </div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#fbbf24' }}>
@@ -500,7 +500,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
                   />
 
                   {/* 月份或季度標籤 */}
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#82828b' }}>
                     {xLabel}
                   </div>
                 </div>
@@ -516,7 +516,7 @@ export const MonthlyRevenueCard: React.FC<MonthlyRevenueCardProps> = ({
               justifyContent: 'space-between',
               marginTop: '6px',
               fontSize: '0.75rem',
-              color: '#94a3b8',
+              color: '#82828b',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

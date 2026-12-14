@@ -134,7 +134,7 @@ export function formatSharesCell(shares: number, colorTheme: ColorThemeMode = 't
   }
   return {
     text: '0',
-    color: '#94a3b8',
+    color: '#82828b',
   };
 }
 
@@ -277,17 +277,17 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
 
   const isTaiwan = colorTheme === 'taiwan';
   const { upColor: posColor, downColor: negColor } = resolveDirectionalPalette(colorTheme);
-  const posBg = isTaiwan ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)';
-  const negBg = isTaiwan ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)';
-  const neutralBg = 'rgba(148, 163, 184, 0.15)';
+  const posBg = isTaiwan ? 'rgba(244, 63, 94, 0.2)' : 'rgba(16, 185, 129, 0.2)';
+  const negBg = isTaiwan ? 'rgba(16, 185, 129, 0.2)' : 'rgba(244, 63, 94, 0.2)';
+  const neutralBg = 'rgba(130, 130, 139, 0.15)';
 
   const summary20Text = data.cumulative20DaysSummary || summaries.summary20Days;
   const summary5Text = data.recent5DaysSummary || summaries.summary5Days;
   const getSummaryBadgeStyle = (txt: string) => {
-    if (history.length === 0) return { bg: neutralBg, color: '#94a3b8' };
+    if (history.length === 0) return { bg: neutralBg, color: '#82828b' };
     if (txt.includes('多')) return { bg: posBg, color: posColor };
     if (txt.includes('空')) return { bg: negBg, color: negColor };
-    return { bg: neutralBg, color: '#94a3b8' };
+    return { bg: neutralBg, color: '#82828b' };
   };
   const s20Style = getSummaryBadgeStyle(summary20Text);
   const s5Style = getSummaryBadgeStyle(summary5Text);
@@ -314,7 +314,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
           flexDirection: 'column',
           height: '100%',
           padding: '16px',
-          background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.82) 0%, rgba(20, 30, 52, 0.78) 100%)',
+          background: 'linear-gradient(135deg, rgba(17, 17, 20, 0.82) 0%, rgba(17, 17, 20, 0.78) 100%)',
           borderRadius: '14px',
           border: '1px solid rgba(59, 130, 246, 0.25)',
           boxShadow: '0 4px 18px rgba(0, 0, 0, 0.35)',
@@ -346,7 +346,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#f8fafc' }}>
               美股微觀量價動能 (Microstructure)
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
               | 機構量價評分
             </span>
           </div>
@@ -383,7 +383,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
               border: '1px solid rgba(59, 130, 246, 0.2)',
             }}
           >
-            <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>機構量價評分</div>
+            <div style={{ fontSize: '0.78rem', color: '#82828b' }}>機構量價評分</div>
             <div style={{ fontSize: '1.1rem', fontWeight: 800, color: scoreColor }}>
               {micro.score} 分
             </div>
@@ -397,7 +397,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
               border: '1px solid rgba(56, 189, 248, 0.2)',
             }}
           >
-            <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>資金流量 MFI</div>
+            <div style={{ fontSize: '0.78rem', color: '#82828b' }}>資金流量 MFI</div>
             <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#38bdf8' }}>
               {micro.mfi}
             </div>
@@ -408,10 +408,10 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
               background: 'rgba(17, 17, 20, 0.55)',
               padding: '8px 10px',
               borderRadius: '8px',
-              border: '1px solid rgba(148, 163, 184, 0.2)',
+              border: '1px solid rgba(130, 130, 139, 0.2)',
             }}
           >
-            <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>5D/20D 量能比</div>
+            <div style={{ fontSize: '0.78rem', color: '#82828b' }}>5D/20D 量能比</div>
             <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#f8fafc' }}>
               {micro.volumeRatio}x
             </div>
@@ -432,13 +432,13 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             gap: '4px',
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ fontSize: '0.75rem', color: '#82828b', display: 'flex', justifyContent: 'space-between' }}>
             <span>能量潮態勢 (OBV Trend)</span>
-            <span style={{ color: micro.obvTrend === 'UP' ? '#34d399' : micro.obvTrend === 'DOWN' ? '#f87171' : '#94a3b8', fontWeight: 700 }}>
+            <span style={{ color: micro.obvTrend === 'UP' ? '#34d399' : micro.obvTrend === 'DOWN' ? '#f87171' : '#82828b', fontWeight: 700 }}>
               {micro.obvTrend === 'UP' ? '資金主動進駐 (累積偏多)' : micro.obvTrend === 'DOWN' ? '資金逢高調節 (承壓)' : '多空動能平衡'}
             </span>
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <div style={{ fontSize: '0.75rem', color: '#82828b' }}>
             {micro.note}
           </div>
         </div>
@@ -451,7 +451,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             justifyContent: 'space-between',
             marginTop: '8px',
             fontSize: '0.75rem',
-            color: '#94a3b8',
+            color: '#82828b',
           }}
         >
           <span>量能單位: 股 | 計價: USD</span>
@@ -468,7 +468,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(17, 17, 20, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
@@ -491,7 +491,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -505,7 +505,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
               法人行為計量
             </span>
           </TermTooltip>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
             | 三大法人買賣超 (張)
           </span>
         </div>
@@ -541,15 +541,15 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             gap: '8px',
             background: 'rgba(17, 17, 20, 0.45)',
             borderRadius: '10px',
-            border: '1px dashed rgba(148, 163, 184, 0.25)',
-            color: '#94a3b8',
+            border: '1px dashed rgba(130, 130, 139, 0.25)',
+            color: '#82828b',
             fontSize: '0.8rem',
             padding: '16px',
             textAlign: 'center',
           }}
         >
           <span style={{ fontWeight: 700, color: '#cbd5e1' }}>尚無三大法人買賣超日報數據</span>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>待證交所/櫃買中心法人日報同步後自動更新雙軸圖與近5日明細</span>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>待證交所/櫃買中心法人日報同步後自動更新雙軸圖與近5日明細</span>
         </div>
       ) : (
       <div
@@ -680,7 +680,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
             }}
           >
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#94a3b8' }}>
+              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#82828b' }}>
                 <th style={{ padding: '3px 6px', textAlign: 'left', whiteSpace: 'nowrap' }}>日期</th>
                 <th style={{ padding: '3px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>外資</th>
                 <th style={{ padding: '3px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>投信</th>
@@ -737,7 +737,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <TermTooltip termId="totalInstFlow">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>累積買賣超：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>累積買賣超：</span>
           </TermTooltip>
           <span
             style={{
@@ -755,7 +755,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <TermTooltip termId="totalInstFlow">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>近5日買賣超：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>近5日買賣超：</span>
           </TermTooltip>
           <span
             style={{
@@ -774,7 +774,7 @@ export const InstitutionalFlowCard: React.FC<InstitutionalFlowCardProps> = ({
         {data.history && data.history.length > 0 && (
           <span
             data-testid="inst-flow-as-of-date"
-            style={{ fontSize: '0.75rem', color: '#94a3b8', marginLeft: 'auto' }}
+            style={{ fontSize: '0.75rem', color: '#82828b', marginLeft: 'auto' }}
           >
             基準日: {data.history[data.history.length - 1].date}
           </span>

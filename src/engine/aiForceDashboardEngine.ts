@@ -2037,3 +2037,38 @@ export function calculateValuationPercentile(
   };
 }
 
+/**
+ * 計算 5 項指標之平均綜合健康評分（將流動性風險反轉為健康度）
+ */
+export function calculateOverallHealthScore(data: {
+  chipHealth: number;
+  technicalStructure: number;
+  capitalMomentum: number;
+  liquidityRisk: number;
+  institutionalSupport: number;
+}): { averageScore: number; ratingLabel: string } {
+  const values = [
+    data.chipHealth,
+    data.technicalStructure,
+    data.capitalMomentum,
+    Math.max(0, Math.min(100, 100 - data.liquidityRisk)),
+    data.institutionalSupport,
+  ];
+  const sum = values.reduce((acc, curr) => acc + curr, 0);
+  const averageScore = Math.round(sum / values.length);
+
+  let ratingLabel = '普通 (平均 50 分)';
+  if (averageScore >= 75) {
+    ratingLabel = `優良 (平均 ${averageScore} 分)`;
+  } else if (averageScore >= 60) {
+    ratingLabel = `良好 (平均 ${averageScore} 分)`;
+  } else if (averageScore >= 45) {
+    ratingLabel = `普通 (平均 ${averageScore} 分)`;
+  } else {
+    ratingLabel = `偏弱 (平均 ${averageScore} 分)`;
+  }
+
+  return { averageScore, ratingLabel };
+}
+
+

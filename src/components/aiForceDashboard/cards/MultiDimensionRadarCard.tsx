@@ -116,9 +116,9 @@ export function getGradeBadgeStyle(grade: 'A' | 'B' | 'C' | 'D' | string): Grade
       };
     case 'D':
       return {
-        color: '#ef4444',
-        bg: 'rgba(239, 68, 68, 0.2)',
-        borderColor: 'rgba(239, 68, 68, 0.5)',
+        color: '#f43f5e',
+        bg: 'rgba(244, 63, 94, 0.2)',
+        borderColor: 'rgba(244, 63, 94, 0.5)',
         title: '警示偏弱',
       };
     case 'C':
@@ -218,7 +218,7 @@ export const MultiDimensionRadarCard: React.FC<MultiDimensionRadarCardProps> = (
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(17, 17, 20, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
@@ -240,7 +240,7 @@ export const MultiDimensionRadarCard: React.FC<MultiDimensionRadarCardProps> = (
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -263,7 +263,7 @@ export const MultiDimensionRadarCard: React.FC<MultiDimensionRadarCardProps> = (
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
           <TermTooltip termId="healthScore" dynamicDiagnosis={diagnoseHealthScore(safeOverallScore)}>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: '0.75rem', color: '#82828b', whiteSpace: 'nowrap' }}>
               綜合評分：<span style={{ color: '#38bdf8', fontWeight: 700, fontFamily: 'monospace' }}>{safeOverallScore} / 100</span>
             </span>
           </TermTooltip>
@@ -351,7 +351,7 @@ export const MultiDimensionRadarCard: React.FC<MultiDimensionRadarCardProps> = (
             x={center.x}
             y={center.y + 13}
             textAnchor="middle"
-            fill="#94a3b8"
+            fill="#82828b"
             fontSize={RADAR_CHART_CONFIG.scoreDetailFontSize}
             fontWeight="700"
             fontFamily="monospace"

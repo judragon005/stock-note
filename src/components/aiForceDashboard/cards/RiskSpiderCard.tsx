@@ -70,9 +70,9 @@ export function getRiskLevelBadge(level: RiskSpiderData['mainForceRiskLevel']): 
     case 'HIGH':
       return {
         label: '高',
-        color: '#ef4444',
-        bg: 'rgba(239, 68, 68, 0.2)',
-        border: 'rgba(239, 68, 68, 0.5)',
+        color: '#f43f5e',
+        bg: 'rgba(244, 63, 94, 0.2)',
+        border: 'rgba(244, 63, 94, 0.5)',
       };
     case 'MEDIUM_HIGH':
       return {
@@ -187,7 +187,7 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(17, 17, 20, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
@@ -209,7 +209,7 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -240,7 +240,7 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
         >
           <defs>
             <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.45" />
+              <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.45" />
               <stop offset="100%" stopColor="#f97316" stopOpacity="0.15" />
             </radialGradient>
           </defs>
@@ -274,10 +274,10 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
           <polygon
             points={dataPolygon.points}
             fill={`url(#${gradId})`}
-            stroke="#ef4444"
+            stroke="#f43f5e"
             strokeWidth="2"
             style={{
-              filter: 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.35))',
+              filter: 'drop-shadow(0 0 8px rgba(244, 63, 94, 0.35))',
               transition: 'all 0.4s ease',
             }}
           />
@@ -289,7 +289,7 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
               cx={v.x}
               cy={v.y}
               r="4"
-              fill="#ef4444"
+              fill="#f43f5e"
               stroke="#ffffff"
               strokeWidth="1.5"
             />
@@ -312,7 +312,7 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
                 x={lbl.x}
                 y={lbl.y + 11}
                 textAnchor="middle"
-                fill="#ef4444"
+                fill="#f43f5e"
                 fontSize={scoreFontSize}
                 fontWeight="800"
                 fontFamily="monospace"
@@ -341,7 +341,7 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', flexShrink: 0 }}>
           <TermTooltip termId="dayTradeRisk" dynamicDiagnosis={diagnoseDayTradeRisk(safeRiskIndex)}>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>主力風險等級：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b', whiteSpace: 'nowrap' }}>主力風險等級：</span>
           </TermTooltip>
           <span
             style={{
@@ -361,7 +361,7 @@ export const RiskSpiderCard: React.FC<RiskSpiderCardProps> = ({ data, market }) 
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap', flexShrink: 0 }}>
           <TermTooltip termId="dayTradeRisk" dynamicDiagnosis={diagnoseDayTradeRisk(safeRiskIndex)}>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>主力風險指數：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b', whiteSpace: 'nowrap' }}>主力風險指數：</span>
           </TermTooltip>
           <span
             style={{

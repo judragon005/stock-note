@@ -16,9 +16,9 @@ export function getBucketStyle(type: VolumeProfileBucket['type']): BucketStyle {
   switch (type) {
     case 'resistance':
       return {
-        color: '#ef4444',
-        bgGrad: 'linear-gradient(90deg, rgba(239, 68, 68, 0.25) 0%, rgba(239, 68, 68, 0.75) 100%)',
-        borderColor: 'rgba(239, 68, 68, 0.4)',
+        color: '#f43f5e',
+        bgGrad: 'linear-gradient(90deg, rgba(244, 63, 94, 0.25) 0%, rgba(244, 63, 94, 0.75) 100%)',
+        borderColor: 'rgba(244, 63, 94, 0.4)',
       };
     case 'heavy':
       return {
@@ -34,9 +34,9 @@ export function getBucketStyle(type: VolumeProfileBucket['type']): BucketStyle {
       };
     case 'flat':
       return {
-        color: '#94a3b8',
-        bgGrad: 'linear-gradient(90deg, rgba(148, 163, 184, 0.25) 0%, rgba(148, 163, 184, 0.75) 100%)',
-        borderColor: 'rgba(148, 163, 184, 0.4)',
+        color: '#82828b',
+        bgGrad: 'linear-gradient(90deg, rgba(130, 130, 139, 0.25) 0%, rgba(130, 130, 139, 0.75) 100%)',
+        borderColor: 'rgba(130, 130, 139, 0.4)',
       };
     case 'support':
     default:
@@ -197,7 +197,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(17, 17, 20, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
@@ -218,7 +218,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -264,15 +264,15 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
             gap: '8px',
             background: 'rgba(17, 17, 20, 0.45)',
             borderRadius: '10px',
-            border: '1px dashed rgba(148, 163, 184, 0.25)',
-            color: '#94a3b8',
+            border: '1px dashed rgba(130, 130, 139, 0.25)',
+            color: '#82828b',
             fontSize: '0.8rem',
             padding: '16px',
             textAlign: 'center',
           }}
         >
           <span style={{ fontWeight: 700, color: '#cbd5e1' }}>暫無足夠量價區間樣本</span>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>待歷史日 K 成交量回補後自動繪製籌碼熱區</span>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>待歷史日 K 成交量回補後自動繪製籌碼熱區</span>
         </div>
       ) : (
       <>
@@ -295,7 +295,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
             justifyContent: 'space-between',
             height: '100%',
             fontSize: '0.75rem',
-            color: '#94a3b8',
+            color: '#82828b',
             fontFamily: 'monospace',
             textAlign: 'right',
             paddingRight: '4px',
@@ -502,7 +502,7 @@ export const VolumeProfileCard: React.FC<VolumeProfileCardProps> = ({ data }) =>
           gap: '10px',
           marginTop: '6px',
           fontSize: '0.75rem',
-          color: '#94a3b8',
+          color: '#82828b',
           fontFamily: 'monospace',
         }}
       >

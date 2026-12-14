@@ -712,22 +712,14 @@ describe('Spec 0247 (Wave 0): 系統免疫強化 — 資安邊界、鎖內逾時
       expect(mirrorDockerfile).toContain('market-holidays.json');
     });
 
-    it('T10: BullBearEnergyCard、BullBearStrengthCard 與 AiDecisionCoreCard 全面使用 Directional Palette SSOT', async () => {
-      const [
-        { resolveDirectionalPalette },
-        { getTrendBadgeStyle, getDecisionBannerStyle, AiDecisionCoreCard },
-        reactMod,
-        { renderToStaticMarkup },
-        { EnergySentimentTwinCard },
-        { BullBearStrengthCard },
-      ] = await Promise.all([
-        import('../constants/designTokens'),
-        import('../components/aiForceDashboard/cards/AiDecisionCoreCard'),
-        import('react'),
-        import('react-dom/server'),
-        import('../components/aiForceDashboard/cards/EnergySentimentTwinCard'),
-        import('../components/aiForceDashboard/cards/BullBearStrengthCard'),
-      ]);
+    it('T10 (Spec 0255 收斂): 現行正交戰情室核心卡片 (MainForceVerdictCard / MomentumDayTradeCard) 全面使用 Directional Palette SSOT', async () => {
+      const [{ resolveDirectionalPalette }, reactMod, { renderToStaticMarkup }, { MomentumDayTradeCard }] =
+        await Promise.all([
+          import('../constants/designTokens'),
+          import('react'),
+          import('react-dom/server'),
+          import('../components/aiForceDashboard/cards/MomentumDayTradeCard'),
+        ]);
       const React = reactMod.default;
 
       const tw = resolveDirectionalPalette('taiwan', 'TW');
@@ -737,82 +729,41 @@ describe('Spec 0247 (Wave 0): 系統免疫強化 — 資安邊界、鎖內逾時
       expect(us.upLightColor).toBe('#34d399');
       expect(us.downLightColor).toBe('#fb7185');
 
-      // AiDecisionCoreCard 傳入台股主題時應依 Directional Palette 反轉紅多綠空（含趨勢徽章、頂部橫幅與主力進貨）
-      const twBull = getTrendBadgeStyle('強烈多頭', 'taiwan', 'TW');
-      const usBull = getTrendBadgeStyle('強烈多頭', 'international', 'US');
-      expect(twBull.color).toBe('#f43f5e');
-      expect(usBull.color).toBe('#10b981');
-      expect(getDecisionBannerStyle('AI BULLISH', '偏多強勢', 85, 25, 'taiwan', 'TW').color).toBe('#fb7185');
-      expect(getDecisionBannerStyle('AI BULLISH', '偏多強勢', 85, 25, 'international', 'US').color).toBe('#34d399');
-
-      // 驗證 BullBearEnergyCard 與 BullBearStrengthCard 皆已改引 resolveDirectionalPalette 零裸色票三元式
-      const energySrc = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/components/aiForceDashboard/cards/BullBearEnergyCard.tsx'),
+      const verdictSrc = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/components/aiForceDashboard/cards/MainForceVerdictCard.tsx'),
         'utf8'
       );
-      const strengthSrc = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/components/aiForceDashboard/cards/BullBearStrengthCard.tsx'),
+      const momentumSrc = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/components/aiForceDashboard/cards/MomentumDayTradeCard.tsx'),
         'utf8'
       );
-      expect(energySrc).toContain('resolveDirectionalPalette');
-      expect(strengthSrc).toContain('resolveDirectionalPalette');
-      expect(energySrc).not.toMatch(/isTaiwan\s*\?\s*['"]#(?:f87171|34d399|ef4444|10b981)['"]/);
-      expect(strengthSrc).not.toMatch(/isTaiwan\s*\?\s*['"]#(?:f87171|34d399|ef4444|10b981)['"]/);
+      expect(verdictSrc).toContain('resolveDirectionalPalette');
+      expect(momentumSrc).toContain('resolveDirectionalPalette');
 
-      // 驗證 EnergySentimentTwinCard 僅由 sentimentData.isUsMarket 推斷美股時維持綠漲紅跌（無退化）
-      const usInferredHtml = renderToStaticMarkup(
-        React.createElement(EnergySentimentTwinCard, {
-          bullBearData: {
+      const [{ createDefaultAiForceReport }] = await Promise.all([
+        import('./aiForceDashboardEngine'),
+      ]);
+      const usReport = createDefaultAiForceReport('NVDA', 'NVIDIA', 'US');
+      // 驗證 MomentumDayTradeCard 在美股模式維持綠漲紅跌
+      const usHtml = renderToStaticMarkup(
+        React.createElement(MomentumDayTradeCard, {
+          energyData: {
             bullEnergyPercent: 70,
             bearEnergyPercent: 30,
             bullBearRatio: 2.33,
             bullBearConclusion: '偏多',
             noteText: '(20日紅K量/黑K量)',
           },
-          sentimentData: { isUsMarket: true, overallSentimentIndex: 55 } as any,
+          sentimentData: { ...usReport.marketSentiment, isUsMarket: true, overallSentimentIndex: 55 },
+          forceData: usReport.forceDistribution,
+          strengthData: usReport.bullBearStrength,
+          dayTradeData: usReport.dayTradeRisk,
+          market: 'US',
+          colorTheme: 'international',
         })
       );
-      expect(usInferredHtml).toMatch(/color:#34d399[^>]*>[\s\S]*?多頭 70%/);
-      expect(usInferredHtml).toMatch(/color:#fb7185[^>]*>[\s\S]*?空頭 30%/);
-
-      // 驗證 BullBearStrengthCard 台股空方強度使用綠色 (#34d399) 而非撞色天藍
-      const twStrengthHtml = renderToStaticMarkup(
-        React.createElement(BullBearStrengthCard, {
-          data: {
-            bullStrengthPercent: 65,
-            bearStrengthPercent: 35,
-            volumeStrengthPercent: 50,
-            signalTierLevel: 2,
-            compositeScore: 60,
-          },
-          colorTheme: 'taiwan',
-          market: 'TW',
-        })
-      );
-      expect(twStrengthHtml).toContain('#34d399');
-
-      // 驗證 AiDecisionCoreCard 台股主力進貨與橫幅採用紅多色系
-      const twDecisionHtml = renderToStaticMarkup(
-        React.createElement(AiDecisionCoreCard, {
-          data: {
-            warningBadgeText: 'AI BULLISH',
-            trendJudgement: '強烈多頭',
-            shortTermState: '多頭攻擊',
-            mainForceAction: '主力進貨',
-            chipStructure: '籌碼集中',
-            chipHealthScore: 85,
-            chipHealthLabel: '良好',
-            dayTradeRiskPercent: 20,
-            supportRange: [950, 980],
-            resistanceRange: [1050, 1080],
-            riskHorizonDays: '1~4 級交易日',
-          },
-          colorTheme: 'taiwan',
-          market: 'TW',
-        })
-      );
-      expect(twDecisionHtml).toContain('color:#f43f5e');
-      expect(twDecisionHtml).toContain('color:#fb7185');
+      expect(usHtml).toContain('#10b981');
+      expect(usHtml).toContain('#f43f5e');
     }, 60000);
   });
 });

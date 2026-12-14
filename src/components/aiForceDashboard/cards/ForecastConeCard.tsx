@@ -316,7 +316,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(10, 15, 28, 0.92) 100%)',
+        background: 'linear-gradient(180deg, rgba(17, 17, 20, 0.88) 0%, rgba(17, 17, 20, 0.92) 100%)',
         borderRadius: '14px',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.35)',
@@ -337,7 +337,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
               padding: '2px 6px',
               borderRadius: '5px',
               background: 'rgba(24, 24, 27, 0.9)',
-              color: '#94a3b8',
+              color: '#82828b',
               border: '1px solid rgba(255,255,255,0.08)',
               fontFamily: 'var(--font-mono)',
               fontSize: '0.75rem',
@@ -355,7 +355,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
               累積型 AI 預測路徑圖
             </span>
           </TermTooltip>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
             | 依 60 日報酬統計推估
           </span>
         </div>
@@ -374,15 +374,15 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
             gap: '8px',
             background: 'rgba(17, 17, 20, 0.45)',
             borderRadius: '10px',
-            border: '1px dashed rgba(148, 163, 184, 0.25)',
-            color: '#94a3b8',
+            border: '1px dashed rgba(130, 130, 139, 0.25)',
+            color: '#82828b',
             fontSize: '0.8rem',
             padding: '16px',
             textAlign: 'center',
           }}
         >
           <span style={{ fontWeight: 700, color: '#cbd5e1' }}>歷史樣本不足，暫無預測路徑</span>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>需累積至少 5 個交易日收盤報酬方可推算蒙地卡羅路徑錐</span>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>需累積至少 5 個交易日收盤報酬方可推算蒙地卡羅路徑錐</span>
         </div>
       ) : (
         <>
@@ -442,7 +442,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
                     x={CONE_PADDING.left - 5}
                     y={tick.y + 4}
                     textAnchor="end"
-                    fill="#94a3b8"
+                    fill="#82828b"
                     fontSize="12"
                     fontFamily="monospace"
                   >
@@ -507,7 +507,7 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
                     x={x}
                     y={CONE_HEIGHT - 3}
                     textAnchor="middle"
-                    fill="#94a3b8"
+                    fill="#82828b"
                     fontSize="12"
                     fontFamily="sans-serif"
                   >
@@ -535,13 +535,13 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <TermTooltip termId="forecastUp" dynamicDiagnosis={diagnoseForecastCone(data.bullishProb ?? 48, data.bearishProb ?? 44)}>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>主力方向機率：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>主力方向機率：</span>
           </TermTooltip>
           <span
             style={{
               fontSize: '0.78rem',
               fontWeight: 800,
-              color: isEmpty ? '#94a3b8' : directionStyle.color,
+              color: isEmpty ? '#82828b' : directionStyle.color,
             }}
           >
             {isEmpty ? '待定 --' : `${directionStyle.label} ${data.mainForceDirectionProb}%`}
@@ -550,14 +550,14 @@ export const ForecastConeCard: React.FC<ForecastConeCardProps> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <TermTooltip termId="annualDrift">
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>強弱指標：</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b' }}>強弱指標：</span>
           </TermTooltip>
           <span
             style={{
               fontSize: '0.78rem',
               fontWeight: 800,
               fontFamily: 'monospace',
-              color: isEmpty ? '#94a3b8' : data.annualizedDriftPercent >= 0 ? bullColor : bearColor,
+              color: isEmpty ? '#82828b' : data.annualizedDriftPercent >= 0 ? bullColor : bearColor,
             }}
           >
             {isEmpty

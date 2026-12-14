@@ -84,15 +84,15 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     expect(adapterSrc).not.toContain('as unknown as');
   });
 
-  it('不變量 5 (Spec 0241 T09): DynamicSignalsCard 與 AnalysisMetricView 主檔行數不得回脹，且 etf_meta DDL 僅歸屬 sqlite-db-core.cjs', () => {
-    const dynamicLines = fs
-      .readFileSync(path.join(ROOT, 'src/components/aiForceDashboard/cards/DynamicSignalsCard.tsx'), 'utf8')
+  it('不變量 5 (Spec 0241 T09 / Spec 0255): HeaderMarketBar 與 AnalysisMetricView 主檔行數不得回脹，且 etf_meta DDL 僅歸屬 sqlite-db-core.cjs', () => {
+    const headerBarLines = fs
+      .readFileSync(path.join(ROOT, 'src/components/aiForceDashboard/HeaderMarketBar.tsx'), 'utf8')
       .split(/\r?\n/).length;
     const analysisLines = fs
       .readFileSync(path.join(ROOT, 'src/components/analysis/AnalysisMetricView.tsx'), 'utf8')
       .split(/\r?\n/).length;
 
-    expect(dynamicLines).toBeLessThanOrEqual(160);
+    expect(headerBarLines).toBeLessThanOrEqual(350);
     expect(analysisLines).toBeLessThanOrEqual(220);
 
     const cjsFiles = collectFiles(path.join(ROOT, 'scripts/market-sync'), '.cjs');
@@ -570,5 +570,40 @@ describe('Spec 0240 T11: Architectural Fitness Guard (防技術債復發靜態�
     const settingsCss = fs.readFileSync(path.join(ROOT, 'src', 'styles', 'settings.css'), 'utf8');
     expect(settingsCss).not.toMatch(/--cockpit-/);
     expect(settingsCss).not.toMatch(/220px/);
+  });
+
+  it('不變量 30 (Spec 0255 T4): 主力戰情室所有非測試元件歷史色票 (#94a3b8 / #ef4444 / 暗藍底) 與功能性 Emoji 鎖零', async () => {
+    const {
+      collectRelFiles,
+      scanNoirSurfaceFiles,
+    } = await import('../components/shell/noirSurfaceAuditTestHelper');
+
+    const warRoomFiles = collectRelFiles('src/components/aiForceDashboard');
+    expect(warRoomFiles.length).toBeGreaterThan(0);
+
+    const scan = scanNoirSurfaceFiles(warRoomFiles, {
+      strictSlate: true,
+      strictMutedSlate: true,
+      strictMicroFont: false,
+    });
+
+    const extraLegacyColorHits: string[] = [];
+    const extraRe = /#94a3b8|rgba\(\s*(?:10\s*,\s*15\s*,\s*28|20\s*,\s*30\s*,\s*52)\s*,/i;
+    for (const rel of warRoomFiles) {
+      const lines: string[] = fs.readFileSync(path.join(ROOT, rel), 'utf8').split(/\r?\n/);
+      lines.forEach((line: string, idx: number) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
+        if (extraRe.test(line)) {
+          extraLegacyColorHits.push(`${rel}:${idx + 1}`);
+        }
+      });
+    }
+
+    expect(scan.darkBlue).toEqual([]);
+    expect(scan.mutedSlate).toEqual([]);
+    expect(scan.legacyRed).toEqual([]);
+    expect(scan.uiEmoji).toEqual([]);
+    expect(extraLegacyColorHits).toEqual([]);
   });
 });

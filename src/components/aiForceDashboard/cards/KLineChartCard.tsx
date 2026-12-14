@@ -176,8 +176,8 @@ export function calculateKeyLevelOverlays(
       type: 'resistance',
       price: keyLevels.highResistance,
       label: `高檔壓力區 ${keyLevels.highResistance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      color: '#ef4444',
-      bgColor: 'rgba(239, 68, 68, 0.25)',
+      color: '#f43f5e',
+      bgColor: 'rgba(244, 63, 94, 0.25)',
       y,
     });
   }
@@ -521,7 +521,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
               主K線圖
             </span>
           </TermTooltip>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <span style={{ fontSize: '0.75rem', color: '#82828b' }}>
             | AI 主力行為判讀系統
           </span>
 
@@ -556,7 +556,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                     borderRadius: '4px',
                     border: 'none',
                     background: timeframe === tf ? 'rgba(16, 185, 129, 0.8)' : 'transparent',
-                    color: timeframe === tf ? '#ffffff' : '#94a3b8',
+                    color: timeframe === tf ? '#ffffff' : '#82828b',
                     fontSize: '0.75rem',
                     fontWeight: timeframe === tf ? 700 : 500,
                     cursor: 'pointer',
@@ -592,7 +592,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                   borderRadius: '4px',
                   border: 'none',
                   background: period === p ? 'rgba(59, 130, 246, 0.8)' : 'transparent',
-                  color: period === p ? '#ffffff' : '#94a3b8',
+                  color: period === p ? '#ffffff' : '#82828b',
                   fontSize: '0.75rem',
                   fontWeight: period === p ? 700 : 500,
                   cursor: 'pointer',
@@ -610,7 +610,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
               data-testid="kline-as-of-date"
               style={{
                 fontSize: '0.75rem',
-                color: '#94a3b8',
+                color: '#82828b',
                 marginLeft: '6px',
                 whiteSpace: 'nowrap',
               }}
@@ -667,7 +667,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                       borderRadius: '4px',
                       border: 'none',
                       background: subchartMode === m ? 'rgba(16, 185, 129, 0.8)' : 'transparent',
-                      color: subchartMode === m ? '#ffffff' : '#94a3b8',
+                      color: subchartMode === m ? '#ffffff' : '#82828b',
                       fontSize: '0.75rem',
                       fontWeight: subchartMode === m ? 700 : 500,
                       cursor: 'pointer',
@@ -691,7 +691,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                 background: isOptionsOpen ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
                 border: 'none',
                 borderRadius: '4px',
-                color: isOptionsOpen ? '#60a5fa' : '#94a3b8',
+                color: isOptionsOpen ? '#60a5fa' : '#82828b',
                 cursor: 'pointer',
                 padding: '3px',
                 display: 'flex',
@@ -745,7 +745,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                   }}
                 >
                   <span>關鍵價位引線</span>
-                  <span style={{ color: showKeyLevels ? '#10b981' : '#94a3b8', fontWeight: 700 }}>
+                  <span style={{ color: showKeyLevels ? '#10b981' : '#82828b', fontWeight: 700 }}>
                     {showKeyLevels ? '已開啟' : '已關閉'}
                   </span>
                 </button>
@@ -763,7 +763,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                     background: 'transparent',
                     border: 'none',
                     borderRadius: '4px',
-                    color: '#94a3b8',
+                    color: '#82828b',
                     fontSize: '0.75rem',
                     padding: '6px 8px',
                     textAlign: 'left',
@@ -802,15 +802,15 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             style={{
               padding: '1px 5px',
               borderRadius: '4px',
-              background: isHovering ? 'rgba(59, 130, 246, 0.3)' : 'rgba(100, 116, 139, 0.2)',
-              color: isHovering ? '#60a5fa' : '#94a3b8',
+              background: isHovering ? 'rgba(59, 130, 246, 0.3)' : 'rgba(130, 130, 139, 0.2)',
+              color: isHovering ? '#60a5fa' : '#82828b',
               fontWeight: 700,
               fontSize: '0.75rem',
             }}
           >
-            {isHovering ? '🔍 查價' : '📌 最新'}
+            {isHovering ? '查價' : '最新'}
           </span>
-          <span style={{ color: '#38bdf8', fontWeight: 700 }}>📅 {activeCandle.date}</span>
+          <span style={{ color: '#38bdf8', fontWeight: 700 }}>{activeCandle.date}</span>
           <span>開: <b style={{ color: '#f8fafc' }}>{activeCandle.open}</b></span>
           <span>高: <b style={{ color: bullColor }}>{activeCandle.high}</b></span>
           <span>低: <b style={{ color: bearColor }}>{activeCandle.low}</b></span>
@@ -821,12 +821,12 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
           {activeCandle.ma60 !== undefined ? (
             <span style={{ color: KLINE_MA_COLORS.ma60 }}>MA60:{activeCandle.ma60}</span>
           ) : (
-            <span style={{ color: '#94a3b8' }} title="上市未滿60日，數據累積中">MA60:數據累積中</span>
+            <span style={{ color: '#82828b' }} title="上市未滿60日，數據累積中">MA60:數據累積中</span>
           )}
           {activeCandle.ma250 !== undefined ? (
             <span style={{ color: KLINE_MA_COLORS.ma250, fontWeight: 700 }}>MA250:{activeCandle.ma250}</span>
           ) : (
-            <span style={{ color: '#94a3b8' }} title="上市未滿250日，數據累積中">MA250:數據累積中</span>
+            <span style={{ color: '#82828b' }} title="上市未滿250日，數據累積中">MA250:數據累積中</span>
           )}
           {subchartMode === 'KD' && (
             <span style={{ color: '#60a5fa' }}>
@@ -868,18 +868,18 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             border: '1px dashed rgba(59, 130, 246, 0.25)',
             gap: '10px',
             padding: '24px 16px',
-            color: '#94a3b8',
+            color: '#82828b',
             boxSizing: 'border-box',
           }}
         >
-          <div style={{ fontSize: '2rem' }}>📊</div>
+          <div style={{ fontSize: '1rem', fontWeight: 700, color: '#82828b' }}>[無 K 線資料]</div>
           <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#e2e8f0' }}>
             尚無歷史交易日 K 數列
           </div>
           <div
             style={{
               fontSize: '0.78rem',
-              color: '#94a3b8',
+              color: '#82828b',
               maxWidth: '380px',
               textAlign: 'center',
               lineHeight: 1.5,
@@ -917,7 +917,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             <text
               x={width - rightPad + 6}
               y={20}
-              fill="#94a3b8"
+              fill="#82828b"
               fontSize="12"
               fontFamily="monospace"
             >
@@ -926,7 +926,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             <text
               x={width - rightPad + 6}
               y={klineHeight / 2 + 4}
-              fill="#94a3b8"
+              fill="#82828b"
               fontSize="12"
               fontFamily="monospace"
             >
@@ -935,7 +935,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
             <text
               x={width - rightPad + 6}
               y={klineHeight - 6}
-              fill="#94a3b8"
+              fill="#82828b"
               fontSize="12"
               fontFamily="monospace"
             >
@@ -1085,7 +1085,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                   y1={mapKdjY(80)}
                   x2={width - rightPad}
                   y2={mapKdjY(80)}
-                  stroke="rgba(239, 68, 68, 0.3)"
+                  stroke="rgba(244, 63, 94, 0.3)"
                   strokeDasharray="2 2"
                 />
                 <line
@@ -1155,7 +1155,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                   y1={subchartTop + 0.3 * subchartPlotHeight}
                   x2={width - rightPad}
                   y2={subchartTop + 0.3 * subchartPlotHeight}
-                  stroke="rgba(239, 68, 68, 0.3)"
+                  stroke="rgba(244, 63, 94, 0.3)"
                   strokeDasharray="2 2"
                 />
                 <line
@@ -1227,7 +1227,7 @@ export const KLineChartCard: React.FC<KLineChartCardProps> = ({
                   x={cx}
                   y={totalHeight - 2}
                   textAnchor="middle"
-                  fill="#94a3b8"
+                  fill="#82828b"
                   fontSize="12"
                 >
                   {c.date}

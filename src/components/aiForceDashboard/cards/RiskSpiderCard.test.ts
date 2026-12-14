@@ -42,7 +42,7 @@ describe('RiskSpiderCard - 五角蛛網風險雷達圖規範 (Ticket 11)', () =>
   describe('getRiskLevelBadge - 主力風險等級與樣式', () => {
     it('HIGH 為高風險 (紅)，MEDIUM_HIGH 為中高 (橙)，MEDIUM 為中 (黃)，LOW 為低 (綠)', () => {
       expect(getRiskLevelBadge('HIGH').label).toBe('高');
-      expect(getRiskLevelBadge('HIGH').color).toBe('#ef4444');
+      expect(getRiskLevelBadge('HIGH').color).toBe('#f43f5e');
 
       expect(getRiskLevelBadge('MEDIUM_HIGH').label).toBe('中高');
       expect(getRiskLevelBadge('MEDIUM_HIGH').color).toBe('#f97316');

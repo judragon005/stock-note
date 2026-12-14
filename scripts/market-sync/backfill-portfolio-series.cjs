@@ -6,7 +6,7 @@
  * - 美股：us_fundamentals_daily (Yahoo quoteSummary Crumb) 與美股歷史配息
  */
 
-const { initSqliteLakehouseDb } = require('./sqlite-db-core.cjs');
+const { initSqliteLakehouseDb, listTrackedSymbols } = require('./sqlite-db-core.cjs');
 const { backfillSymbolTdccHistory } = require('./ingest-tw-tdcc.cjs');
 const { backfillSymbolMonthlyRevenue } = require('./ingest-tw-monthly-revenue.cjs');
 const { getOrFetchUsFundamentals } = require('./us-fundamentals-ingestion.cjs');
@@ -27,9 +27,25 @@ function isTwEtfSymbol(symbol) {
 }
 
 /**
+ * 解析漏週自癒目標標的清單：顯式清單 > SQLite tracked_symbols > 預設清單 (Spec 0255 T5)
+ */
+function resolveTrackedSymbolsForSync(explicitSymbols, dbPath) {
+  if (Array.isArray(explicitSymbols) && explicitSymbols.length > 0) {
+    return explicitSymbols;
+  }
+  try {
+    const tracked = listTrackedSymbols(dbPath);
+    if (Array.isArray(tracked) && tracked.length > 0) {
+      return tracked;
+    }
+  } catch {}
+  return DEFAULT_PORTFOLIO_SYMBOLS;
+}
+
+/**
  * 批次補齊指定標的清單之歷史序列
  */
-async function backfillPortfolioSeries(symbols = DEFAULT_PORTFOLIO_SYMBOLS, options = {}) {
+async function backfillPortfolioSeries(symbols, options = {}) {
   const {
     dbPath,
     tdccWeeks = 12,
@@ -40,6 +56,7 @@ async function backfillPortfolioSeries(symbols = DEFAULT_PORTFOLIO_SYMBOLS, opti
     handlers = {},
   } = options;
 
+  const targetSymbols = resolveTrackedSymbolsForSync(symbols, dbPath);
   const db = initSqliteLakehouseDb(dbPath);
   const runTdcc = handlers.backfillSymbolTdccHistory || backfillSymbolTdccHistory;
   const runRev = handlers.backfillSymbolMonthlyRevenue || backfillSymbolMonthlyRevenue;
@@ -57,8 +74,8 @@ async function backfillPortfolioSeries(symbols = DEFAULT_PORTFOLIO_SYMBOLS, opti
 
   let consecutiveRateLimits = 0;
 
-  for (let i = 0; i < symbols.length; i++) {
-    const raw = String(symbols[i] || '').trim().toUpperCase();
+  for (let i = 0; i < targetSymbols.length; i++) {
+    const raw = String(targetSymbols[i] || '').trim().toUpperCase();
     if (!raw) continue;
     summary.processed++;
 
@@ -98,7 +115,7 @@ async function backfillPortfolioSeries(symbols = DEFAULT_PORTFOLIO_SYMBOLS, opti
       summary.errors.push({ symbol: raw, error: err?.message || String(err) });
     }
 
-    if (i < symbols.length - 1 && throttleMs > 0) {
+    if (i < targetSymbols.length - 1 && throttleMs > 0) {
       await sleepFn(throttleMs);
     }
   }
@@ -127,5 +144,6 @@ if (require.main === module) {
 
 module.exports = {
   DEFAULT_PORTFOLIO_SYMBOLS,
+  resolveTrackedSymbolsForSync,
   backfillPortfolioSeries,
 };

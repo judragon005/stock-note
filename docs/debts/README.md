@@ -78,7 +78,7 @@
 | [**0068**](0068-ghost-tailwind-modalshell-hardening-and-e2ee-prompt.md) | 75 處未安裝幽靈 Tailwind CSS 根除、ModalShell 原語強化與明文 E2EE prompt 汰換 | `P2` | `RESOLVED` | Spec 0247 五路法醫審計 (Issue #609) | `UI` · `Accessibility` · `Security` · `ModalShell` · `Wave3` | **已於 Spec 0250 (ADR #0250 / Issue #615) Wave 3 完整解決** |
 | [**0069**](0069-isolated-vault-auth-boundary-and-frontend-perf-storage.md) | 獨立 Vault 加密隔離、NAS 認證邊界與前端 Code-Splitting／儲存競態瘦身 | `P2` | `RESOLVED` | Spec 0247 五路法醫審計 (Issue #609) | `Security` · `Architecture` · `Performance` · `Storage` · `Wave4` | **已於 v9.33.0 (Spec 0251 / ADR #0251 / Issue #617) Wave 4 完整解決** |
 | [**0070**](0070-noir-wave-contract-scanner-dry-and-surface-class-consolidation.md) | Noir 波段契約測試掃描器 DRY 收斂與行內炭黑卡片樣式語意化 | `P3` | `RESOLVED` | Spec 0253 Wave 3a `/code-review` (Issues #631/#632) | `Refactor` · `CleanCode` · `DRY` · `TestSmell` · `DesignSystem` | **已於 Spec 0253 Wave 3b (`#633`) 抽取 `noirSurfaceAuditTestHelper.ts` 完成掃描器與夾具 DRY 收斂（行內樣式維持隨大型元件拆解漸進收斂）** |
-| [**0071**](0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md) | 主力戰情室舊子卡片歷史色票清零與 HeaderMarketBar 職責瘦身 | `P3` | `OPEN` | Spec 0254 `/code-review` (Issue #643 / PR #644) | `Refactor` · `DesignSystem` · `AiForceDashboard` · `CleanCode` | 下次 `AiForceDashboard` 視覺微調或元件拆解時一併收斂 |
+| [**0071**](0071-war-room-legacy-subcards-noir-tokens-and-header-bar-cleanup.md) | 主力戰情室舊子卡片歷史色票清零與 HeaderMarketBar 職責瘦身 | `P3` | `RESOLVED` | Spec 0254 `/code-review` (Issue #643 / PR #644) | `Refactor` · `DesignSystem` · `AiForceDashboard` · `CleanCode` | **已於 Spec 0255 (Issues #645–#650) 完整解決** |
 
 ---
 

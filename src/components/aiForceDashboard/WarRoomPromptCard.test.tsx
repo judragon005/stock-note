@@ -32,7 +32,7 @@ describe('Spec 0200 / Ticket 04: WarRoomPromptCard 戰情室外聯提示詞與�
     );
 
     // 驗證核心元素
-    expect(html).toContain('⚡ AI 戰情提示詞與外聯中樞');
+    expect(html).toContain('AI 戰情提示詞與外聯中樞');
     expect(html).toContain('一鍵複製 AI 戰情提示詞 (2344 華邦電)');
     expect(html).toContain('檢視 Prompt 預覽');
     // 驗證回流協議相關元素

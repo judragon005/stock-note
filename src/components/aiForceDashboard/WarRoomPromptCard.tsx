@@ -64,9 +64,9 @@ const OUTCOME_BTN_WIN_STYLE: React.CSSProperties = {
 };
 
 const OUTCOME_BTN_LOSS_STYLE: React.CSSProperties = {
-  background: 'rgba(239, 68, 68, 0.1)',
+  background: 'rgba(244, 63, 94, 0.1)',
   color: '#f87171',
-  border: '1px solid rgba(239, 68, 68, 0.25)',
+  border: '1px solid rgba(244, 63, 94, 0.25)',
   borderRadius: '3px',
   padding: '1px 5px',
   cursor: 'pointer',
@@ -255,7 +255,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
         logger.info('無法直接讀取剪貼簿，切換為手動貼上抽屜:', err);
       }
     }
-    setPasteModalNotice('💡 因瀏覽器安全性或隱私限制無法自動讀取剪貼簿，請直接在下方按 Ctrl+V 貼上外部 AI 分析或代碼塊');
+    setPasteModalNotice('因瀏覽器安全性或隱私限制無法自動讀取剪貼簿，請直接在下方按 Ctrl+V 貼上外部 AI 分析或代碼塊');
     setShowPasteModal(true);
   }, [handleApplyLoopback]);
 
@@ -368,7 +368,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary, #f3f4f6)' }}>
-                ⚡ AI 戰情提示詞與外聯中樞
+                AI 戰情提示詞與外聯中樞
               </span>
               <span
                 style={{
@@ -427,15 +427,15 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
               fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
-              background: desensitized ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+              background: desensitized ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)',
               color: desensitized ? '#34d399' : '#f87171',
-              border: `1px solid ${desensitized ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+              border: `1px solid ${desensitized ? 'rgba(16, 185, 129, 0.3)' : 'rgba(244, 63, 94, 0.3)'}`,
               transition: 'all 0.2s ease',
             }}
             title={desensitized ? '個人持股金額已脫敏隱藏' : '警告：將輸出具體持股比例'}
           >
             {desensitized ? <ShieldCheck size={14} /> : <ShieldAlert size={14} />}
-            <span>{desensitized ? '持股金額已脫敏 🛡️' : '未脫敏 ⚠️'}</span>
+            <span>{desensitized ? '持股金額已脫敏' : '未脫敏'}</span>
           </button>
 
           <span
@@ -502,11 +502,11 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
           {copied ? <Check size={16} /> : <Copy size={16} />}
           <span>
             {copied
-              ? '✅ 已複製！可直接按 Ctrl+V 貼入 ChatGPT / Claude'
+              ? '已複製！可直接按 Ctrl+V 貼入 ChatGPT / Claude'
               : isLoading
               ? '⏳ 數據同步校準中...'
               : isDataPending
-              ? '⚠️ 標的數據待命中 (請在線回補)'
+              ? '標的數據待命中 (請在線回補)'
               : `一鍵複製 AI 戰情提示詞 (${symbol} ${digest.quote.name})`}
           </span>
         </button>
@@ -538,7 +538,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
           title="支援一鍵讀取剪貼簿或貼上外部 AI 回覆長文，自動提取 JSON 釘選"
         >
           {pasteSuccess ? <Check size={15} /> : <ClipboardList size={15} />}
-          <span>{pasteSuccess ? '✅ 裁決已釘選生效' : '📋 貼入外部 AI 裁決'}</span>
+          <span>{pasteSuccess ? '裁決已釘選生效' : '貼入外部 AI 裁決'}</span>
         </button>
 
         <button
@@ -579,11 +579,11 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
             padding: '10px 14px',
             borderRadius: '8px',
             background: multiTriggerStatus.isStopLossTriggered
-              ? 'rgba(239, 68, 68, 0.2)'
+              ? 'rgba(244, 63, 94, 0.2)'
               : 'rgba(16, 185, 129, 0.2)',
             border: `1px solid ${
               multiTriggerStatus.isStopLossTriggered
-                ? 'rgba(239, 68, 68, 0.5)'
+                ? 'rgba(244, 63, 94, 0.5)'
                 : 'rgba(16, 185, 129, 0.5)'
             }`,
             color: multiTriggerStatus.isStopLossTriggered ? '#fca5a5' : '#86efac',
@@ -649,18 +649,18 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
                   borderRadius: '4px',
                   background:
                     multiTriggerStatus?.consensusLevel === 'DIVERGENT'
-                      ? 'rgba(239, 68, 68, 0.2)'
+                      ? 'rgba(244, 63, 94, 0.2)'
                       : 'rgba(147, 51, 234, 0.25)',
                   color:
                     multiTriggerStatus?.consensusLevel === 'DIVERGENT' ? '#fca5a5' : '#d8b4fe',
                   border: `1px solid ${
                     multiTriggerStatus?.consensusLevel === 'DIVERGENT'
-                      ? 'rgba(239, 68, 68, 0.4)'
+                      ? 'rgba(244, 63, 94, 0.4)'
                       : 'rgba(147, 51, 234, 0.4)'
                   }`,
                 }}
               >
-                👥 智囊團 ({pinnedStrategies.length})
+                智囊團 ({pinnedStrategies.length})
               </span>
               {multiTriggerStatus?.consensusMessage && (
                 <span
@@ -698,9 +698,9 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
                 type="button"
                 onClick={() => handleCloseAllOutcomes('LOSS')}
                 style={{
-                  background: 'rgba(239, 68, 68, 0.15)',
+                  background: 'rgba(244, 63, 94, 0.15)',
                   color: '#f87171',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  border: '1px solid rgba(244, 63, 94, 0.3)',
                   borderRadius: '4px',
                   padding: '2px 6px',
                   cursor: 'pointer',
@@ -742,7 +742,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '220px' }}>
                     <span style={MODEL_BADGE_STYLE}>
-                      🤖 {pin.aiModel}
+                      {pin.aiModel}
                     </span>
                     <span style={{ fontWeight: 600, color: '#f3f4f6' }}>{pin.verdict}</span>
                   </div>
@@ -772,7 +772,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
                         color: pin.isExpired ? '#f87171' : '#9ca3af',
                       }}
                     >
-                      {pin.isExpired ? '⚠️ 逾期' : `${daysLeft}天`}
+                      {pin.isExpired ? '逾期' : `${daysLeft}天`}
                     </span>
                     <button
                       type="button"
@@ -893,7 +893,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
               style={{
                 color: '#f87171',
                 fontSize: '12px',
-                background: 'rgba(239, 68, 68, 0.1)',
+                background: 'rgba(244, 63, 94, 0.1)',
                 padding: '6px 10px',
                 borderRadius: '6px',
               }}
@@ -1034,8 +1034,8 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
           style={{
             padding: '8px 12px',
             borderRadius: '6px',
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
+            background: 'rgba(244, 63, 94, 0.15)',
+            border: '1px solid rgba(244, 63, 94, 0.3)',
             color: '#f87171',
             fontSize: '13px',
             display: 'flex',
@@ -1043,7 +1043,7 @@ export const WarRoomPromptCard: React.FC<WarRoomPromptCardProps> = ({
             gap: '8px',
           }}
         >
-          <span>⚠️ 瀏覽器安全性限制自動寫入剪貼簿，已為您自動展開下方預覽，請直接手動選取複製。</span>
+          <span>瀏覽器安全性限制自動寫入剪貼簿，已為您自動展開下方預覽，請直接手動選取複製。</span>
         </div>
       )}
 

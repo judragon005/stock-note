@@ -194,10 +194,32 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
     return matched.reduce((sum, h) => sum + h.avgCost * h.shares, 0) / totalShares;
   }, [_holdings, symbol]);
 
-  // ⚡ 戰情室專屬高濃度提示詞特徵模型 (Spec 0181 / Ticket 16)
+  // 戰情室專屬高濃度提示詞特徵模型 (Spec 0181 / Ticket 16)
   const warRoomDigest = useMemo(() => {
     return createWarRoomPromptDigest(report, _holdings);
   }, [report, _holdings]);
+
+  // Spec 0255 T5: 靜默同步公開標的代碼至伺服器端 Tracked Symbols Registry（嚴格零財務隱私）
+  useEffect(() => {
+    const publicSymbols = Array.from(
+      new Set(
+        _holdings
+          .filter((h) => h.shares > 0 && typeof h.symbol === 'string' && h.symbol.trim().length > 0)
+          .map((h) => h.symbol.trim().toUpperCase())
+      )
+    ).sort();
+    if (publicSymbols.length === 0 || typeof fetch !== 'function') return;
+    const timer = setTimeout(() => {
+      fetch('/api/market/tracked-symbols', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          symbols: publicSymbols.map((sym) => ({ symbol: sym, source: 'portfolio' })),
+        }),
+      }).catch(() => {});
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [_holdings]);
 
   const loadDataForSymbol = async (targetSymbol: string, targetMarket: MarketType) => {
     const requestId = requestGuardRef.current.next();

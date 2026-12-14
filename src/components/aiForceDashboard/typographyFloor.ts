@@ -6,5 +6,5 @@ export const WAR_ROOM_TYPOGRAPHY_FLOOR = {
   labelMinRem: '0.8125rem',
   bodyMinRem: '0.875rem',
   kpiMinRem: '1.125rem',
-  minContrastSecondary: '#94a3b8',
+  minContrastSecondary: '#82828b',
 } as const;

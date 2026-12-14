@@ -51,7 +51,7 @@ export const TechnicalResonanceCard: React.FC<TechnicalResonanceCardProps> = ({
     if (tone === 'WARN') {
       return { text: '#fbbf24', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(245, 158, 11, 0.4)' };
     }
-    return { text: '#94a3b8', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(148, 163, 184, 0.3)' };
+    return { text: '#82828b', bg: 'rgba(130, 130, 139, 0.14)', border: 'rgba(130, 130, 139, 0.3)' };
   };
 
   const overallColors = resolveToneColor(resonance.summary.overallTone);
@@ -249,7 +249,7 @@ export const TechnicalResonanceCard: React.FC<TechnicalResonanceCardProps> = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '0.75rem', flexShrink: 0, flexWrap: 'wrap' }}>
-          <span style={{ color: '#94a3b8' }}>
+          <span style={{ color: '#82828b' }}>
             {winStat.isSufficient
               ? `近250期${winStat.signalName}10${barUnit}勝率 ${winStat.winRatePercent}% (${winStat.sampleCount}次 · 均報酬 ${(winStat.avgReturn10dPercent ?? 0) >= 0 ? '+' : ''
               }${winStat.avgReturn10dPercent}%)`
@@ -336,7 +336,7 @@ export const TechnicalResonanceCard: React.FC<TechnicalResonanceCardProps> = ({
                 {p.primaryMetrics}
               </div>
 
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{p.secondaryMeta}</div>
+              <div style={{ fontSize: '0.75rem', color: '#82828b' }}>{p.secondaryMeta}</div>
 
               {p.extraBadge && (
                 <div
@@ -375,7 +375,7 @@ export const TechnicalResonanceCard: React.FC<TechnicalResonanceCardProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
           <span style={{ color: '#a5b4fc', fontWeight: 600 }}>{resonance.regime.weightHint}</span>
-          <span style={{ color: '#94a3b8' }}>點擊任一磚塊即可聯動切換上方主 K 線副圖</span>
+          <span style={{ color: '#82828b' }}>點擊任一磚塊即可聯動切換上方主 K 線副圖</span>
         </div>
 
         {resonance.summary.conflictAlert && (
@@ -402,7 +402,7 @@ export const TechnicalResonanceCard: React.FC<TechnicalResonanceCardProps> = ({
             <strong style={{ color: overallColors.text }}>操作指引：</strong>
             {resonance.summary.actionAdvice}
           </span>
-          <span style={{ color: '#94a3b8' }}>{resonance.summary.invalidationRule}</span>
+          <span style={{ color: '#82828b' }}>{resonance.summary.invalidationRule}</span>
         </div>
       </div>
     </div>

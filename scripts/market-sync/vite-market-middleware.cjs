@@ -15,6 +15,8 @@ const {
   getTwRevenueDiffusionAndYoY,
   clearBreadthAnchorCache,
   isSqliteSupported,
+  replaceTrackedSymbols,
+  listTrackedSymbols,
 } = require('./sqlite-db-core.cjs');
 const { buildSymbolAliases } = require('./market-sync-core.cjs');
 const {
@@ -722,6 +724,29 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
           res.end(JSON.stringify({ error: 'TDCC_BACKFILL_FAILED', message: err?.message || String(err) }));
         })
         .finally(() => clearTimeout(timer));
+      return;
+    }
+
+    // 0.45 POST /api/market/tracked-symbols (Spec 0255 T5: 純代碼追蹤清單原子同步，嚴格零財務隱私)
+    if (pathname === '/api/market/tracked-symbols') {
+      if (!requirePostMethod()) return;
+      readJsonBody(req)
+        .then((body) => {
+          const rawSymbols = Array.isArray(body?.symbols) ? body.symbols : [];
+          const result = replaceTrackedSymbols(rawSymbols, customDbPath);
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          return res.end(
+            JSON.stringify({
+              ok: true,
+              count: result.count,
+              symbols: result.symbols,
+            })
+          );
+        })
+        .catch((err) => {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          return res.end(JSON.stringify({ ok: false, error: 'BODY_PARSE_ERROR', message: err.message }));
+        });
       return;
     }
 
