@@ -45,12 +45,10 @@ import {
 
 import { usePriceAutoRefresh } from './hooks/usePriceAutoRefresh';
 
-import { Header } from './components/Header';
 import { SummaryCards } from './components/SummaryCards';
 import { AllocationChart } from './components/AllocationChart';
 import { HoldingsTable } from './components/HoldingsTable';
 import { ImportDeduplicationMode } from './engine/tradeDeduplicator';
-import { WorkspaceTabs, WorkspaceTabKey } from './components/WorkspaceTabs';
 import {
   loadTargetAllocations,
   loadActiveTargetAllocationId,
@@ -72,8 +70,7 @@ import { useMarketCatchupSync } from './hooks/useMarketCatchupSync';
 import { WorkspaceErrorBoundary } from './components/common/WorkspaceErrorBoundary';
 import { hasActiveLockedOverlay } from './components/common/ModalShell';
 import { CarbonAppShell } from './components/shell/CarbonAppShell';
-import { resolveUiShellMode } from './components/shell/shellPreferences';
-import type { UiShellMode } from './components/shell/actionSurfaceLedger';
+import type { WorkspaceTabKey } from './components/shell/actionSurfaceLedger';
 import {
   CommandPaletteModal,
   buildCommandPaletteItems,
@@ -210,14 +207,13 @@ export const App: React.FC = () => {
   const [caVersion, setCaVersion] = useState(0);
   const [isCaSyncing, setIsCaSyncing] = useState(false);
   const [isPrivacyMasked, setIsPrivacyMasked] = useState<boolean>(false);
-  const [uiShellMode] = useState<UiShellMode>(() => resolveUiShellMode());
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [analysisTargetSymbol, setAnalysisTargetSymbol] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    document.documentElement.setAttribute('data-ui-shell', uiShellMode);
-  }, [uiShellMode]);
+    document.documentElement.setAttribute('data-ui-shell', 'v10');
+  }, []);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -1554,93 +1550,45 @@ export const App: React.FC = () => {
     </>
   );
 
-  if (uiShellMode === 'v10') {
-    return (
-      <CarbonAppShell
-        activeTab={activeTab}
-        onChangeTab={setActiveTab}
-        holdingsCount={holdings.length}
-        tradesCount={trades.length}
-        accountsCount={accounts.length}
-        dividendTradesCount={dividendTradesCount}
-        receivableDividendsCount={receivableDividends.length}
-        cashTransactionsCount={cashTransactions.length}
-        totalSavedFriction={frictionSummary?.totalFeeSavedByDiscount}
-        currentMarket={currentMarket}
-        onSelectMarket={setCurrentMarket}
-        accounts={accounts}
-        selectedAccountId={selectedAccountId}
-        onSelectAccount={setSelectedAccountId}
-        usdToTwdRate={usdToTwdRate}
-        exchangeRateQuote={exchangeRateQuote}
-        colorTheme={colorTheme}
-        onToggleColorTheme={handleToggleColorTheme}
-        accountingView={accountingView}
-        onChangeAccountingView={setAccountingView}
-        isPrivacyMasked={isPrivacyMasked}
-        onTogglePrivacyMask={() => setIsPrivacyMasked((prev) => !prev)}
-        isRefreshing={isRefreshing}
-        lastUpdated={lastUpdated}
-        marketStatus={marketStatus}
-        onRefreshAll={refreshAll}
-        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-        onOpenTradeModal={handleOpenNewTrade}
-        onOpenScannerModal={() => setIsScannerOpen(true)}
-        onOpenBrokerAccounts={() => openSettingsDomain('brokers')}
-        onOpenFrictionCenter={() => openSettingsDomain('brokers')}
-        onExportJSON={handleExportJSON}
-        onExportCSV={handleExportCSV}
-        onOpenImportModal={() => setIsEnhancedImportModalOpen(true)}
-        onNavigateToSettings={() => setActiveTab('settings')}
-      >
-        {workspaceContent}
-      </CarbonAppShell>
-    );
-  }
-
   return (
-    <div className="app-container" data-ui-shell="v9">
-      {/* 頂部導航與功能列 (V9 旁路回退外殼，將於 Wave 3 T12 收縮移除) */}
-      <Header
-        currentMarket={currentMarket}
-        onSelectMarket={setCurrentMarket}
-        accounts={accounts}
-        selectedAccountId={selectedAccountId}
-        onSelectAccount={setSelectedAccountId}
-        usdToTwdRate={usdToTwdRate}
-        exchangeRateQuote={exchangeRateQuote}
-        colorTheme={colorTheme}
-        onToggleColorTheme={handleToggleColorTheme}
-        accountingView={accountingView}
-        onChangeAccountingView={setAccountingView}
-        isRefreshing={isRefreshing}
-        lastUpdated={lastUpdated}
-        marketStatus={marketStatus}
-        onRefreshAll={refreshAll}
-        onOpenTradeModal={handleOpenNewTrade}
-        onOpenScannerModal={() => setIsScannerOpen(true)}
-        onOpenBrokerAccounts={() => openSettingsDomain('brokers')}
-        onOpenFrictionCenter={() => openSettingsDomain('brokers')}
-        onExportJSON={handleExportJSON}
-        onExportCSV={handleExportCSV}
-        onOpenImportModal={() => setIsEnhancedImportModalOpen(true)}
-        onNavigateToSettings={() => setActiveTab('settings')}
-      />
-
-      {/* 活頁本標籤導覽列 */}
-      <WorkspaceTabs
-        activeTab={activeTab}
-        onChangeTab={setActiveTab}
-        holdingsCount={holdings.length}
-        tradesCount={trades.length}
-        accountsCount={accounts.length}
-        dividendTradesCount={dividendTradesCount}
-        receivableDividendsCount={receivableDividends.length}
-        cashTransactionsCount={cashTransactions.length}
-        totalSavedFriction={frictionSummary?.totalFeeSavedByDiscount}
-      />
-
+    <CarbonAppShell
+      activeTab={activeTab}
+      onChangeTab={setActiveTab}
+      holdingsCount={holdings.length}
+      tradesCount={trades.length}
+      accountsCount={accounts.length}
+      dividendTradesCount={dividendTradesCount}
+      receivableDividendsCount={receivableDividends.length}
+      cashTransactionsCount={cashTransactions.length}
+      totalSavedFriction={frictionSummary?.totalFeeSavedByDiscount}
+      currentMarket={currentMarket}
+      onSelectMarket={setCurrentMarket}
+      accounts={accounts}
+      selectedAccountId={selectedAccountId}
+      onSelectAccount={setSelectedAccountId}
+      usdToTwdRate={usdToTwdRate}
+      exchangeRateQuote={exchangeRateQuote}
+      colorTheme={colorTheme}
+      onToggleColorTheme={handleToggleColorTheme}
+      accountingView={accountingView}
+      onChangeAccountingView={setAccountingView}
+      isPrivacyMasked={isPrivacyMasked}
+      onTogglePrivacyMask={() => setIsPrivacyMasked((prev) => !prev)}
+      isRefreshing={isRefreshing}
+      lastUpdated={lastUpdated}
+      marketStatus={marketStatus}
+      onRefreshAll={refreshAll}
+      onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+      onOpenTradeModal={handleOpenNewTrade}
+      onOpenScannerModal={() => setIsScannerOpen(true)}
+      onOpenBrokerAccounts={() => openSettingsDomain('brokers')}
+      onOpenFrictionCenter={() => openSettingsDomain('brokers')}
+      onExportJSON={handleExportJSON}
+      onExportCSV={handleExportCSV}
+      onOpenImportModal={() => setIsEnhancedImportModalOpen(true)}
+      onNavigateToSettings={() => setActiveTab('settings')}
+    >
       {workspaceContent}
-    </div>
+    </CarbonAppShell>
   );
 };

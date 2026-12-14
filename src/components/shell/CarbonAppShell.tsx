@@ -39,23 +39,21 @@ import type {
   ExchangeRateQuote,
   MarketType,
 } from '../../types/stock';
-import type { WorkspaceTabKey } from '../WorkspaceTabs';
 import {
+  WORKSPACE_NAV_CLUSTERS,
+  findWorkspaceNavItem,
   formatQuoteUpdateTime,
   getColorThemeLabel,
   getColorThemeTooltip,
-} from '../Header';
+  normalizeWorkspaceTabKey,
+  type ActionSurfaceId,
+  type ActiveWorkspaceTabKey,
+  type WorkspaceTabKey,
+} from './actionSurfaceLedger';
 import { MarketSyncStatusBadge } from '../MarketSyncStatusBadge';
 import { RealtimeMarketClock } from '../RealtimeMarketClock';
 import { hasActiveOverlay } from '../common/ModalShell';
 import { resolveDirectionalPalette } from '../../constants/designTokens';
-import {
-  WORKSPACE_NAV_CLUSTERS,
-  findWorkspaceNavItem,
-  normalizeWorkspaceTabKey,
-  type ActionSurfaceId,
-  type ActiveWorkspaceTabKey,
-} from './actionSurfaceLedger';
 import {
   persistRailCollapsed,
   resolveInitialRailCollapsed,

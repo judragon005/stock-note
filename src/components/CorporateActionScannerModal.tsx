@@ -290,10 +290,10 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
         {/* Progress Bar & Live Status Indicator */}
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: '#18181b',
             padding: '12px 14px',
             borderRadius: '10px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid var(--border-color)',
             margin: '12px 0 8px 0',
           }}
         >
@@ -361,14 +361,14 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                   onClick={handleCancel}
                   className="btn btn-sm btn-secondary"
                   style={{
-                    padding: '2px 8px',
-                    fontSize: '0.725rem',
-                    color: '#f87171',
-                    borderColor: 'rgba(239, 68, 68, 0.4)',
-                    background: 'rgba(239, 68, 68, 0.1)',
+                    padding: '4px 10px',
+                    fontSize: '0.75rem',
+                    color: '#f43f5e',
+                    borderColor: 'rgba(244, 63, 94, 0.4)',
+                    background: 'rgba(244, 63, 94, 0.1)',
                   }}
                 >
-                  <Square size={11} fill="#f87171" /> 中止掃描
+                  <Square size={11} fill="#f43f5e" /> 中止掃描
                 </button>
               )}
 
@@ -378,9 +378,9 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                   onClick={handleResume}
                   className="btn btn-sm btn-primary"
                   style={{
-                    padding: '2px 10px',
-                    fontSize: '0.725rem',
-                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    padding: '4px 10px',
+                    fontSize: '0.75rem',
+                    background: '#f59e0b',
                     borderColor: '#f59e0b',
                   }}
                 >
@@ -393,7 +393,7 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                   type="button"
                   onClick={handleFullRescan}
                   className="btn btn-sm btn-secondary"
-                  style={{ padding: '2px 8px', fontSize: '0.725rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+                  style={{ padding: '4px 10px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                   title="清空 24H 快取並強制重新發送線上 API 查詢"
                 >
                   <RefreshCw size={11} /> <span>{isPaused ? '強制全量重掃' : '強制清除快取重掃'}</span>
@@ -417,8 +417,8 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
             <div style={{ color: 'var(--text-secondary)' }}>
               共發現 <strong style={{ color: '#fff' }}>{actions.length}</strong> 個事件，
               其中 <strong style={{ color: '#f59e0b' }}>{unrecordedCount}</strong> 筆待補登
-              <span style={{ marginLeft: '8px', fontSize: '0.72rem', color: '#10b981' }}>
-                (⚡ 已啟用受控節流與 24H 實體快取)
+              <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: '#10b981' }}>
+                (已啟用受控節流與 24H 實體快取)
               </span>
             </div>
             <div style={{ display: 'flex', gap: '6px' }}>
@@ -426,7 +426,7 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                 type="button"
                 className="btn btn-sm btn-secondary"
                 onClick={handleSelectAllUnrecorded}
-                style={{ padding: '2px 8px', fontSize: '0.725rem' }}
+                style={{ padding: '4px 10px', fontSize: '0.75rem' }}
               >
                 全選待補登 ({unrecordedCount})
               </button>
@@ -434,7 +434,7 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                 type="button"
                 className="btn btn-sm btn-secondary"
                 onClick={handleClearAll}
-                style={{ padding: '2px 8px', fontSize: '0.725rem' }}
+                style={{ padding: '4px 10px', fontSize: '0.75rem' }}
               >
                 清空選取
               </button>
@@ -478,15 +478,15 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                       padding: '12px 14px',
                       borderRadius: '8px',
                       background: act.isAlreadyRecorded
-                        ? 'rgba(30, 41, 59, 0.25)'
+                        ? '#111114'
                         : isSelected
-                        ? 'rgba(59, 130, 246, 0.12)'
-                        : 'rgba(30, 41, 59, 0.5)',
+                        ? 'rgba(255, 122, 26, 0.12)'
+                        : '#18181b',
                       border: `1px solid ${
                         act.isAlreadyRecorded
-                          ? 'rgba(51, 65, 85, 0.3)'
+                          ? 'var(--border-color)'
                           : isSelected
-                          ? '#3b82f6'
+                          ? '#ff7a1a'
                           : 'var(--border-color)'
                       }`,
                       cursor: act.isAlreadyRecorded ? 'default' : 'pointer',
@@ -518,7 +518,7 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                               isSplit ? 'badge-split' :
                               'badge-reduction'
                             }`}
-                            style={{ padding: '1px 6px', fontSize: '0.65rem' }}
+                            style={{ padding: '2px 6px', fontSize: '0.75rem' }}
                           >
                             {isDiv ? '除息' : isStockDiv ? '除權配股' : isSplit ? '股票分割' : '減資'}
                           </span>
@@ -537,13 +537,13 @@ export const CorporateActionScannerModal: React.FC<CorporateActionScannerModalPr
                         {isSplit && `${act.ratio}x 分割`}
                         {isReduction && `+${formatCurrencyAmount(act.estimatedCashAmount, act.currency)}`}
                       </div>
-                      <div style={{ fontSize: '0.7rem' }}>
+                      <div style={{ fontSize: '0.75rem' }}>
                         {act.isAlreadyRecorded ? (
                           <span style={{ color: '#10b981', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                            <CheckCircle2 size={11} /> 已入帳
+                            <CheckCircle2 size={12} /> 已入帳
                           </span>
                         ) : (
-                          <span style={{ color: '#f59e0b' }}>✨ 待補登</span>
+                          <span style={{ color: '#f59e0b' }}>待補登</span>
                         )}
                       </div>
                     </div>

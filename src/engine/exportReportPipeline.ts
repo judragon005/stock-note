@@ -63,20 +63,20 @@ export function generateSummaryHtml(
     change > 0
       ? isInternational
         ? '#10b981'
-        : '#ef4444'
+        : '#f43f5e'
       : change < 0
       ? isInternational
-        ? '#ef4444'
+        ? '#f43f5e'
         : '#10b981'
-      : '#94a3b8';
+      : '#a1a1aa';
   return `<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <title>${title}</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
-    .card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 20px; max-width: 900px; margin: 0 auto 16px auto; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #09090b; color: #fafafa; margin: 0; padding: 24px; }
+    .card { background: #111114; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 20px; max-width: 900px; margin: 0 auto 16px auto; }
     h1 { margin-top: 0; font-size: 20px; color: #38bdf8; }
     .price-tag { font-size: 28px; font-weight: bold; color: ${priceColor}; }
     .verdict { font-size: 22px; font-weight: bold; color: #f59e0b; padding: 4px 12px; background: rgba(245, 158, 11, 0.15); border-radius: 6px; display: inline-block; margin: 10px 0; }
@@ -207,7 +207,7 @@ export async function triggerAllChartsDownload(symbol: string): Promise<number> 
 
       if (ctx) {
         // 深色背景鋪底
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = '#09090b';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         const img = new Image();

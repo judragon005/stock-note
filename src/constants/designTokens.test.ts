@@ -57,11 +57,12 @@ describe('Spec 0253 T02: Noir Keynote Carbon Ladder 令牌 SSOT 與 WCAG AA 校�
     expect(css).not.toMatch(/radial-gradient\(circle at 12% 12%/i);
   });
 
-  it('src/styles/settings.css 應別名橋接至根 Noir 令牌（消除藍偏孤島）', () => {
+  it('src/styles/settings.css 應直接使用根 Noir 令牌（移除冗餘 --cockpit-* 橋接變數）', () => {
     const settingsCss = fs.readFileSync(path.join(process.cwd(), 'src/styles/settings.css'), 'utf8');
-    expect(settingsCss).toContain('--cockpit-bg-0: var(--bg-primary');
-    expect(settingsCss).toContain('--cockpit-bg-1: var(--bg-card');
-    expect(settingsCss).toContain('--cockpit-accent: var(--accent-primary');
-    expect(settingsCss).toContain('--cockpit-text-muted: var(--text-muted');
+    expect(settingsCss).not.toMatch(/--cockpit-/);
+    expect(settingsCss).toContain('var(--bg-primary)');
+    expect(settingsCss).toContain('var(--bg-card)');
+    expect(settingsCss).toContain('var(--accent-primary)');
+    expect(settingsCss).toContain('var(--text-muted)');
   });
 });

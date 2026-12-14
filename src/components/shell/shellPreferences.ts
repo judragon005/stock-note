@@ -1,6 +1,3 @@
-import type { UiShellMode } from './actionSurfaceLedger';
-
-export const UI_SHELL_STORAGE_KEY = 'stock_tracker_ui_shell';
 export const RAIL_COLLAPSED_STORAGE_KEY = 'stock_tracker_rail_collapsed';
 
 export interface StorageLike {
@@ -14,44 +11,6 @@ function getDefaultStorage(): StorageLike | null {
   } catch {
     return null;
   }
-}
-
-/**
- * 解析外殼模式：網址查詢參數 (?shell=v9|v10) > 本機儲存 > 預設 v10
- */
-export function resolveUiShellMode(
-  search?: string,
-  storage: StorageLike | null = getDefaultStorage()
-): UiShellMode {
-  const rawSearch =
-    search !== undefined
-      ? search
-      : typeof window !== 'undefined' && window.location
-        ? window.location.search
-        : '';
-
-  if (rawSearch) {
-    try {
-      const params = new URLSearchParams(rawSearch);
-      const q = params.get('shell');
-      if (q === 'v9' || q === 'v10') {
-        return q;
-      }
-    } catch {
-      // 忽略異常查詢字串
-    }
-  }
-
-  try {
-    const saved = storage?.getItem(UI_SHELL_STORAGE_KEY);
-    if (saved === 'v9' || saved === 'v10') {
-      return saved;
-    }
-  } catch {
-    // 忽略儲存存取異常
-  }
-
-  return 'v10';
 }
 
 /**
@@ -79,17 +38,6 @@ export function resolveInitialRailCollapsed(
         : 1440;
 
   return width >= 1024 && width <= 1366;
-}
-
-export function persistUiShellMode(
-  mode: UiShellMode,
-  storage: StorageLike | null = getDefaultStorage()
-): void {
-  try {
-    storage?.setItem(UI_SHELL_STORAGE_KEY, mode);
-  } catch {
-    // 忽略無痕模式儲存失敗
-  }
 }
 
 export function persistRailCollapsed(

@@ -77,7 +77,7 @@
 | [**0067**](0067-quant-indicator-ssot-and-resonance-edge-defects.md) | Card 01 與 Card 01B 日 K 指標口徑分裂收斂、重複技術指標歸一化與共鳴引擎邊界修復 | `P1` | `RESOLVED` | Spec 0247 五路法醫審計 (Issue #609) | `Quant` · `DataIntegrity` · `AiForceDashboard` · `DRY` · `Wave2` | **已於 Spec 0249 (ADR #0249 / Issue #613) Wave 2 完整解決** |
 | [**0068**](0068-ghost-tailwind-modalshell-hardening-and-e2ee-prompt.md) | 75 處未安裝幽靈 Tailwind CSS 根除、ModalShell 原語強化與明文 E2EE prompt 汰換 | `P2` | `RESOLVED` | Spec 0247 五路法醫審計 (Issue #609) | `UI` · `Accessibility` · `Security` · `ModalShell` · `Wave3` | **已於 Spec 0250 (ADR #0250 / Issue #615) Wave 3 完整解決** |
 | [**0069**](0069-isolated-vault-auth-boundary-and-frontend-perf-storage.md) | 獨立 Vault 加密隔離、NAS 認證邊界與前端 Code-Splitting／儲存競態瘦身 | `P2` | `RESOLVED` | Spec 0247 五路法醫審計 (Issue #609) | `Security` · `Architecture` · `Performance` · `Storage` · `Wave4` | **已於 v9.33.0 (Spec 0251 / ADR #0251 / Issue #617) Wave 4 完整解決** |
-| [**0070**](0070-noir-wave-contract-scanner-dry-and-surface-class-consolidation.md) | Noir 波段契約測試掃描器 DRY 收斂與行內炭黑卡片樣式語意化 | `P3` | `OPEN` | Spec 0253 Wave 3a `/code-review` (Issues #631/#632) | `Refactor` · `CleanCode` · `DRY` · `TestSmell` · `DesignSystem` | Spec 0253 Wave 3b (`#633`) 終局契約鎖零或後續大型工作區樣式瘦身時一併收斂 |
+| [**0070**](0070-noir-wave-contract-scanner-dry-and-surface-class-consolidation.md) | Noir 波段契約測試掃描器 DRY 收斂與行內炭黑卡片樣式語意化 | `P3` | `RESOLVED` | Spec 0253 Wave 3a `/code-review` (Issues #631/#632) | `Refactor` · `CleanCode` · `DRY` · `TestSmell` · `DesignSystem` | **已於 Spec 0253 Wave 3b (`#633`) 抽取 `noirSurfaceAuditTestHelper.ts` 完成掃描器與夾具 DRY 收斂（行內樣式維持隨大型元件拆解漸進收斂）** |
 
 ---
 

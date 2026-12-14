@@ -89,7 +89,7 @@ export const formatSqliteSyncBadgeTooltip = (
       : '（零缺口）';
   const twCountLabel = tw.symbolCount ? `, ${tw.symbolCount}檔` : '';
   const usCountLabel = us.symbolCount ? `, ${us.symbolCount}檔` : '';
-  const catchupBanner = syncStatus.isCatchingUp ? '\n⚡ 背景缺口追趕同步進行中...' : '';
+  const catchupBanner = syncStatus.isCatchingUp ? '\n背景缺口追趕同步進行中...' : '';
 
   return `SQLite 湖倉同步狀態 (Spec 0246 SSOT)\n台股：${tw.latestDate ? `${tw.latestDate}${twCountLabel} ${twGapLabel}` : '尚無資料（待補齊）'}\n美股：${us.latestDate ? `${us.latestDate}${usCountLabel}${us.isStale ? '（待同步）' : '（最新）'}` : '尚無資料（待補齊）'}${catchupBanner}\n點擊查看四軌同步狀態與排程管理`;
 };
@@ -148,11 +148,11 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
           display: 'inline-flex',
           alignItems: 'center',
           gap: '6px',
-          background: isHovered ? 'rgba(30, 41, 59, 0.85)' : 'rgba(19, 29, 49, 0.7)',
+          background: isHovered ? '#18181b' : '#111114',
           padding: '5px 10px',
           borderRadius: '8px',
-          border: isHovered ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid var(--border-color)',
-          fontSize: '0.72rem',
+          border: isHovered ? '1px solid rgba(255, 122, 26, 0.4)' : '1px solid var(--border-color)',
+          fontSize: '0.75rem',
           color: 'var(--text-secondary)',
           cursor: 'pointer',
           transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -160,7 +160,7 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
         }}
       >
         <Database size={12} color={isCatchingUp ? '#fbbf24' : '#38bdf8'} />
-        <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>
+        <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
           {isCatchingUp ? '追趕中:' : '湖倉:'}
         </span>
 
@@ -225,10 +225,10 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
         contentStyle={MODAL_VIEWPORT_STYLES.card}
       >
             {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(51, 65, 85, 0.4)', paddingBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Database size={18} color="#10b981" />
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#f8fafc', margin: 0 }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#fafafa', margin: 0 }}>
                   SQLite 湖倉單一同步遙測狀態 (Spec 0246)
                 </h3>
               </div>
@@ -254,27 +254,27 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  background: 'rgba(19, 29, 49, 0.6)',
-                  border: '1px solid rgba(51, 65, 85, 0.4)',
+                  background: '#18181b',
+                  border: '1px solid var(--border-color)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                   <span style={{ fontWeight: 700, color: '#34d399', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <CheckCircle2 size={15} /> 🇹🇼 台股市場 (TWSE / TPEx)
+                    <CheckCircle2 size={15} /> TW 台股市場 (TWSE / TPEx)
                   </span>
-                  <span style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: '4px', background: twGapCount > 0 ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)', color: twGapCount > 0 ? '#fbbf24' : '#34d399', border: `1px solid ${twGapCount > 0 ? 'rgba(245, 158, 11, 0.3)' : 'rgba(16, 185, 129, 0.3)'}` }}>
+                  <span style={{ fontSize: '0.75rem', padding: '2px 6px', borderRadius: '4px', background: twGapCount > 0 ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)', color: twGapCount > 0 ? '#fbbf24' : '#34d399', border: `1px solid ${twGapCount > 0 ? 'rgba(245, 158, 11, 0.3)' : 'rgba(16, 185, 129, 0.3)'}` }}>
                     {twGapCount > 0 ? `近 30 日缺 ${twGapCount} 日` : '零缺口同步'}
                   </span>
                 </div>
                 {syncStatus?.tw?.latestDate ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                    <div>最新在庫: <span style={{ color: '#f8fafc', fontWeight: 600 }}>{syncStatus.tw.latestDate}</span></div>
-                    <div>應結算日: <span style={{ color: '#f8fafc', fontWeight: 600 }}>{syncStatus.tw.anchorDate}</span></div>
-                    <div>涵蓋標的: <span style={{ color: '#f8fafc', fontWeight: 600 }}>{(syncStatus.tw.symbolCount ?? 0).toLocaleString()} 檔</span></div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                    <div>最新在庫: <span style={{ color: '#fafafa', fontWeight: 600 }}>{syncStatus.tw.latestDate}</span></div>
+                    <div>應結算日: <span style={{ color: '#fafafa', fontWeight: 600 }}>{syncStatus.tw.anchorDate}</span></div>
+                    <div>涵蓋標的: <span style={{ color: '#fafafa', fontWeight: 600 }}>{(syncStatus.tw.symbolCount ?? 0).toLocaleString()} 檔</span></div>
                     <div>狀態: <span style={{ color: syncStatus.tw.isStale ? '#fbbf24' : '#34d399', fontWeight: 600 }}>{syncStatus.tw.isStale ? '需補齊' : '已最新'}</span></div>
                   </div>
                 ) : (
-                  <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     尚未連線至本地 SQLite 湖倉 API 或尚無台股資料。
                   </p>
                 )}
@@ -285,27 +285,27 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  background: 'rgba(19, 29, 49, 0.6)',
-                  border: '1px solid rgba(51, 65, 85, 0.4)',
+                  background: '#18181b',
+                  border: '1px solid var(--border-color)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                   <span style={{ fontWeight: 700, color: '#38bdf8', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <CheckCircle2 size={15} /> 🇺🇸 美股市場 (NYSE / NASDAQ)
+                    <CheckCircle2 size={15} /> US 美股市場 (NYSE / NASDAQ)
                   </span>
-                  <span style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
+                  <span style={{ fontSize: '0.75rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
                     美東 17:00 獨立結算
                   </span>
                 </div>
                 {syncStatus?.us?.latestDate ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                    <div>最新在庫: <span style={{ color: '#f8fafc', fontWeight: 600 }}>{syncStatus.us.latestDate}</span></div>
-                    <div>應結算日: <span style={{ color: '#f8fafc', fontWeight: 600 }}>{syncStatus.us.anchorDate}</span></div>
-                    <div>涵蓋標的: <span style={{ color: '#f8fafc', fontWeight: 600 }}>{(syncStatus.us.symbolCount ?? 0).toLocaleString()} 檔</span></div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                    <div>最新在庫: <span style={{ color: '#fafafa', fontWeight: 600 }}>{syncStatus.us.latestDate}</span></div>
+                    <div>應結算日: <span style={{ color: '#fafafa', fontWeight: 600 }}>{syncStatus.us.anchorDate}</span></div>
+                    <div>涵蓋標的: <span style={{ color: '#fafafa', fontWeight: 600 }}>{(syncStatus.us.symbolCount ?? 0).toLocaleString()} 檔</span></div>
                     <div>狀態: <span style={{ color: syncStatus.us.isStale ? '#fbbf24' : '#38bdf8', fontWeight: 600 }}>{syncStatus.us.isStale ? '待同步' : '已最新'}</span></div>
                   </div>
                 ) : (
-                  <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     尚未連線至本地 SQLite 湖倉 API 或尚無美股資料。
                   </p>
                 )}
@@ -317,17 +317,17 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    background: 'rgba(15, 23, 42, 0.55)',
-                    border: '1px solid rgba(51, 65, 85, 0.45)',
+                    background: '#18181b',
+                    border: '1px solid var(--border-color)',
                     display: 'grid',
                     gridTemplateColumns: '1fr 1fr',
                     gap: '6px',
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     color: 'var(--text-secondary)',
                   }}
                 >
-                  <div>TDCC 集保: <span style={{ color: syncStatus.weekly.tdccIsStale ? '#fbbf24' : '#f8fafc', fontWeight: 600 }}>{syncStatus.weekly.tdccLatestDate || '待補齊'}</span></div>
-                  <div>月營收基準: <span style={{ color: syncStatus.weekly.revenueIsStale ? '#fbbf24' : '#f8fafc', fontWeight: 600 }}>{syncStatus.weekly.revenueLatestMonth || '待補齊'}</span></div>
+                  <div>TDCC 集保: <span style={{ color: syncStatus.weekly.tdccIsStale ? '#fbbf24' : '#fafafa', fontWeight: 600 }}>{syncStatus.weekly.tdccLatestDate || '待補齊'}</span></div>
+                  <div>月營收基準: <span style={{ color: syncStatus.weekly.revenueIsStale ? '#fbbf24' : '#fafafa', fontWeight: 600 }}>{syncStatus.weekly.revenueLatestMonth || '待補齊'}</span></div>
                 </div>
               )}
 
@@ -336,15 +336,15 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
                 style={{
                   padding: '10px 12px',
                   borderRadius: '10px',
-                  background: 'rgba(15, 23, 42, 0.6)',
-                  border: '1px dashed rgba(51, 65, 85, 0.6)',
+                  background: '#18181b',
+                  border: '1px dashed var(--border-hover)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: '8px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                   <Clock size={13} color="#f59e0b" />
                   <span>管理背景自動補缺與 NAS／Windows 排程？</span>
                 </div>
@@ -357,8 +357,8 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: '#38bdf8',
-                      fontSize: '0.72rem',
+                      color: '#ff7a1a',
+                      fontSize: '0.75rem',
                       fontWeight: 600,
                       cursor: 'pointer',
                       display: 'flex',
@@ -381,7 +381,7 @@ export const MarketSyncStatusBadge: React.FC<MarketSyncStatusBadgeProps> = ({
                   padding: '6px 12px',
                   borderRadius: '8px',
                   border: '1px solid var(--border-color)',
-                  background: 'rgba(19, 29, 49, 0.8)',
+                  background: '#18181b',
                   color: 'var(--text-secondary)',
                   fontSize: '0.75rem',
                   fontWeight: 600,

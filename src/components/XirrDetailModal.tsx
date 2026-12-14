@@ -97,10 +97,10 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
       maxWidth="860px"
       ariaLabel={title}
       contentStyle={{
-        backgroundColor: '#0f172a',
+        backgroundColor: '#111114',
         borderRadius: '16px',
-        border: '1px solid rgba(56, 189, 248, 0.3)',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+        border: '1px solid var(--border-color)',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.75)',
       }}
     >
         {/* 頂部標題列 */}
@@ -111,7 +111,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.8))',
+            background: '#18181b',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -159,7 +159,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
           <button
             onClick={onClose}
             style={{
-              background: 'rgba(30, 41, 59, 0.6)',
+              background: '#27272a',
               border: '1px solid var(--border-color)',
               color: 'var(--text-muted)',
               borderRadius: '8px',
@@ -188,7 +188,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
             {/* XIRR 年化報酬率 */}
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.6)',
+                background: '#18181b',
                 padding: '14px 16px',
                 borderRadius: '12px',
                 border: '1px solid rgba(16, 185, 129, 0.3)',
@@ -208,7 +208,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
               >
                 {isPositive ? '+' : ''}{result.ratePercent.toFixed(2)}%
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 資金加權 MWRR 複利口徑
               </div>
             </div>
@@ -216,7 +216,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
             {/* 累積絕對報酬率 */}
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.6)',
+                background: '#18181b',
                 padding: '14px 16px',
                 borderRadius: '12px',
                 border: '1px solid var(--border-color)',
@@ -236,7 +236,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
               >
                 {result.simpleReturnPercent >= 0 ? '+' : ''}{result.simpleReturnPercent.toFixed(2)}%
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                 淨收益: {currencySymbol}{(result.totalOutflow - result.totalInflow).toLocaleString()}
               </div>
             </div>
@@ -244,7 +244,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
             {/* 總投入本金 vs 期末價值 */}
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.6)',
+                background: '#18181b',
                 padding: '14px 16px',
                 borderRadius: '12px',
                 border: '1px solid var(--border-color)',
@@ -257,7 +257,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
               <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f59e0b' }}>
                 {currencySymbol}{result.totalInflow.toLocaleString()}
               </div>
-              <div className="mono" style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '2px' }}>
+              <div className="mono" style={{ fontSize: '0.8rem', color: '#a1a1aa', marginTop: '2px' }}>
                 期末: {currencySymbol}{result.totalOutflow.toLocaleString()}
               </div>
             </div>
@@ -265,7 +265,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
             {/* 歷時天數與數值收斂 */}
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.6)',
+                background: '#18181b',
                 padding: '14px 16px',
                 borderRadius: '12px',
                 border: '1px solid var(--border-color)',
@@ -275,10 +275,10 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
                 <Clock size={14} color="#a855f7" />
                 持有週期與求解狀態
               </div>
-              <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: '#e2e8f0' }}>
+              <div className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fafafa' }}>
                 {result.durationDays} 天
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#10b981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: '#10b981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <CheckCircle2 size={12} />
                 {result.method === 'NEWTON_RAPHSON' ? `Newton (${result.iterations} 次迭代)` : (result.method === 'BISECTION' ? 'Bisection 二分收斂' : '直接求解')}
               </div>
@@ -290,11 +290,11 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
             style={{
               padding: '12px 16px',
               borderRadius: '8px',
-              background: 'rgba(30, 41, 59, 0.5)',
-              border: '1px solid rgba(56, 189, 248, 0.2)',
+              background: '#18181b',
+              border: '1px solid var(--border-color)',
               marginBottom: '20px',
               fontSize: '0.8rem',
-              color: '#cbd5e1',
+              color: '#a1a1aa',
               display: 'flex',
               alignItems: 'flex-start',
               gap: '10px',
@@ -323,7 +323,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
 
             <div
               style={{
-                background: 'rgba(15, 23, 42, 0.7)',
+                background: '#18181b',
                 borderRadius: '10px',
                 border: '1px solid var(--border-color)',
                 overflow: 'hidden',
@@ -331,7 +331,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
             >
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                 <thead>
-                  <tr style={{ background: 'rgba(30, 41, 59, 0.7)', borderBottom: '1px solid var(--border-color)' }}>
+                  <tr style={{ background: '#111114', borderBottom: '1px solid var(--border-color)' }}>
                     <th style={{ padding: '10px 14px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600 }}>日期</th>
                     <th style={{ padding: '10px 14px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600 }}>事件類型</th>
                     <th style={{ padding: '10px 14px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600 }}>說明</th>
@@ -346,17 +346,17 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
                       <tr
                         key={idx}
                         style={{
-                          borderBottom: idx === calculatedFlows.length - 1 ? 'none' : '1px solid rgba(51, 65, 85, 0.4)',
-                          background: idx % 2 === 0 ? 'transparent' : 'rgba(30, 41, 59, 0.2)',
+                          borderBottom: idx === calculatedFlows.length - 1 ? 'none' : '1px solid var(--border-color)',
+                          background: idx % 2 === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.02)',
                         }}
                       >
-                        <td className="mono" style={{ padding: '10px 14px', color: '#e2e8f0', fontWeight: 600 }}>
+                        <td className="mono" style={{ padding: '10px 14px', color: '#fafafa', fontWeight: 600 }}>
                           {f.date}
                         </td>
                         <td style={{ padding: '10px 14px' }}>
                           {getCategoryBadge(f.category, f.amount)}
                         </td>
-                        <td style={{ padding: '10px 14px', color: '#cbd5e1' }}>
+                        <td style={{ padding: '10px 14px', color: '#a1a1aa' }}>
                           {f.description || (isOutflow ? '投入資金' : '回收資金/市值')}
                         </td>
                         <td
@@ -365,7 +365,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
                             padding: '10px 14px',
                             textAlign: 'right',
                             fontWeight: 700,
-                            color: isOutflow ? '#38bdf8' : (f.amount > 0 ? '#10b981' : '#94a3b8'),
+                            color: isOutflow ? '#38bdf8' : (f.amount > 0 ? '#10b981' : '#a1a1aa'),
                           }}
                         >
                           {isOutflow ? '-' : '+'}{currencySymbol}{Math.abs(f.amount).toLocaleString()}
@@ -387,7 +387,7 @@ export const XirrDetailModal: React.FC<XirrDetailModalProps> = ({
           style={{
             padding: '14px 24px',
             borderTop: '1px solid var(--border-color)',
-            background: 'rgba(15, 23, 42, 0.9)',
+            background: '#18181b',
             display: 'flex',
             justifyContent: 'flex-end',
           }}

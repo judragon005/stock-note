@@ -20,15 +20,15 @@ export const GlobalProxyConfigCard: React.FC<GlobalProxyConfigCardProps> = ({
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '10px',
-        background: 'rgba(15, 23, 42, 0.6)',
-        border: '1px solid rgba(59, 130, 246, 0.2)',
+        background: '#111114',
+        border: '1px solid var(--border-color)',
         borderRadius: '10px',
         padding: '10px 14px',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 300px' }}>
-        <Globe size={16} color="#38bdf8" />
-        <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#38bdf8', whiteSpace: 'nowrap' }}>
+        <Globe size={16} color="#a1a1aa" />
+        <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fafafa', whiteSpace: 'nowrap' }}>
           自訂代理伺服器端點 (Proxy URL):
         </label>
         <input
@@ -39,12 +39,12 @@ export const GlobalProxyConfigCard: React.FC<GlobalProxyConfigCardProps> = ({
           placeholder="例: https://my-custom-proxy.workers.dev (選填，自建 Cloudflare Worker)"
           style={{
             flex: 1,
-            background: 'rgba(15, 23, 42, 0.85)',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
+            background: '#09090b',
+            border: '1px solid var(--border-hover)',
             borderRadius: '6px',
             padding: '5px 10px',
             fontSize: '0.78rem',
-            color: '#f8fafc',
+            color: '#fafafa',
             outline: 'none',
           }}
         />
@@ -59,9 +59,9 @@ export const GlobalProxyConfigCard: React.FC<GlobalProxyConfigCardProps> = ({
           gap: '6px',
           padding: '6px 14px',
           borderRadius: '6px',
-          background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+          background: '#ff7a1a',
           border: 'none',
-          color: '#ffffff',
+          color: '#09090b',
           fontSize: '0.76rem',
           fontWeight: 700,
           cursor: 'pointer',

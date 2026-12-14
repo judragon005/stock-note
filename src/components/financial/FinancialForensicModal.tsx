@@ -103,10 +103,10 @@ export const FinancialForensicModal: React.FC<FinancialForensicModalProps> = ({
       contentStyle={{
         position: 'relative',
         maxHeight: '92vh',
-        backgroundColor: 'var(--bg-card, #0f172a)',
-        border: '1px solid rgba(59, 130, 246, 0.3)',
+        backgroundColor: '#111114',
+        border: '1px solid var(--border-color)',
         borderRadius: '16px',
-        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.75)',
         color: 'var(--text-primary, #ffffff)',
       }}
     >
@@ -123,8 +123,8 @@ export const FinancialForensicModal: React.FC<FinancialForensicModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '16px 20px',
-            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-            borderBottom: '1px solid rgba(51, 65, 85, 0.5)',
+            backgroundColor: '#18181b',
+            borderBottom: '1px solid var(--border-color)',
             flexWrap: 'wrap',
             gap: '12px',
           }}
@@ -156,7 +156,7 @@ export const FinancialForensicModal: React.FC<FinancialForensicModalProps> = ({
               >
                 {resolveDisplayTitle(symbol, companyName)}
               </h2>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+              <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>
                 三層漸進式架構：0秒戰報 ➔ 8季趨勢矩陣 ➔ 深度鑑識排雷
               </span>
             </div>
@@ -169,9 +169,9 @@ export const FinancialForensicModal: React.FC<FinancialForensicModalProps> = ({
               style={{
                 padding: '7px 12px',
                 borderRadius: '8px',
-                backgroundColor: 'rgba(51, 65, 85, 0.5)',
-                border: '1px solid rgba(100, 116, 139, 0.4)',
-                color: '#cbd5e1',
+                backgroundColor: '#27272a',
+                border: '1px solid var(--border-hover)',
+                color: '#fafafa',
                 fontSize: '0.78rem',
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
@@ -198,9 +198,9 @@ export const FinancialForensicModal: React.FC<FinancialForensicModalProps> = ({
               style={{
                 padding: '7px 10px',
                 borderRadius: '8px',
-                backgroundColor: 'rgba(51, 65, 85, 0.4)',
-                border: '1px solid rgba(100, 116, 139, 0.3)',
-                color: '#94a3b8',
+                backgroundColor: '#27272a',
+                border: '1px solid var(--border-color)',
+                color: '#a1a1aa',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -278,9 +278,9 @@ export const FinancialForensicModal: React.FC<FinancialForensicModalProps> = ({
                 style={{
                   padding: '8px 18px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(51, 65, 85, 0.7)',
-                  border: '1px solid rgba(100, 116, 139, 0.5)',
-                  color: '#f1f5f9',
+                  backgroundColor: '#27272a',
+                  border: '1px solid var(--border-hover)',
+                  color: '#fafafa',
                   fontSize: '0.78rem',
                   fontWeight: 600,
                   cursor: 'pointer',

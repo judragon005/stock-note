@@ -27,12 +27,12 @@ export const HealthCard: React.FC<HealthCardProps> = ({ result, onOpenReport }) 
         justifyContent: 'space-between',
         gap: '24px',
         background: isHovered
-          ? 'linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.85) 100%)'
+          ? 'var(--bg-card-hover, #18181b)'
           : 'var(--bg-card)',
         border: `1px solid ${isHovered ? 'var(--border-hover)' : 'var(--border-color)'}`,
         borderRadius: 'var(--radius-lg)',
         boxShadow: isHovered
-          ? '0 12px 36px -4px rgba(0, 0, 0, 0.45), 0 0 20px rgba(56, 189, 248, 0.08)'
+          ? '0 12px 36px -4px rgba(0, 0, 0, 0.45)'
           : 'var(--shadow-card)',
         transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
       }}

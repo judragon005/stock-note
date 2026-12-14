@@ -173,7 +173,7 @@ export function shouldCloseModalOnBackdropClick(
 
 /**
  * 全域視口傳送彈窗原語 (Viewport Overlay Kernel, Spec 0245 / Spec 0250)
- * - 透過 createPortal 掛載至 document.body，免受父層 backdrop-filter/transform 層疊上下文劫持
+ * - 透過 createPortal 掛載至 document.body，免受父層濾鏡/transform 層疊上下文劫持
  * - 支援 scroll / flex-fixed 雙版面與 base/nested/critical 三層 z-index
  * - 內建 OverlayStack 頂層 Escape 仲裁、ScrollLockLedger 引用計數鎖、Focus Trap 與非阻塞髒表單確認護欄
  */

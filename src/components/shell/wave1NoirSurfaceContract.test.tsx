@@ -6,83 +6,21 @@ import { HoldingsTable } from '../HoldingsTable';
 import { TradeModal } from '../TradeModal';
 import { MarginStressModal } from '../MarginStressModal';
 import { LotsBreakdownModal } from '../LotsBreakdownModal';
-import type { HoldingPosition, PortfolioSummary } from '../../types/stock';
+import type { PortfolioSummary } from '../../types/stock';
+
+import {
+  REPO_ROOT as ROOT,
+  SAMPLE_HOLDING,
+  collectRelFiles,
+  scanNoirSurfaceFiles,
+} from './noirSurfaceAuditTestHelper';
 
 declare const require: (id: string) => any;
-declare const __dirname: string;
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../../..');
-const BLUR_RE = /backdropFilter|backdrop-filter/i;
-const SLATE_RE = /#0f172a|#1e293b|#080c14|15,\s*23,\s*42|30,\s*41,\s*59/i;
-const MICRO_FONT_RE =
-  /fontSize\s*[:=]\s*['"`]?(?:0\.[0-6]\d*rem|0\.7(?:[0-4]\d*)?rem|[1-9](?:\.\d+)?px|1[01](?:\.\d+)?px)/;
-
-function collectRelFiles(relDir: string): string[] {
-  const absDir = path.join(ROOT, relDir);
-  const out: string[] = [];
-  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-    const rel = path.join(relDir, entry.name).replace(/\\/g, '/');
-    if (entry.isDirectory()) {
-      out.push(...collectRelFiles(rel));
-    } else if (/\.(tsx|ts)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
-      out.push(rel);
-    }
-  }
-  return out;
-}
-
-function scanFilesForNoirDebt(relPaths: string[]): {
-  blur: string[];
-  slate: string[];
-  micro: string[];
-} {
-  const blur: string[] = [];
-  const slate: string[] = [];
-  const micro: string[] = [];
-
-  for (const rel of relPaths) {
-    const abs = path.join(ROOT, rel);
-    const lines: string[] = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
-    lines.forEach((line: string, idx: number) => {
-      const loc = `${rel}:${idx + 1}`;
-      if (BLUR_RE.test(line)) blur.push(loc);
-      if (SLATE_RE.test(line)) slate.push(loc);
-      if (MICRO_FONT_RE.test(line)) micro.push(loc);
-    });
-  }
-
-  return { blur, slate, micro };
-}
-
-const SAMPLE_HOLDING: HoldingPosition = {
-  symbol: '2330',
-  name: '台積電',
-  market: 'TW',
-  currency: 'TWD',
-  shares: 1000,
-  avgCost: 900,
-  totalCostBasis: 900000,
-  adjustedCostBasis: 885000,
-  currentPrice: 1050,
-  marketValue: 1050000,
-  grossMarketValue: 1050000,
-  estimatedSellTax: 3150,
-  estimatedSellFee: 1496,
-  netMarketValue: 1045354,
-  unrealizedPnL: 150000,
-  unrealizedPnLPercent: 16.67,
-  unrealizedPnLBroker: 145354,
-  unrealizedPnLBrokerPercent: 16.15,
-  realizedPnL: 0,
-  totalDividends: 15000,
-  totalCapitalReturned: 0,
-  totalStockDividendsShares: 0,
-  totalReturnPnL: 165000,
-  totalReturnPercent: 18.33,
-  yieldOnCostPercent: 1.67,
-};
+const scanFilesForNoirDebt = (relPaths: string[]) =>
+  scanNoirSurfaceFiles(relPaths, { strictSlate: false, strictMicroFont: false });
 
 const EMPTY_SLICE = {
   totalCost: 0,

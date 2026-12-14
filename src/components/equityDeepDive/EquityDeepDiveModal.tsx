@@ -261,8 +261,8 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
       dataTestId="equity-deep-dive-modal"
       ariaLabel="個股七步深度投研分析"
       contentStyle={{
-        backgroundColor: '#0f172a',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
+        backgroundColor: '#111114',
+        border: '1px solid var(--border-color)',
         borderRadius: '16px',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
       }}
@@ -271,29 +271,28 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
         <div
           style={{
             padding: '16px 24px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            borderBottom: '1px solid var(--border-color)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: 'rgba(30, 41, 59, 0.5)',
+            backgroundColor: '#18181b',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '22px' }}>🔍</span>
             <div>
-              <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#f8fafc' }}>
+              <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#fafafa' }}>
                 {resolvedInput.name} ({resolvedInput.symbol}) · 全市場個股 7 步深度投研決策閉環
               </div>
-              <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: '#a1a1aa', marginTop: '2px' }}>
                 市場：{resolvedInput.market === 'US' ? '美股 (US)' : '台股 (TW)'} | 狀態：
                 {resolvedInput.statusTag === 'DISPOSITION' ? (
-                  <span style={{ color: '#ef4444', fontWeight: 'bold' }}>🚨 處置股票</span>
+                  <span style={{ color: '#f43f5e', fontWeight: 'bold' }}>處置股票</span>
                 ) : resolvedInput.statusTag === 'ATTENTION' ? (
-                  <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>⚠️ 注意股票</span>
+                  <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>注意股票</span>
                 ) : (
-                  <span style={{ color: '#22c55e' }}>正常交易</span>
+                  <span style={{ color: '#10b981' }}>正常交易</span>
                 )}
-                {isInHoldings ? ' · 📦 已在庫持倉' : ' · 🔭 觀察清單標的'}
+                {isInHoldings ? ' · 已在庫持倉' : ' · 觀察清單標的'}
               </div>
             </div>
           </div>
@@ -422,9 +421,9 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
           <div
             data-testid="deep-dive-step-7"
             style={{
-              backgroundColor: 'rgba(30, 41, 59, 0.8)',
+              backgroundColor: '#18181b',
               borderRadius: '12px',
-              border: '1px solid rgba(56, 189, 248, 0.3)',
+              border: '1px solid var(--border-color)',
               padding: '18px',
               marginTop: '12px',
             }}
@@ -439,8 +438,8 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '28px',
                     height: '28px',
                     borderRadius: '8px',
-                    backgroundColor: '#38bdf8',
-                    color: '#0f172a',
+                    backgroundColor: '#ff7a1a',
+                    color: '#09090b',
                     fontSize: '14px',
                     fontWeight: 'bold',
                   }}
@@ -503,13 +502,13 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                 data-testid="smart-paste-panel"
                 style={{
                   padding: '12px',
-                  backgroundColor: 'rgba(15, 23, 42, 0.7)',
+                  backgroundColor: '#111114',
                   borderRadius: '8px',
-                  border: '1px dashed rgba(56, 189, 248, 0.4)',
+                  border: '1px dashed var(--border-hover)',
                   marginBottom: '14px',
                 }}
               >
-                <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '6px' }}>
+                <div style={{ fontSize: '12px', color: '#a1a1aa', marginBottom: '6px' }}>
                   貼入外部 AI（Claude/ChatGPT）輸出的第 7 步或全量研報，系統將自動解析填入各欄位：
                 </div>
                 <textarea
@@ -522,9 +521,9 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '100%',
                     padding: '8px 10px',
                     borderRadius: '6px',
-                    backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#f8fafc',
+                    backgroundColor: '#09090b',
+                    border: '1px solid var(--border-color)',
+                    color: '#fafafa',
                     fontSize: '12px',
                     fontFamily: 'monospace',
                   }}
@@ -538,7 +537,7 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                       fontSize: '12px',
                       borderRadius: '6px',
                       backgroundColor: 'transparent',
-                      color: '#94a3b8',
+                      color: '#a1a1aa',
                       border: 'none',
                       cursor: 'pointer',
                     }}
@@ -554,13 +553,13 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                       fontSize: '12px',
                       fontWeight: 'bold',
                       borderRadius: '6px',
-                      backgroundColor: '#38bdf8',
-                      color: '#0f172a',
+                      backgroundColor: '#ff7a1a',
+                      color: '#09090b',
                       border: 'none',
                       cursor: 'pointer',
                     }}
                   >
-                    ✨ 一鍵解析回填
+                    一鍵解析回填
                   </button>
                 </div>
               </div>
@@ -568,7 +567,7 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', color: '#a1a1aa', marginBottom: '6px' }}>
                   買進核心理由（最強催化劑）：
                 </label>
                 <input
@@ -581,9 +580,9 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#f8fafc',
+                    backgroundColor: '#09090b',
+                    border: '1px solid var(--border-color)',
+                    color: '#fafafa',
                     fontSize: '13px',
                   }}
                 />
@@ -591,8 +590,8 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
 
               {/* 核心論點失效條件 (Kill-Switch) (Ticket 04) */}
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '13px', color: '#f87171', marginBottom: '6px', fontWeight: 'bold' }}>
-                  🛡️ 核心論點失效條件（證偽開關 Kill-Switch）：
+                <label style={{ display: 'block', fontSize: '13px', color: '#f43f5e', marginBottom: '6px', fontWeight: 'bold' }}>
+                  核心論點失效條件（證偽開關 Kill-Switch）：
                 </label>
                 <input
                   type="text"
@@ -604,16 +603,16 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    border: '1px solid rgba(248, 113, 113, 0.3)',
-                    color: '#f8fafc',
+                    backgroundColor: '#09090b',
+                    border: '1px solid rgba(244, 63, 94, 0.35)',
+                    color: '#fafafa',
                     fontSize: '13px',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '13px', color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', color: '#a1a1aa', marginBottom: '6px' }}>
                   目標價位區間：
                 </label>
                 <input
@@ -626,16 +625,16 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#f8fafc',
+                    backgroundColor: '#09090b',
+                    border: '1px solid var(--border-color)',
+                    color: '#fafafa',
                     fontSize: '13px',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '13px', color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', color: '#a1a1aa', marginBottom: '6px' }}>
                   停損風控底線：
                 </label>
                 <input
@@ -648,9 +647,9 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#f8fafc',
+                    backgroundColor: '#09090b',
+                    border: '1px solid var(--border-color)',
+                    color: '#fafafa',
                     fontSize: '13px',
                   }}
                 />
@@ -671,37 +670,37 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     gap: '8px',
                     backgroundColor:
                       riskRewardRatio >= 3.0
-                        ? 'rgba(34, 197, 94, 0.15)'
+                        ? 'rgba(16, 185, 129, 0.14)'
                         : riskRewardRatio >= 2.0
-                        ? 'rgba(56, 189, 248, 0.15)'
-                        : 'rgba(239, 68, 68, 0.15)',
+                        ? 'rgba(56, 189, 248, 0.14)'
+                        : 'rgba(244, 63, 94, 0.14)',
                     border: `1px solid ${
                       riskRewardRatio >= 3.0
-                        ? 'rgba(34, 197, 94, 0.3)'
+                        ? 'rgba(16, 185, 129, 0.35)'
                         : riskRewardRatio >= 2.0
-                        ? 'rgba(56, 189, 248, 0.3)'
-                        : 'rgba(239, 68, 68, 0.3)'
+                        ? 'rgba(56, 189, 248, 0.35)'
+                        : 'rgba(244, 63, 94, 0.35)'
                     }`,
                   }}
                 >
                   {riskRewardRatio >= 3.0 ? (
-                    <span style={{ color: '#4ade80' }}>
-                      🚀 機構級優良風報比：{riskRewardRatio}R（≥ 3.0，符合買方非對稱報酬紀律）
+                    <span style={{ color: '#34d399' }}>
+                      機構級優良風報比：{riskRewardRatio}R（≥ 3.0，符合買方非對稱報酬紀律）
                     </span>
                   ) : riskRewardRatio >= 2.0 ? (
                     <span style={{ color: '#38bdf8' }}>
-                      ⚖️ 合理風報比：{riskRewardRatio}R（介於 2.0 ~ 3.0 之間）
+                      合理風報比：{riskRewardRatio}R（介於 2.0 ~ 3.0 之間）
                     </span>
                   ) : (
-                    <span style={{ color: '#f87171' }}>
-                      ⚠️ 風報比過低：{riskRewardRatio}R（&lt; 2.0R，潛在報酬小於風險空間，不符機構紀律）
+                    <span style={{ color: '#f43f5e' }}>
+                      風報比過低：{riskRewardRatio}R（&lt; 2.0R，潛在報酬小於風險空間，不符機構紀律）
                     </span>
                   )}
                 </div>
               )}
 
               <div>
-                <label style={{ display: 'block', fontSize: '13px', color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', color: '#a1a1aa', marginBottom: '6px' }}>
                   預計持有週期（天）：
                 </label>
                 <input
@@ -714,16 +713,16 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#f8fafc',
+                    backgroundColor: '#09090b',
+                    border: '1px solid var(--border-color)',
+                    color: '#fafafa',
                     fontSize: '13px',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '13px', color: '#cbd5e1', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '13px', color: '#a1a1aa', marginBottom: '6px' }}>
                   3 個追蹤觀察指標（以逗號分隔）：
                 </label>
                 <input
@@ -736,9 +735,9 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#f8fafc',
+                    backgroundColor: '#09090b',
+                    border: '1px solid var(--border-color)',
+                    color: '#fafafa',
                     fontSize: '13px',
                   }}
                 />
@@ -756,7 +755,7 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
               }}
             >
               {isInHoldings ? (
-                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#38bdf8', fontSize: '13px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#ff7a1a', fontSize: '13px' }}>
                   <input
                     type="checkbox"
                     data-testid="memo-sync-holdings-checkbox"
@@ -766,8 +765,8 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                   同步更新至在庫持倉之「目標價與停損風控線」
                 </label>
               ) : (
-                <span style={{ fontSize: '12px', color: '#94a3b8' }}>
-                  ℹ️ 此標的目前不在庫，保存後將歸檔至觀察清單 (Watchlist)
+                <span style={{ fontSize: '12px', color: '#82828b' }}>
+                  此標的目前不在庫，保存後將歸檔至觀察清單 (Watchlist)
                 </span>
               )}
 
@@ -780,13 +779,13 @@ export const EquityDeepDiveModal: React.FC<EquityDeepDiveModalProps> = ({
                   fontSize: '13px',
                   fontWeight: 'bold',
                   borderRadius: '8px',
-                  backgroundColor: '#38bdf8',
-                  color: '#0f172a',
+                  backgroundColor: '#ff7a1a',
+                  color: '#09090b',
                   border: 'none',
                   cursor: 'pointer',
                 }}
               >
-                💾 儲存投資筆記
+                儲存投資筆記
               </button>
             </div>
           </div>

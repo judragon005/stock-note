@@ -176,17 +176,15 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({
       overflowY: TOOLTIP_POPUP_CONFIG.overflowY,
       overscrollBehavior: TOOLTIP_POPUP_CONFIG.overscrollBehavior,
       scrollbarWidth: 'thin',
-      scrollbarColor: 'rgba(59, 130, 246, 0.4) rgba(15, 23, 42, 0.6)',
-      backgroundColor: 'rgba(15, 23, 42, 0.98)',
-      backdropFilter: 'blur(20px)',
-      WebkitBackdropFilter: 'blur(20px)',
-      border: '1px solid rgba(59, 130, 246, 0.45)',
-      boxShadow: '0 24px 48px rgba(0, 0, 0, 0.85), 0 0 24px rgba(59, 130, 246, 0.3)',
+      scrollbarColor: 'rgba(255, 255, 255, 0.22) #111114',
+      backgroundColor: '#111114',
+      border: '1px solid rgba(255, 255, 255, 0.14)',
+      boxShadow: '0 24px 48px rgba(0, 0, 0, 0.85)',
       borderRadius: '12px',
       padding: '16px 18px',
       fontSize: '13px',
       lineHeight: '1.65',
-      color: '#e2e8f0',
+      color: '#fafafa',
       textAlign: 'left',
       pointerEvents: 'auto',
       animation: 'fadeIn 0.15s ease-out',
@@ -218,13 +216,13 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '14px',
-            height: '14px',
+            width: '16px',
+            height: '16px',
             borderRadius: '50%',
-            backgroundColor: 'rgba(59, 130, 246, 0.15)',
-            border: '1px solid rgba(59, 130, 246, 0.4)',
-            color: '#60a5fa',
-            fontSize: '10px',
+            backgroundColor: 'rgba(255, 122, 26, 0.14)',
+            border: '1px solid rgba(255, 122, 26, 0.4)',
+            color: '#ff7a1a',
+            fontSize: '12px',
             fontWeight: 700,
             marginLeft: '4px',
             verticalAlign: 'middle',
@@ -251,9 +249,9 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({
           {/* 標題列 (Spec 0174: 16px 加粗青色大標) */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.12)', paddingBottom: '8px', marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontWeight: 800, fontSize: '16px', color: '#67e8f9' }}>{resolvedEntry.term}</span>
+              <span style={{ fontWeight: 800, fontSize: '16px', color: '#fafafa' }}>{resolvedEntry.term}</span>
               {resolvedEntry.enTerm && (
-                <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>({resolvedEntry.enTerm})</span>
+                <span style={{ fontSize: '12px', color: '#82828b', fontStyle: 'italic' }}>({resolvedEntry.enTerm})</span>
               )}
             </div>
             <button
@@ -262,7 +260,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#94a3b8',
+                color: '#a1a1aa',
                 cursor: 'pointer',
                 fontSize: '15px',
                 padding: '2px 6px',
@@ -271,37 +269,37 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({
               }}
               title="關閉"
             >
-              ✕
+              ×
             </button>
           </div>
 
           {/* 1. 白話比喻 (Spec 0174: 13px，行高 1.65，寬敞呈現) */}
-          <div style={{ marginBottom: '10px', padding: '10px 12px', backgroundColor: 'rgba(59, 130, 246, 0.08)', borderRadius: '8px', borderLeft: '3px solid #3b82f6' }}>
-            <div style={{ fontSize: '13px', fontWeight: 700, color: '#93c5fd', marginBottom: '4px' }}>💡 白話比喻</div>
-            <div style={{ color: '#cbd5e1', fontSize: '13px', lineHeight: '1.65' }}>{resolvedEntry.metaphor}</div>
+          <div style={{ marginBottom: '10px', padding: '10px 12px', backgroundColor: '#18181b', borderRadius: '8px', borderLeft: '3px solid #ff7a1a' }}>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#fafafa', marginBottom: '4px' }}>白話比喻</div>
+            <div style={{ color: '#a1a1aa', fontSize: '13px', lineHeight: '1.65' }}>{resolvedEntry.metaphor}</div>
           </div>
 
           {/* 2. 指標含義 (Spec 0174: 12.5px) */}
-          <div style={{ marginBottom: '10px', padding: '10px 12px', backgroundColor: 'rgba(255, 255, 255, 0.04)', borderRadius: '8px' }}>
-            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' }}>📊 指標含義</div>
-            <div style={{ color: '#94a3b8', fontSize: '12.5px', lineHeight: '1.6' }}>{resolvedEntry.meaning}</div>
+          <div style={{ marginBottom: '10px', padding: '10px 12px', backgroundColor: '#18181b', borderRadius: '8px' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#fafafa', marginBottom: '4px' }}>指標含義</div>
+            <div style={{ color: '#a1a1aa', fontSize: '12.5px', lineHeight: '1.6' }}>{resolvedEntry.meaning}</div>
           </div>
 
           {/* 3. 買賣操作指引 (Spec 0174: 12.5px 獨立徽章對比) */}
           <div style={{ marginBottom: dynamicDiagnosis ? '10px' : '0', padding: '10px 12px', backgroundColor: 'rgba(16, 185, 129, 0.06)', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-            <div style={{ fontSize: '13px', fontWeight: 700, color: '#34d399', marginBottom: '6px' }}>🎯 買賣操作指引（如何決定買賣？）</div>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#34d399', marginBottom: '6px' }}>買賣操作指引（如何決定買賣？）</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12.5px' }}>
               <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-start' }}>
-                <span style={{ color: '#10b981', fontWeight: 700, flexShrink: 0 }}>🟢 偏多買訊:</span>
+                <span style={{ color: '#10b981', fontWeight: 700, flexShrink: 0 }}>偏多買訊:</span>
                 <span style={{ color: '#d1fae5', lineHeight: '1.5' }}>{resolvedEntry.buySignal}</span>
               </div>
               <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-start' }}>
-                <span style={{ color: '#ef4444', fontWeight: 700, flexShrink: 0 }}>🔴 偏空賣訊:</span>
-                <span style={{ color: '#fee2e2', lineHeight: '1.5' }}>{resolvedEntry.sellSignal}</span>
+                <span style={{ color: '#f43f5e', fontWeight: 700, flexShrink: 0 }}>偏空賣訊:</span>
+                <span style={{ color: '#fecdd3', lineHeight: '1.5' }}>{resolvedEntry.sellSignal}</span>
               </div>
               {resolvedEntry.neutralWarning && (
                 <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-start' }}>
-                  <span style={{ color: '#f59e0b', fontWeight: 700, flexShrink: 0 }}>🟡 觀望警戒:</span>
+                  <span style={{ color: '#f59e0b', fontWeight: 700, flexShrink: 0 }}>觀望警戒:</span>
                   <span style={{ color: '#fef3c7', lineHeight: '1.5' }}>{resolvedEntry.neutralWarning}</span>
                 </div>
               )}
@@ -311,7 +309,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({
           {/* 4. 當前個股即時診斷 (若有傳入，Spec 0174: 13px，金黃高亮卡 0 截斷) */}
           {dynamicDiagnosis && (
             <div style={{ padding: '10px 12px', backgroundColor: 'rgba(234, 179, 8, 0.08)', borderRadius: '8px', border: '1px solid rgba(234, 179, 8, 0.4)' }}>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#fde047', marginBottom: '4px' }}>⚡ 當前個股即時診斷</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#fde047', marginBottom: '4px' }}>當前個股即時診斷</div>
               <div style={{ color: '#fef08a', fontSize: '13px', fontWeight: 500, lineHeight: '1.6' }}>{dynamicDiagnosis}</div>
             </div>
           )}

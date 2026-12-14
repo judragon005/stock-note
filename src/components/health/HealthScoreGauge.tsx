@@ -57,7 +57,7 @@ export const HealthScoreGauge: React.FC<HealthScoreGaugeProps> = ({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="rgba(148, 163, 184, 0.15)"
+          stroke="rgba(255, 255, 255, 0.1)"
           strokeWidth={strokeWidth}
           fill="transparent"
         />
@@ -106,7 +106,7 @@ export const HealthScoreGauge: React.FC<HealthScoreGaugeProps> = ({
           <span
             style={{
               fontSize: '0.85rem',
-              color: 'rgba(148, 163, 184, 0.6)',
+              color: 'var(--text-muted)',
               margin: '0 2px',
               fontWeight: 500,
             }}
@@ -126,7 +126,7 @@ export const HealthScoreGauge: React.FC<HealthScoreGaugeProps> = ({
         </div>
         <span
           style={{
-            fontSize: '0.72rem',
+            fontSize: '0.75rem',
             fontWeight: 700,
             color: strokeColor,
             marginTop: '4px',

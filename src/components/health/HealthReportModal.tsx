@@ -48,7 +48,7 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
             justifyContent: 'space-between',
             padding: '18px 24px',
             borderBottom: '1px solid var(--border-color)',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: '#18181b',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -116,10 +116,10 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
               fontSize: '0.9rem',
               color: 'var(--text-primary)',
               lineHeight: 1.65,
-              background: 'rgba(15, 23, 42, 0.65)',
+              background: '#18181b',
               padding: '16px 18px',
               borderRadius: 'var(--radius-md)',
-              border: '1px solid rgba(51, 65, 85, 0.5)',
+              border: '1px solid var(--border-color)',
             }}
           >
             {result.description} <strong>{displayName}</strong> 在這 {result.totalItems} 個指標中，
@@ -149,7 +149,7 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
                     justifyContent: 'space-between',
                     padding: '14px 18px',
                     borderRadius: 'var(--radius-md)',
-                    background: 'rgba(30, 41, 59, 0.45)',
+                    background: '#18181b',
                     border: '1px solid var(--border-color)',
                     gap: '16px',
                   }}
@@ -167,9 +167,9 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
                             fontWeight: 700,
                             padding: '3px 8px',
                             borderRadius: 'var(--radius-xs)',
-                            background: 'rgba(100, 116, 139, 0.15)',
+                            background: '#27272a',
                             color: 'var(--text-muted)',
-                            border: '1px solid rgba(100, 116, 139, 0.25)',
+                            border: '1px solid var(--border-color)',
                           }}
                         >
                           – 豁免
@@ -201,9 +201,9 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
                             fontWeight: 700,
                             padding: '3px 8px',
                             borderRadius: 'var(--radius-xs)',
-                            background: 'rgba(239, 68, 68, 0.15)',
-                            color: '#f87171',
-                            border: '1px solid rgba(239, 68, 68, 0.35)',
+                            background: 'rgba(244, 63, 94, 0.15)',
+                            color: '#f43f5e',
+                            border: '1px solid rgba(244, 63, 94, 0.35)',
                           }}
                         >
                           <X size={14} strokeWidth={2.5} /> 沒過
@@ -264,7 +264,7 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
             alignItems: 'center',
             justifyContent: 'flex-end',
             padding: '14px 24px',
-            background: 'rgba(15, 23, 42, 0.8)',
+            background: '#18181b',
             borderTop: '1px solid var(--border-color)',
           }}
         >
@@ -276,14 +276,14 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
               fontSize: '0.85rem',
               fontWeight: 600,
               color: 'var(--text-primary)',
-              backgroundColor: 'rgba(51, 65, 85, 0.5)',
+              backgroundColor: '#27272a',
               border: '1px solid var(--border-color)',
               borderRadius: 'var(--radius-sm)',
               cursor: 'pointer',
               transition: 'background 0.15s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(71, 85, 105, 0.7)')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'rgba(51, 65, 85, 0.5)')}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#3f3f46')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#27272a')}
           >
             關閉
           </button>

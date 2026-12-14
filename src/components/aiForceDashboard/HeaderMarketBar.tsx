@@ -503,7 +503,7 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
         )}
 
         {/* 右側：4 大全繁體中文科技感狀態指示燈 (Ticket 03: 單行不折行保護) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap', flexShrink: 0, maxWidth: '100%', overflowX: 'auto' }}>
           {/* 1. AI 智慧掃描 */}
           <TermTooltip termId="aiConfidence" underline={false}>
             <div

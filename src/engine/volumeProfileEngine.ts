@@ -180,8 +180,8 @@ export function calculateVolumeProfile(
   const cellSpan = span / cellCount;
 
   const getHeatmapColor = (ratio: number): string => {
-    if (ratio <= 0.05) return '#0f172a';
-    if (ratio <= 0.2) return '#1e293b';
+    if (ratio <= 0.05) return '#111114';
+    if (ratio <= 0.2) return '#18181b';
     if (ratio <= 0.35) return '#1e3a8a';
     if (ratio <= 0.5) return '#0284c7';
     if (ratio <= 0.65) return '#06b6d4';

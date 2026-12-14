@@ -198,11 +198,10 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
         flexDirection: 'column',
         gap: '18px',
         padding: '20px',
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(10px)',
+        backgroundColor: '#111114',
         borderRadius: '14px',
-        border: '1px solid rgba(51, 65, 85, 0.6)',
-        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.3)',
+        border: '1px solid var(--border-color)',
+        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.35)',
       }}
     >
       {/* 區塊標題 */}
@@ -211,7 +210,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid rgba(51, 65, 85, 0.5)',
+          borderBottom: '1px solid var(--border-color)',
           paddingBottom: '12px',
         }}
       >
@@ -221,7 +220,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
             近 8 季核心財務趨勢與體質透視
           </h3>
         </div>
-        <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+        <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>
           三率刻度透視 ｜ 現金流階梯 ｜ 杜邦 ROE 拆解
         </span>
       </div>
@@ -231,8 +230,8 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
         style={{
           padding: '16px',
           borderRadius: '12px',
-          backgroundColor: 'rgba(30, 41, 59, 0.45)',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          backgroundColor: '#18181b',
+          border: '1px solid var(--border-color)',
         }}
       >
         <div
@@ -245,7 +244,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
             marginBottom: '14px',
           }}
         >
-          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#e2e8f0' }}>
+          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fafafa' }}>
             📈 獲利三率走勢與定價權分析
           </span>
 
@@ -253,7 +252,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.75rem',
                 padding: '3px 9px',
                 borderRadius: '6px',
                 backgroundColor: 'rgba(16, 185, 129, 0.15)',
@@ -271,7 +270,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
 
             <span
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.75rem',
                 padding: '3px 9px',
                 borderRadius: '6px',
                 backgroundColor: 'rgba(56, 189, 248, 0.15)',
@@ -289,7 +288,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
 
             <span
               style={{
-                fontSize: '0.74rem',
+                fontSize: '0.75rem',
                 padding: '3px 9px',
                 borderRadius: '6px',
                 backgroundColor: 'rgba(192, 132, 252, 0.15)',
@@ -321,10 +320,10 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                   <g key={idx}>
                     <text
                       x="40"
-                      y={yPos + 3}
+                      y={yPos + 4}
                       textAnchor="end"
-                      fill="#64748b"
-                      fontSize="9"
+                      fill="#82828b"
+                      fontSize="12"
                       fontFamily="monospace"
                       fontWeight="600"
                     >
@@ -335,7 +334,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                       y1={yPos}
                       x2={chartWidth - 24}
                       y2={yPos}
-                      stroke="rgba(51, 65, 85, 0.35)"
+                      stroke="rgba(255, 255, 255, 0.08)"
                       strokeDasharray="3 3"
                     />
                   </g>
@@ -382,13 +381,13 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                 const periodLabel = `${r.year % 100}Q${r.quarter}`;
                 return (
                   <g key={i}>
-                    <line x1={x} y1="20" x2={x} y2={chartHeight - 28} stroke="rgba(51, 65, 85, 0.2)" />
+                    <line x1={x} y1="20" x2={x} y2={chartHeight - 28} stroke="rgba(255, 255, 255, 0.06)" />
                     <text
                       x={x}
                       y={chartHeight - 8}
                       textAnchor="middle"
-                      fill="#94a3b8"
-                      fontSize="10"
+                      fill="#a1a1aa"
+                      fontSize="12"
                       fontFamily="monospace"
                       fontWeight="600"
                     >
@@ -400,7 +399,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
             </svg>
           </div>
         ) : (
-          <div style={{ textAlign: 'center', padding: '30px 0', fontSize: '0.78rem', color: '#64748b' }}>
+          <div style={{ textAlign: 'center', padding: '30px 0', fontSize: '0.78rem', color: '#82828b' }}>
             暫無歷史季度數據
           </div>
         )}
@@ -411,8 +410,8 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
         style={{
           padding: '16px',
           borderRadius: '12px',
-          backgroundColor: 'rgba(30, 41, 59, 0.45)',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          backgroundColor: '#18181b',
+          border: '1px solid var(--border-color)',
         }}
       >
         <div
@@ -468,8 +467,8 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                   alignItems: 'center',
                   padding: '8px 4px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                  border: isDivergent ? '1px solid rgba(244, 63, 94, 0.5)' : '1px solid rgba(51, 65, 85, 0.4)',
+                  backgroundColor: '#111114',
+                  border: isDivergent ? '1px solid rgba(244, 63, 94, 0.5)' : '1px solid var(--border-color)',
                 }}
               >
                 {/* 柱狀圖區域 */}
@@ -486,7 +485,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                 >
                   {/* 淨利長條柱 */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
-                    <span style={{ fontSize: '0.62rem', fontFamily: 'monospace', color: '#c084fc', marginBottom: '2px' }}>
+                    <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#c084fc', marginBottom: '2px' }}>
                       {formatFinancialAmount(net)}
                     </span>
                     <div
@@ -495,7 +494,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                         height: `${netHeightPct}%`,
                         borderTopLeftRadius: '3px',
                         borderTopRightRadius: '3px',
-                        backgroundColor: net >= 0 ? 'rgba(168, 85, 247, 0.8)' : 'rgba(239, 68, 68, 0.8)',
+                        backgroundColor: net >= 0 ? 'rgba(168, 85, 247, 0.8)' : 'rgba(244, 63, 94, 0.8)',
                       }}
                       title={`淨利: ${formatFinancialAmount(net)}`}
                     />
@@ -505,7 +504,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
                     <span
                       style={{
-                        fontSize: '0.62rem',
+                        fontSize: '0.75rem',
                         fontFamily: 'monospace',
                         color: cfo >= 0 ? '#34d399' : '#fb7185',
                         marginBottom: '2px',
@@ -527,16 +526,16 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
                   </div>
                 </div>
 
-                <span style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: '#94a3b8', marginTop: '4px' }}>
+                <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#a1a1aa', marginTop: '4px' }}>
                   {r.year % 100}Q{r.quarter}
                 </span>
 
                 {isDivergent ? (
-                  <span style={{ fontSize: '0.62rem', color: '#fb7185', fontWeight: 700, marginTop: '2px' }}>
+                  <span style={{ fontSize: '0.75rem', color: '#fb7185', fontWeight: 700, marginTop: '2px' }}>
                     ⚠️紙上富貴
                   </span>
                 ) : cfo < 0 ? (
-                  <span style={{ fontSize: '0.62rem', color: '#fbbf24', fontWeight: 700, marginTop: '2px' }}>
+                  <span style={{ fontSize: '0.75rem', color: '#fbbf24', fontWeight: 700, marginTop: '2px' }}>
                     CFO失血
                   </span>
                 ) : null}
@@ -551,8 +550,8 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
         style={{
           padding: '16px',
           borderRadius: '12px',
-          backgroundColor: 'rgba(30, 41, 59, 0.45)',
-          border: '1px solid rgba(51, 65, 85, 0.5)',
+          backgroundColor: '#18181b',
+          border: '1px solid var(--border-color)',
         }}
       >
         <div
@@ -567,15 +566,15 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Scale style={{ width: '16px', height: '16px', color: '#22d3ee' }} />
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#e2e8f0' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fafafa' }}>
               🧬 杜邦分析 ROE 三因子拆解 (DuPont Analysis)
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>主驅動力：</span>
+            <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>主驅動力：</span>
             <span
               style={{
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 padding: '2px 8px',
                 borderRadius: '9999px',
                 border: `1px solid ${driverBadge.borderColor}`,
@@ -603,15 +602,15 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
               flexDirection: 'column',
               padding: '12px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(51, 65, 85, 0.6)',
+              backgroundColor: '#111114',
+              border: '1px solid var(--border-color)',
             }}
           >
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>股東權益報酬率 (ROE)</span>
+            <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>股東權益報酬率 (ROE)</span>
             <div style={{ fontSize: '1.25rem', fontWeight: 800, fontFamily: 'monospace', color: '#34d399', marginTop: '2px' }}>
               {(duPont.roe * 100).toFixed(1)}%
             </div>
-            <span style={{ fontSize: '0.65rem', color: '#64748b', marginTop: '2px' }}>三因子乘積總結果</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b', marginTop: '2px' }}>三因子乘積總結果</span>
           </div>
 
           <div
@@ -620,15 +619,15 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
               flexDirection: 'column',
               padding: '12px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(51, 65, 85, 0.6)',
+              backgroundColor: '#111114',
+              border: '1px solid var(--border-color)',
             }}
           >
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>1. 稅後淨利率 (Net Margin)</span>
+            <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>1. 稅後淨利率 (Net Margin)</span>
             <div style={{ fontSize: '1.15rem', fontWeight: 800, fontFamily: 'monospace', color: '#ffffff', marginTop: '2px' }}>
               {(duPont.netMargin * 100).toFixed(1)}%
             </div>
-            <span style={{ fontSize: '0.65rem', color: '#64748b', marginTop: '2px' }}>定價權與本業獲利力</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b', marginTop: '2px' }}>定價權與本業獲利力</span>
           </div>
 
           <div
@@ -637,15 +636,15 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
               flexDirection: 'column',
               padding: '12px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(51, 65, 85, 0.6)',
+              backgroundColor: '#111114',
+              border: '1px solid var(--border-color)',
             }}
           >
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>2. 資產週轉率 (Turnover)</span>
+            <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>2. 資產週轉率 (Turnover)</span>
             <div style={{ fontSize: '1.15rem', fontWeight: 800, fontFamily: 'monospace', color: '#ffffff', marginTop: '2px' }}>
               {duPont.assetTurnover.toFixed(2)} 次
             </div>
-            <span style={{ fontSize: '0.65rem', color: '#64748b', marginTop: '2px' }}>資產運用與翻桌效率</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b', marginTop: '2px' }}>資產運用與翻桌效率</span>
           </div>
 
           <div
@@ -654,11 +653,11 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
               flexDirection: 'column',
               padding: '12px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(51, 65, 85, 0.6)',
+              backgroundColor: '#111114',
+              border: '1px solid var(--border-color)',
             }}
           >
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>3. 權益乘數 (Leverage)</span>
+            <span style={{ fontSize: '0.75rem', color: '#a1a1aa' }}>3. 權益乘數 (Leverage)</span>
             <div
               style={{
                 fontSize: '1.15rem',
@@ -670,7 +669,7 @@ export const FinancialTrendsLayer: React.FC<FinancialTrendsLayerProps> = ({
             >
               {duPont.equityMultiplier.toFixed(2)} 倍
             </div>
-            <span style={{ fontSize: '0.65rem', color: '#64748b', marginTop: '2px' }}>負債槓桿擴張程度</span>
+            <span style={{ fontSize: '0.75rem', color: '#82828b', marginTop: '2px' }}>負債槓桿擴張程度</span>
           </div>
         </div>
       </div>

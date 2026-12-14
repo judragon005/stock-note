@@ -3,7 +3,7 @@
 一個專為台股與美股投資人打造的現代化多資產記帳、視覺化資產配置與即時公司行動分析系統。
 
 [![GitHub CI](https://github.com/judragon005/stock-note/actions/workflows/ci.yml/badge.svg)](https://github.com/judragon005/stock-note/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Vitest-2709%2F2709%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
+[![Tests](https://img.shields.io/badge/Vitest-2772%2F2772%20Passed-brightgreen)](https://github.com/judragon005/stock-note)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-blue)](https://github.com/judragon005/stock-note)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -12,7 +12,13 @@
 
 ## ✨ 核心特色與功能 (Key Features)
 
-### 1. 設定中心全域重組、資料備份完整性加固與 Obsidian Dark Cockpit 控制平面視覺重構 (`Spec 0252`) *(V9.34.0 最新發布 / Spec #0252 / ADR #0252 / Issue #619 · 代碼淨縮減 54%)*
+### 1. V10 Noir Keynote 零損三波段收官：全域視覺棘輪鎖零、V9 外殼物理退役、S14 單軌設定中心與 Debt 0070 清零 (`Spec 0253`) *(V10.0.0 最新發布 / Spec #0253 / ADR #0253 / Issues #621–#633)*
+
+- **單軌曜石殼層與 V9 物理退役 (`CarbonAppShell` & `#633`)**：確立 Obsidian `#09090B` + Carbon `#111114` 單軌外殼（48px 頂部狀態控制列、4 群組左導覽軌於 $\le 1280\text{px}$ 自動收合、`Ctrl+K` 指令面板、18 項動作表面全覆蓋無損保留）；正式物理刪除 `Header.tsx`、`WorkspaceTabs.tsx` 與 `?shell=v9` 雙軌降級旗標。
+- **S14 設定中心單軌膠囊收斂 (`settings.css`)**：廢除 `:root { --cockpit-* }` 冗餘別名直連全域 Noir Token，將設定導覽收斂為永久單軌頂部橫向 4 域分段膠囊，徹底消除雙側欄與 `220px` 硬編碼衝突。
+- **全域視覺代幣棘輪鎖零與 `Debt 0070` 收斂 (`architecturalFitnessGuard.test.ts` 29 條硬不變量)**：全非測試 `src/` 對「毛玻璃 (`backdrop-blur`)」、「Legacy Slate (`#0f172a`/`#1e293b`/`#334155`/`#475569`)」與「`<12px` 微字級」全面歸 `0`（不變量 24、25、28）；新增不變量 29 封殺 V9 迴歸與雙側欄回流；抽離共用 [`noirSurfaceAuditTestHelper.ts`](src/components/shell/noirSurfaceAuditTestHelper.ts) 收斂 Wave 1–3 掃描器 DRY，完成全站 **70/70 技術債 100% 清零** (`Debt 0070 RESOLVED`)。
+
+### 2. 設定中心全域重組、資料備份完整性加固與 Obsidian Dark Cockpit 控制平面視覺重構 (`Spec 0252`) *(V9.34.0 / Spec #0252 / ADR #0252 / Issue #619 · 代碼淨縮減 54%)*
 
 - **Backup Storage Registry & Atomic No-Zombie Restore**：建立 `src/utils/backupStorageRegistry.ts` 集中納管 13 個 IndexedDB 儲存區與 24 個高價值使用者偏好設定鍵（升級向下相容之 `schemaVersion: '2.1.0'`）；`sanitizeTradeRecord` 100% 保留純現金股利／拆股／減資之 `shares >= 0` 紀錄並自動推導美股缺省帳戶；快照還原與全庫匯入全面改採 `dbReplaceStoreAtomic`、修正 `priceMetadata` 歸位並同步覆寫／清空 `localStorage` 鏡像徹底消滅殭屍復活；E2EE 動態讀取 `crypto.iterations`；誠實監控 13 儲存區與股票字典物理隔離（`USER_CUSTOM` 永不覆寫，獨立計數興櫃 `esbCount`）。
 - **Single-Brain Isolated Key Vault & Honest Health Probes**：後端補齊 `cooldownUntil` 與受邊界守衛保護之 `PATCH /api/vault/keys/:id`；前後端測活強制拒絕 HTTP 4xx/5xx 與 FinMind / FMP HTTP 200 業務錯誤 JSON（絕不回退假綠燈），FMP 升級至 `/stable/`；前端僅保留 5 個真實活躍供應商（FinMind、Tiingo、FRED、FMP、SEC EDGAR），物理刪除 492 行舊金鑰池死碼，修復二次遮罩與失敗不落盤本地池。
@@ -1984,7 +1990,7 @@
 ├── src/
 │   ├── components/                  # 前端 UI 元件
 │   │   ├── CorporateActionScannerModal.tsx # 純線上即時掃描彈窗（進度條、斷點接續與 Session 快取）
-│   │   ├── Header.tsx               # 頂部導航、一鍵更新市價與開休市狀態
+│   │   ├── shell/                   # V10 單軌曜石殼層 (CarbonAppShell, CommandPaletteModal, actionSurfaceLedger)
 │   │   ├── HoldingsTable.tsx        # 持倉總覽、報價徽章與 PriceDisplayView
 │   │   ├── SummaryCards.tsx         # 關鍵財務指標卡片
 │   │   ├── TradeHistoryTable.tsx    # 交易歷程明細表

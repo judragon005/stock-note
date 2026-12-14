@@ -1,6 +1,38 @@
-import type { WorkspaceTabKey } from '../WorkspaceTabs';
+import type { ColorThemeMode } from '../../types/stock';
+import { formatTaipeiClock } from '../RealtimeMarketClock';
 
-export type UiShellMode = 'v10' | 'v9';
+export type WorkspaceTabKey =
+  | 'portfolio'
+  | 'aiforce'
+  | 'analysis'
+  | 'health'
+  | 'warroom'
+  | 'zavy'
+  | 'musclebooker'
+  | 'behavioral'
+  | 'fire'
+  | 'growth'
+  | 'chips'
+  | 'dividend'
+  | 'cash'
+  | 'ledger'
+  | 'settings'
+  | 'friction';
+
+export function getColorThemeLabel(colorTheme: ColorThemeMode): string {
+  return colorTheme === 'taiwan' ? '台股紅漲綠跌' : '國際綠漲紅跌';
+}
+
+export function getColorThemeTooltip(colorTheme: ColorThemeMode): string {
+  return colorTheme === 'taiwan'
+    ? '目前模式：台股習慣 (紅漲綠跌)\n點擊切換為：國際/美股習慣 (綠漲紅跌)'
+    : '目前模式：國際/美股習慣 (綠漲紅跌)\n點擊切換為：台股習慣 (紅漲綠跌)';
+}
+
+export function formatQuoteUpdateTime(lastUpdated?: number | null): string {
+  if (!lastUpdated) return '';
+  return formatTaipeiClock(new Date(lastUpdated));
+}
 
 export type ActionSurfaceSlot = 'topbar' | 'rail-footer' | 'overflow-menu';
 

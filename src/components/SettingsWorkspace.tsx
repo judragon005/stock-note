@@ -217,7 +217,7 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
         </div>
       </header>
 
-      {/* 220px 左軌固定導航 + 右側焦點畫布 */}
+      {/* 頂部橫向四域膠囊導覽 + 單欄焦點畫布（避免與外層導覽軌發生雙側欄碰撞） */}
       <div className="settings-cockpit-body">
         <nav className="settings-rail" role="tablist" aria-label="設定中心功能分域">
           {SETTINGS_DOMAIN_NAV.map(({ id, label, Icon }) => {

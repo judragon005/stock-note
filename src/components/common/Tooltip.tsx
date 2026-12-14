@@ -78,8 +78,8 @@ export const getTooltipArrowStyles = (
     position: 'absolute',
     width: '6px',
     height: '6px',
-    backgroundColor: '#0f172a',
-    borderColor: 'rgba(51, 65, 85, 0.8)',
+    backgroundColor: '#111114',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
   };
   switch (position) {
     case 'bottom':
@@ -89,8 +89,8 @@ export const getTooltipArrowStyles = (
         left: align === 'center' ? '50%' : align === 'left' ? '8px' : 'auto',
         right: align === 'right' ? '8px' : 'auto',
         transform: align === 'center' ? 'translateX(-50%) rotate(45deg)' : 'rotate(45deg)',
-        borderTop: '1px solid rgba(51, 65, 85, 0.8)',
-        borderLeft: '1px solid rgba(51, 65, 85, 0.8)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.14)',
+        borderLeft: '1px solid rgba(255, 255, 255, 0.14)',
       };
     case 'left':
       return {
@@ -98,8 +98,8 @@ export const getTooltipArrowStyles = (
         right: '-3px',
         top: '50%',
         transform: 'translateY(-50%) rotate(45deg)',
-        borderTop: '1px solid rgba(51, 65, 85, 0.8)',
-        borderRight: '1px solid rgba(51, 65, 85, 0.8)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.14)',
+        borderRight: '1px solid rgba(255, 255, 255, 0.14)',
       };
     case 'right':
       return {
@@ -107,8 +107,8 @@ export const getTooltipArrowStyles = (
         left: '-3px',
         top: '50%',
         transform: 'translateY(-50%) rotate(45deg)',
-        borderBottom: '1px solid rgba(51, 65, 85, 0.8)',
-        borderLeft: '1px solid rgba(51, 65, 85, 0.8)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+        borderLeft: '1px solid rgba(255, 255, 255, 0.14)',
       };
     case 'top':
     default:
@@ -118,8 +118,8 @@ export const getTooltipArrowStyles = (
         left: align === 'center' ? '50%' : align === 'left' ? '8px' : 'auto',
         right: align === 'right' ? '8px' : 'auto',
         transform: align === 'center' ? 'translateX(-50%) rotate(45deg)' : 'rotate(45deg)',
-        borderBottom: '1px solid rgba(51, 65, 85, 0.8)',
-        borderRight: '1px solid rgba(51, 65, 85, 0.8)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+        borderRight: '1px solid rgba(255, 255, 255, 0.14)',
       };
   }
 };
@@ -161,10 +161,10 @@ export const Tooltip: React.FC<TooltipProps> = ({
             fontSize: '0.75rem',
             lineHeight: 1.4,
             fontWeight: 400,
-            color: '#f8fafc',
-            backgroundColor: '#0f172a',
+            color: '#fafafa',
+            backgroundColor: '#111114',
             borderRadius: '6px',
-            border: '1px solid rgba(51, 65, 85, 0.8)',
+            border: '1px solid rgba(255, 255, 255, 0.14)',
             boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5)',
             maxWidth: '280px',
             width: 'max-content',

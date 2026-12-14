@@ -9,7 +9,7 @@
 ## 決策 (Decision)
 1. **設計 Token 集中化**：於 [src/index.css](file:///d:/APP/股票紀錄/src/index.css) 統一維護 CSS 自定義變數（包含雙主題漲跌色、卡片毛玻璃、光暈半徑、等寬字型微調、心跳動畫）。
 2. **循序漸進迭代 (Phased Migration)**：
-   - 階段 1：[Header.tsx](file:///d:/APP/股票紀錄/src/components/Header.tsx)、[WorkspaceTabs.tsx](file:///d:/APP/股票紀錄/src/components/WorkspaceTabs.tsx) 與 Portfolio 總覽頁面。
+   - 階段 1：`Header.tsx`、`WorkspaceTabs.tsx`（均已於 Spec 0253 退役至 `CarbonAppShell.tsx`）與 Portfolio 總覽頁面。
    - 階段 2：[PortfolioGrowthChart.tsx](file:///d:/APP/股票紀錄/src/components/PortfolioGrowthChart.tsx) 與 [DividendLogView.tsx](file:///d:/APP/股票紀錄/src/components/DividendLogView.tsx)。
    - 階段 3：[CashLedgerWorkspace.tsx](file:///d:/APP/股票紀錄/src/components/CashLedgerWorkspace.tsx) 與 [TradeHistoryTable.tsx](file:///d:/APP/股票紀錄/src/components/TradeHistoryTable.tsx)。
    - 階段 4：[SettingsWorkspace.tsx](file:///d:/APP/股票紀錄/src/components/SettingsWorkspace.tsx)。

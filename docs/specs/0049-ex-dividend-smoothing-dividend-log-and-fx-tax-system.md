@@ -182,7 +182,7 @@ export interface DividendSummaryReport {
 - [ ] **G3 (發放自動銷除)**：當使用者或系統補登入帳交易 (`TradeRecord.type = 'DIVIDEND'`) 或日期超過發放日已結算時，該筆應收狀態自動歸檔銷除，不重複計算。
 
 ### 5.2 專屬股息日誌與日曆視圖 (#0004)
-- [ ] **G4 (工作台 Tab 擴充)**：[WorkspaceTabs.tsx](file:///d:/APP/股票紀錄/src/components/WorkspaceTabs.tsx) 成功新增 `dividend` 活頁籤，呈現累計實領總額 Badge。
+- [ ] **G4 (工作台 Tab 擴充)**：`WorkspaceTabs.tsx`（已於 Spec 0253 退役至 `CarbonAppShell.tsx`）成功新增 `dividend` 活頁籤，呈現累計實領總額 Badge。
 - [ ] **G5 (月度柱狀圖與 YoY 成長)**：提供 1~12 月與跨年度切換的現金流圖表，清晰可見每月入帳被動收入、總扣繳稅費與實領淨額。
 - [ ] **G6 (股息行事曆與貢獻榜)**：提供即將除息與即將發放時間軸清單，並依標的股息貢獻金額列出 Top 排行榜。
 

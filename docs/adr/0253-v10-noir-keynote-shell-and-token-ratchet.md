@@ -38,3 +38,7 @@
 
 - **正向效益**：消除一次性大改 175 支檔案的失控爆炸風險，Wave 0 上線即可見全域炭黑外殼與 0.4 秒級 `Cmd/Ctrl + K` 導航，同時以機器可驗證測試 100% 鎖死 18 項頂部操作、同態過濾與雙欄戰情室版面；GPU 模糊合成層於 Wave 3 歸零，且總外部依賴維持為 0。
 - **權衡取捨**：Wave 0–2 過渡期需在 CI 維護雙軌外殼切換邏輯與動態遞減的棘輪數值，並需同步修訂少數斷言舊 `#ef4444` 或 Emoji 字串的既有單元測試（如 `designTokens.test.ts`、`Header.test.ts`），換取三波段期間隨時零風險回退與終局零雙軌技術債。
+- **Wave 3b (`#633`) 終局收縮結果（2026-12-09）**：
+  - **設定中心單軌收斂 (`S14`)**：`src/styles/settings.css` 與 `SettingsWorkspace.tsx` 已永久轉為單欄 + 頂部橫向四域膠囊導覽，物理移除 `220px` 雙側欄碰撞風險與冗餘 `--cockpit-*` 別名變數。
+  - **V9 外殼物理移除 (`Contract`)**：`Header.tsx`、`WorkspaceTabs.tsx`、`?shell=v9` 旁路、`UiShellMode` 及 `App.tsx` V9 渲染分支已全數移除；`WorkspaceTabKey` 與極性／時間格式化純函式收斂至 `src/components/shell/actionSurfaceLedger.ts`，由 `architecturalFitnessGuard.test.ts` 不變量 29 永久守衛。
+  - **棘輪終局鎖零與 Debt 0070 收斂**：`architecturalFitnessGuard.test.ts` 不變量 24（模糊合成數）、25（硬編碼暗藍底色數）、28（非測試 TSX 微字數）全部鎖死為 `0`；同步抽取 `src/components/shell/noirSurfaceAuditTestHelper.ts` 收斂跨波段掃描器並關閉 [Debt 0070](../debts/0070-noir-wave-contract-scanner-dry-and-surface-class-consolidation.md)（`RESOLVED`）。
