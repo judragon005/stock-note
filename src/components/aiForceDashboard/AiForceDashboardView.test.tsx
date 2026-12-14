@@ -5,7 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { AiForceDashboardView, createSymbolRequestGuard, ENRICHMENT_POLL_DELAYS_MS } from './AiForceDashboardView';
+import {
+  AiForceDashboardView,
+  createSymbolRequestGuard,
+  ENRICHMENT_POLL_DELAYS_MS,
+  startEnrichmentPolling,
+} from './AiForceDashboardView';
 import { TaskViewsSwitcher } from './TaskViewsSwitcher';
 import { HeaderExportBar } from './HeaderExportBar';
 import { WAR_ROOM_TYPOGRAPHY_FLOOR } from './typographyFloor';
@@ -115,23 +120,152 @@ describe('Ticket 08: 主力戰情室 7 層 Bento-Grid 專業動線架構驗收 (
       const totalMs = ENRICHMENT_POLL_DELAYS_MS.reduce((acc, ms) => acc + ms, 0);
       expect(totalMs).toBeGreaterThanOrEqual(15000);
     });
+
+    it('startEnrichmentPolling 應於 6 秒寫庫完成後自動停止輪詢並觸發 onComplete，切換標的時立即取消舊計時器', async () => {
+      vi.useFakeTimers();
+      try {
+        const guard = createSymbolRequestGuard();
+        const req1 = guard.next();
+        const ticks: number[] = [];
+        let completedCount = 0;
+
+        startEnrichmentPolling({
+          isActive: () => guard.isCurrent(req1),
+          onTick: async (attemptIdx) => {
+            ticks.push(attemptIdx);
+            // 1.5s (idx 0) -> pending, 4.0s (idx 1) -> pending, 7.5s (idx 2) -> 已完成補齊
+            return attemptIdx < 2;
+          },
+          onComplete: () => {
+            completedCount += 1;
+          },
+        });
+
+        await vi.advanceTimersByTimeAsync(1500);
+        expect(ticks).toEqual([0]);
+        expect(completedCount).toBe(0);
+
+        await vi.advanceTimersByTimeAsync(2500);
+        expect(ticks).toEqual([0, 1]);
+        expect(completedCount).toBe(0);
+
+        await vi.advanceTimersByTimeAsync(3500);
+        expect(ticks).toEqual([0, 1, 2]);
+        expect(completedCount).toBe(1);
+
+        // 確認不會再觸發後續排程
+        await vi.advanceTimersByTimeAsync(10000);
+        expect(ticks).toEqual([0, 1, 2]);
+
+        // 測試切換標的 (guard.next() + cancel) 立即取消舊輪詢
+        const req2 = guard.next();
+        const staleTicks: number[] = [];
+        const cancelStale = startEnrichmentPolling({
+          isActive: () => guard.isCurrent(req2),
+          onTick: async (attemptIdx) => {
+            staleTicks.push(attemptIdx);
+            return true;
+          },
+          onComplete: () => {
+            completedCount += 1;
+          },
+        });
+        guard.next();
+        cancelStale();
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(staleTicks).toEqual([]);
+        expect(completedCount).toBe(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
-  describe('Spec 0254 T5: 正交雙子矩陣 M3 / M10 收斂驗收', () => {
-    it('ZONE 02 應呈現 M3 法人摘要與流向整合卡，ZONE 03 應呈現 M10 四合一多空動能與隔日沖整合卡', () => {
+  describe('Spec 0254 T5: 正交雙子矩陣 M1 / M3 / M10 零流失收斂驗收', () => {
+    it('M1 / M3 / M10 應完整保留原 Card 02/12/15/13/16/17 關鍵量化欄位且無英文 Tier 文案', () => {
+      const richReport = {
+        ...readyReport,
+        decisionCore: {
+          ...readyReport.decisionCore,
+          trendJudgement: '多頭排列',
+          shortTermState: '突破創高',
+          chipStructure: '法人集中',
+          mainForceAction: '積極拉抬',
+          riskHorizonDays: '3~5 個交易日',
+          settlementNotice: '盤中試算僅供參考',
+        },
+        dynamicSignals: {
+          ...readyReport.dynamicSignals,
+          compositeScore: 84,
+          verdictLabel: '綠燈 (偏多)',
+          vwapBiasStdText: '+1.2σ',
+          keySupportPrice: 960,
+          keyPressurePrice: 1050,
+        },
+        chipsSummary: {
+          ...readyReport.chipsSummary,
+          foreignConsecutiveDays: 4,
+          trustConsecutiveDays: -2,
+          marginBalance: 12345,
+          shortBalance: 678,
+          verdictNote: '外資連買支撐強勁',
+        },
+        forceDistribution: {
+          ...readyReport.forceDistribution,
+          retailSellPressurePercent: 28,
+        },
+        bullBearStrength: {
+          ...readyReport.bullBearStrength,
+          bullStrengthPercent: 64,
+          bearStrengthPercent: 36,
+          volumeStrengthPercent: 72,
+          signalTierLevel: 4,
+          compositeScore: 78,
+        },
+        marketSentiment: {
+          ...readyReport.marketSentiment,
+          twMacroData: {
+            putCallRatio: 1.18,
+            foreignFuturesOi: -28500,
+            trustFuturesOi: 4200,
+          },
+        },
+      };
+
       const html = renderToStaticMarkup(
         React.createElement(AiForceDashboardView, {
           initialSymbol: '2330',
           initialMarket: 'TW',
-          initialReport: readyReport,
+          initialReport: richReport,
         })
       );
 
+      // M1 零流失欄位
+      expect(html).toContain('data-testid="m1-zero-loss-signals"');
+      expect(html).toContain('盤中試算僅供參考');
+      expect(html).toContain('多頭排列');
+      expect(html).toContain('突破創高');
+      expect(html).toContain('+1.2σ');
+      expect(html).toContain('綠燈 (偏多)');
+
+      // M3 零流失欄位
       expect(html).toContain('data-testid="m3-institutional-chips-deck"');
       expect(html).toContain('data-testid="m3-chips-summary-strip"');
+      expect(html).toContain('連買4日');
+      expect(html).toContain('連賣2日');
+      expect(html).toContain('12,345');
+      expect(html).toContain('外資連買支撐強勁');
+
+      // M10 零流失欄位與 100% 繁中
       expect(html).toContain('data-testid="m10-momentum-daytrade-card"');
       expect(html).toContain('data-testid="m10-unified-momentum-panel"');
+      expect(html).toContain('data-testid="m10-macro-sentiment-strip"');
       expect(html).toContain('多空動能與市場情緒總覽');
+      expect(html).toContain('賣壓 28%');
+      expect(html).toContain('等級 4');
+      expect(html).not.toContain('(Tier 4)');
+      expect(html).toContain('1.18');
+      expect(html).toContain('-28,500');
     });
   });
 

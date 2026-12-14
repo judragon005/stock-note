@@ -44,6 +44,7 @@ const {
 } = require('./us-fundamentals-ingestion.cjs');
 const {
   ON_DEMAND_TIMEOUT_MS,
+  ON_DEMAND_BG_MAX_MS,
   isUsMarketSymbol,
   isOnDemandBackfillInFlight,
   clearOnDemandBackfillState,
@@ -94,6 +95,7 @@ function shouldTriggerMarketCatchup(freshness, twPlan) {
     twPlan?.hasGaps ||
     freshness?.us?.isStale ||
     freshness?.tdcc?.isStale ||
+    (Array.isArray(freshness?.tdcc?.gapWeeks) && freshness.tdcc.gapWeeks.length > 0) ||
     freshness?.revenue?.isStale
   );
 }
@@ -210,6 +212,16 @@ function triggerCatchupTask(customDbPath, options = {}) {
             await runTdccIngestion(customDbPath);
           } catch (tdccErr) {
             console.warn(`[MarketCatchup] TDCC 入庫警示:`, tdccErr.message);
+          }
+        }
+
+        if (Array.isArray(freshness?.tdcc?.gapWeeks) && freshness.tdcc.gapWeeks.length > 0) {
+          try {
+            const backfillPortfolioFn =
+              handlers.backfillPortfolioSeries || require('./backfill-portfolio-series.cjs').backfillPortfolioSeries;
+            await backfillPortfolioFn(undefined, { dbPath: customDbPath, tdccOnly: true });
+          } catch (gapErr) {
+            console.warn(`[MarketCatchup] TDCC 漏週批次自癒警示:`, gapErr.message);
           }
         }
 
@@ -669,14 +681,21 @@ function createMarketApiMiddleware(customDbPath, options = {}) {
     if (pathname.startsWith('/api/market/tdcc-backfill')) {
       if (!requirePostMethod()) return;
       const rawParam = pathname.replace('/api/market/tdcc-backfill', '').replace(/^\/+/, '') || query.symbol || '';
-      const cleanSymbol = decodeURIComponent(String(rawParam)).trim().toUpperCase().replace(/\.(TW|TWO)$/i, '');
+      let decodedParam = '';
+      try {
+        decodedParam = decodeURIComponent(String(rawParam));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        return res.end(JSON.stringify({ error: 'INVALID_TW_SYMBOL', message: '無效的 URL 編碼標的代碼' }));
+      }
+      const cleanSymbol = decodedParam.trim().toUpperCase().replace(/\.(TW|TWO)$/i, '');
       if (!cleanSymbol || isUsMarketSymbol(cleanSymbol)) {
         res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
         return res.end(JSON.stringify({ error: 'INVALID_TW_SYMBOL', message: '僅支援台股標的 TDCC 集保補齊' }));
       }
       const aliasSym = cleanSymbol.endsWith('O') ? cleanSymbol.slice(0, -1) : `${cleanSymbol}O`;
       const bgController = new AbortController();
-      const timer = setTimeout(() => bgController.abort(), 15000);
+      const timer = setTimeout(() => bgController.abort(), ON_DEMAND_BG_MAX_MS);
       triggerManualTdccBackfill(cleanSymbol, { customDbPath, signal: bgController.signal })
         .then((result) => {
           let tdccRows = [];
@@ -1627,6 +1646,7 @@ module.exports = {
   DEFAULT_CATCHUP_COOLDOWN_MS,
   CATCHUP_COOLDOWN_MS,
   isCatchupInCooldown,
+  shouldTriggerMarketCatchup,
   triggerCatchupTask,
   resetCatchupStateForTest,
   setLastCatchupTimeForTest,

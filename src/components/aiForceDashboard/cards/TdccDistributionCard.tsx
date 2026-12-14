@@ -338,9 +338,29 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
           <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#cbd5e1' }}>
             {data?.emptyMessage || '尚無集保分散資料'}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+          <div style={{ fontSize: '0.75rem', color: '#82828b' }}>
             {data?.asOfDateText || '集保每週五收盤後更新'}
           </div>
+          {!isUsMode && onTriggerBackfill && !effectiveBackfilling && (
+            <button
+              type="button"
+              data-testid="btn-tdcc-backfill"
+              onClick={onTriggerBackfill}
+              style={{
+                marginTop: '4px',
+                padding: '4px 10px',
+                borderRadius: '6px',
+                background: '#18181b',
+                border: '1px solid rgba(255, 122, 26, 0.45)',
+                color: '#ff7a1a',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              立即補齊
+            </button>
+          )}
         </div>
       ) : isUsMode && data?.us13fData ? (
         <>
@@ -823,7 +843,7 @@ export const TdccDistributionCard: React.FC<TdccDistributionCardProps> = ({
                   補齊中...
                 </span>
               )}
-              {!isUsMode && (hasChartGaps || effectiveBackfilling) && onTriggerBackfill && !effectiveBackfilling && (
+              {!isUsMode && (hasChartGaps || history.length <= 1) && onTriggerBackfill && !effectiveBackfilling && (
                 <button
                   type="button"
                   data-testid="btn-tdcc-backfill"

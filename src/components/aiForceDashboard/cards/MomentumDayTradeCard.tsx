@@ -110,15 +110,15 @@ export const MomentumDayTradeCard: React.FC<MomentumDayTradeCardProps> = ({
             </div>
           </div>
           <div>
-            <span style={{ color: '#82828b' }}>大戶 vs 散戶買力</span>
+            <span style={{ color: '#82828b' }}>大戶 / 散戶買力 / 賣壓</span>
             <div style={{ color: '#fafafa', fontWeight: 700 }}>
-              {forceData.largePlayerBuyPercent}% / {forceData.retailBuyPercent}%
+              {forceData.largePlayerBuyPercent}% / {forceData.retailBuyPercent}% / 賣壓 {forceData.retailSellPressurePercent}%
             </div>
           </div>
           <div>
             <span style={{ color: '#82828b' }}>多空綜合強度</span>
             <div style={{ color: '#fafafa', fontWeight: 700 }}>
-              {strengthData.compositeScore} 分 (Tier {strengthData.signalTierLevel})
+              {strengthData.compositeScore} 分 (等級 {strengthData.signalTierLevel}) · 多{strengthData.bullStrengthPercent}%/空{strengthData.bearStrengthPercent}%/量{strengthData.volumeStrengthPercent}%
             </div>
           </div>
           <div>
@@ -128,6 +128,57 @@ export const MomentumDayTradeCard: React.FC<MomentumDayTradeCardProps> = ({
             </div>
           </div>
         </div>
+
+        {/* 宏觀情緒指標列 (原 Card 13 台美總經零流失映射) */}
+        {(sentimentData.twMacroData || sentimentData.usMacroData) && (
+          <div
+            data-testid="m10-macro-sentiment-strip"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              flexWrap: 'wrap',
+              paddingTop: '6px',
+              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+              fontSize: '12px',
+              color: '#a1a1aa',
+            }}
+          >
+            {sentimentData.twMacroData?.putCallRatio !== undefined && (
+              <span>
+                P/C 比 <strong style={{ color: '#fafafa' }}>{sentimentData.twMacroData.putCallRatio.toFixed(2)}</strong>
+              </span>
+            )}
+            {sentimentData.twMacroData?.foreignFuturesOi !== undefined && (
+              <span>
+                外資期貨未平倉 <strong style={{ color: '#fafafa' }}>{sentimentData.twMacroData.foreignFuturesOi.toLocaleString()} 口</strong>
+              </span>
+            )}
+            {sentimentData.twMacroData?.trustFuturesOi !== undefined && (
+              <span>
+                投信期貨未平倉 <strong style={{ color: '#fafafa' }}>{sentimentData.twMacroData.trustFuturesOi.toLocaleString()} 口</strong>
+              </span>
+            )}
+            {(sentimentData.usMacroData?.vixValue ?? sentimentData.usMacroData?.vix) !== undefined && (
+              <span>
+                VIX <strong style={{ color: '#fafafa' }}>{(sentimentData.usMacroData?.vixValue ?? sentimentData.usMacroData?.vix)?.toFixed(2)}</strong>
+              </span>
+            )}
+            {(sentimentData.usMacroData?.us10yYield ?? sentimentData.usMacroData?.tenYearTreasury) !== undefined && (
+              <span>
+                10Y 美債 <strong style={{ color: '#fafafa' }}>{(sentimentData.usMacroData?.us10yYield ?? sentimentData.usMacroData?.tenYearTreasury)?.toFixed(2)}%</strong>
+              </span>
+            )}
+            {(sentimentData.usMacroData?.cnnScore !== undefined || sentimentData.usMacroData?.cnnStateText) && (
+              <span>
+                CNN 情緒{' '}
+                <strong style={{ color: '#fafafa' }}>
+                  {sentimentData.usMacroData?.cnnScore ?? '--'} {sentimentData.usMacroData?.cnnStateText || sentimentData.usMacroData?.cnnRatingText || ''}
+                </strong>
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 下區：Card 09 隔日沖風險與資券借券風控 */}

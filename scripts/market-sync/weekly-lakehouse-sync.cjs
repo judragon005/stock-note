@@ -9,7 +9,8 @@
  */
 
 const { initSqliteLakehouseDb } = require('./sqlite-db-core.cjs');
-const { getMarketAnchorDate } = require('./market-freshness-service.cjs');
+const { getMarketAnchorDate, detectTdccGapWeeks } = require('./market-freshness-service.cjs');
+const { backfillPortfolioSeries } = require('./backfill-portfolio-series.cjs');
 const { runTdccIngestion } = require('./ingest-tw-tdcc.cjs');
 const { runCorporateActionsIngestion } = require('./ingest-tw-corporate-actions.cjs');
 const { runMonthlyRevenueIngestion } = require('./ingest-tw-monthly-revenue.cjs');
@@ -62,7 +63,12 @@ function normalizeWeeklySubtaskResult(rawRes, { countKeys = ['savedCount', 'coun
 /**
  * 執行每週全市場湖倉增量累積更新 (冪等、單點錯誤隔離)
  */
-async function runWeeklyLakehouseSync({ customDbPath, now = new Date(), handlers = {} } = {}) {
+async function runWeeklyLakehouseSync({
+  customDbPath,
+  now = new Date(),
+  portfolioSymbols,
+  handlers = {},
+} = {}) {
   const startedAt = Date.now();
   const twAnchorDate = getMarketAnchorDate('TW', now);
   const report = {
@@ -70,6 +76,7 @@ async function runWeeklyLakehouseSync({ customDbPath, now = new Date(), handlers
     startedAt: new Date(startedAt).toISOString(),
     anchorDate: twAnchorDate,
     tdcc: { ok: false, savedCount: 0, error: null },
+    tdccGapHealing: { triggered: false, gapWeeks: [], tdccSavedTotal: 0, abortedByRateLimit: false, error: null },
     corporateActions: { ok: false, savedCount: 0, error: null },
     monthlyRevenue: { ok: false, savedCount: 0, error: null },
     etfNav: { ok: false, savedCount: 0, error: null },
@@ -77,6 +84,8 @@ async function runWeeklyLakehouseSync({ customDbPath, now = new Date(), handlers
   };
 
   const tdccFn = handlers.runTdccIngestion || runTdccIngestion;
+  const detectGapFn = handlers.detectTdccGapWeeks || detectTdccGapWeeks;
+  const backfillGapFn = handlers.backfillPortfolioSeries || backfillPortfolioSeries;
   const corpFn = handlers.runCorporateActionsIngestion || runCorporateActionsIngestion;
   const revFn = handlers.runMonthlyRevenueIngestion || runMonthlyRevenueIngestion;
   const navFn = handlers.fetchAndIngestEtfDailyNav || fetchAndIngestEtfDailyNav;
@@ -90,6 +99,24 @@ async function runWeeklyLakehouseSync({ customDbPath, now = new Date(), handlers
     report.tdcc = normalizeWeeklySubtaskResult(res, { defaultError: 'TDCC_FAILED' });
   } catch (err) {
     report.tdcc.error = err?.message || String(err);
+  }
+
+  // Spec 0254 T1: 週同步後自動偵測近 12 週 TDCC 覆蓋斷崖 (< 500 檔)，觸發持倉／自選批次自癒
+  try {
+    const db = initSqliteLakehouseDb(customDbPath);
+    const gapWeeks = detectGapFn(db, { weeks: 12, minCoverageCount: 500 });
+    if (Array.isArray(gapWeeks) && gapWeeks.length > 0) {
+      report.tdccGapHealing.triggered = true;
+      report.tdccGapHealing.gapWeeks = gapWeeks;
+      const healSummary = await backfillGapFn(portfolioSymbols, {
+        dbPath: customDbPath,
+        tdccOnly: true,
+      });
+      report.tdccGapHealing.tdccSavedTotal = Number(healSummary?.tdccSavedTotal || 0);
+      report.tdccGapHealing.abortedByRateLimit = Boolean(healSummary?.abortedByRateLimit);
+    }
+  } catch (err) {
+    report.tdccGapHealing.error = err?.message || String(err);
   }
 
   try {

@@ -7,15 +7,11 @@ import { inferMarketType, resolveSymbolAndMarket } from './HeaderQueryBar';
 import { searchStockSuggestions } from '../../engine/stockNameResolver';
 import { TermTooltip } from '../common/TermTooltip';
 import { AiForceDashboardReport } from '../../types/aiForceDashboard';
-import { EXPORT_ACTIONS_CONFIG, ExportActionItem } from './HeaderExportBar';
 import {
-  triggerCsvDownload,
-  triggerHtmlDownload,
-  triggerPrintPdf,
-  triggerAllChartsDownload,
-} from '../../engine/exportReportPipeline';
-import { triggerDashboardCanvasPngDownload } from '../../engine/dashboardCanvasExporter';
-import { getInvestmentMemo } from '../../utils/investmentMemoStorage';
+  EXPORT_ACTIONS_CONFIG,
+  ExportActionItem,
+  executeDashboardExportAction,
+} from './HeaderExportBar';
 
 export type SystemBadgeType = 'AI_SCAN' | 'MAIN_FORCE' | 'MARKET_STATUS' | 'VOLATILITY';
 
@@ -296,32 +292,7 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
   const handleExportAction = (id: ExportActionItem['id']) => {
     setIsExportOpen(false);
     if (!report) return;
-    switch (id) {
-      case 'CSV':
-        triggerCsvDownload(report);
-        showExportToast('已匯出 CSV');
-        break;
-      case 'HTML':
-        triggerHtmlDownload(report);
-        showExportToast('已匯出 HTML 報告');
-        break;
-      case 'PDF':
-        triggerPrintPdf();
-        break;
-      case 'DASHBOARD_PNG': {
-        const memo = getInvestmentMemo(report.symbol);
-        Promise.resolve(triggerDashboardCanvasPngDownload(report, memo || undefined)).then((ok) => {
-          showExportToast(ok !== false ? '已下載決策快照 PNG' : '快照生成失敗');
-        });
-        break;
-      }
-      case 'ALL_CHARTS_PNG':
-        showExportToast('打包圖表中...');
-        triggerAllChartsDownload(report.symbol).then((count) => {
-          showExportToast(count > 0 ? `已匯出 ${count} 張圖表` : '無可匯出圖表');
-        });
-        break;
-    }
+    executeDashboardExportAction(id, report, showExportToast);
   };
 
   const handleSelectSymbol = (sym: string, mkt: MarketType) => {
@@ -818,11 +789,17 @@ export const HeaderMarketBar: React.FC<HeaderMarketBarProps> = ({
                       : data.intradayQuote.change < 0
                       ? directionalPalette.downColor
                       : directionalPalette.neutralColor;
+                  const intradayArrow =
+                    Number.isFinite(data.intradayQuote.changePercent) && Math.abs(data.intradayQuote.changePercent) >= 0.0001
+                      ? data.intradayQuote.changePercent > 0
+                        ? '▲ '
+                        : '▼ '
+                      : '';
                   return (
                     <span style={{ color: intradayColor, fontWeight: 700 }}>
                       {formatMarketMetric(data.intradayQuote.price, 2)} (
                       {Number.isFinite(data.intradayQuote.changePercent)
-                        ? `${data.intradayQuote.changePercent >= 0 ? '+' : ''}${data.intradayQuote.changePercent.toFixed(2)}%`
+                        ? `${intradayArrow}${data.intradayQuote.changePercent >= 0 ? '+' : ''}${data.intradayQuote.changePercent.toFixed(2)}%`
                         : '-'}
                       )
                     </span>

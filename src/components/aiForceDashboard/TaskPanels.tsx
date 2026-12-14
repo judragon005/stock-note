@@ -14,6 +14,7 @@ import type { AiForceDashboardReport, KlineCandleItem } from '../../types/aiForc
 import type { ColorThemeMode, HoldingPosition, LoanRecord, MarketType } from '../../types/stock';
 import { aggregateCandlesToTimeframe } from '../../engine/klineAggregationEngine';
 import { calculateStochasticKD } from '../../engine/technicalIndicatorEngine';
+import { calcCalendarDayGap, TDCC_GAP_THRESHOLD_DAYS } from '../../engine/aiForceMarketAssembly';
 
 export interface TaskPanelProps {
   report: AiForceDashboardReport;
@@ -1385,14 +1386,8 @@ export const RawDataView: React.FC<TaskPanelProps> = ({ report, colorTheme, mark
               <tbody>
                 {tdccHistoryDesc.map((row, idx) => {
                   const nextOlder = tdccHistoryDesc[idx + 1];
-                  const gapDays = nextOlder
-                    ? Math.round(
-                        Math.abs(
-                          Date.parse(`${row.date}T00:00:00Z`) - Date.parse(`${nextOlder.date}T00:00:00Z`)
-                        ) / 86400000
-                      )
-                    : null;
-                  const isGap = gapDays !== null && gapDays > 11;
+                  const gapDays = nextOlder ? calcCalendarDayGap(row.date, nextOlder.date) : null;
+                  const isGap = gapDays !== null && gapDays > TDCC_GAP_THRESHOLD_DAYS;
                   return (
                     <tr
                       key={row.date}

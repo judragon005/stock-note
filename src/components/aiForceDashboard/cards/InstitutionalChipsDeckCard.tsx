@@ -47,15 +47,13 @@ export const InstitutionalChipsDeckCard: React.FC<InstitutionalChipsDeckCardProp
         fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {/* 頂帶：原 Card 15 籌碼異動摘要 */}
+      {/* 頂帶：原 Card 15 籌碼異動摘要 (零流失映射) */}
       <div
         data-testid="m3-chips-summary-strip"
         style={{
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '8px',
+          flexDirection: 'column',
+          gap: '6px',
           padding: '8px 12px',
           borderRadius: '8px',
           background: '#18181b',
@@ -63,42 +61,99 @@ export const InstitutionalChipsDeckCard: React.FC<InstitutionalChipsDeckCardProp
           fontSize: '12px',
         }}
       >
-        {isUs ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <span style={{ color: '#fafafa', fontWeight: 700 }}>機構量價摘要</span>
-            <span style={{ color: '#a1a1aa' }}>
-              {summaryData.usMicroNote || summaryData.verdictNote}
-            </span>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <span style={{ color: '#82828b' }}>
-              外資 <strong style={{ color: netColor(summaryData.foreignNetShares) }}>{formatNet(summaryData.foreignNetShares)}</strong>
-            </span>
-            <span style={{ color: '#82828b' }}>
-              投信 <strong style={{ color: netColor(summaryData.trustNetShares) }}>{formatNet(summaryData.trustNetShares)}</strong>
-            </span>
-            <span style={{ color: '#82828b' }}>
-              自營 <strong style={{ color: netColor(summaryData.dealerNetShares) }}>{formatNet(summaryData.dealerNetShares)}</strong>
-            </span>
-            <span style={{ color: '#82828b' }}>
-              合計 <strong style={{ color: netColor(summaryData.threeInstitutionsTotal) }}>{formatNet(summaryData.threeInstitutionsTotal)} 張</strong>
-            </span>
-          </div>
-        )}
-        <span
+        <div
           style={{
-            padding: '2px 8px',
-            borderRadius: '6px',
-            background: '#111114',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            color: '#fafafa',
-            fontWeight: 700,
-            fontSize: '12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px',
           }}
         >
-          {summaryData.conclusionBadge}
-        </span>
+          {isUs ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <span style={{ color: '#fafafa', fontWeight: 700 }}>機構量價摘要</span>
+              {summaryData.usMicroMetrics?.rvol !== undefined && (
+                <span style={{ color: '#82828b' }}>
+                  量比 <strong style={{ color: '#fafafa' }}>{summaryData.usMicroMetrics.rvol.toFixed(2)}x</strong>
+                </span>
+              )}
+              {summaryData.usMicroMetrics?.vwapBiasPct !== undefined && (
+                <span style={{ color: '#82828b' }}>
+                  VWAP 乖離{' '}
+                  <strong style={{ color: netColor(summaryData.usMicroMetrics.vwapBiasPct) }}>
+                    {summaryData.usMicroMetrics.vwapBiasPct > 0
+                      ? '▲ '
+                      : summaryData.usMicroMetrics.vwapBiasPct < 0
+                      ? '▼ '
+                      : ''}
+                    {summaryData.usMicroMetrics.vwapBiasPct >= 0 ? '+' : ''}
+                    {summaryData.usMicroMetrics.vwapBiasPct.toFixed(2)}%
+                  </strong>
+                </span>
+              )}
+              {summaryData.usMicroMetrics?.mfiScore !== undefined && (
+                <span style={{ color: '#82828b' }}>
+                  MFI <strong style={{ color: '#fafafa' }}>{Math.round(summaryData.usMicroMetrics.mfiScore)}</strong>
+                </span>
+              )}
+              {summaryData.usMicroMetrics?.atrValue !== undefined && (
+                <span style={{ color: '#82828b' }}>
+                  ATR <strong style={{ color: '#fafafa' }}>{summaryData.usMicroMetrics.atrValue.toFixed(2)}</strong>
+                </span>
+              )}
+              <span style={{ color: '#a1a1aa' }}>
+                {summaryData.usMicroNote || summaryData.verdictNote}
+              </span>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <span style={{ color: '#82828b' }}>
+                外資 <strong style={{ color: netColor(summaryData.foreignNetShares) }}>{formatNet(summaryData.foreignNetShares)}</strong>
+                {summaryData.foreignConsecutiveDays ? ` (連${summaryData.foreignConsecutiveDays > 0 ? '買' : '賣'}${Math.abs(summaryData.foreignConsecutiveDays)}日)` : ''}
+              </span>
+              <span style={{ color: '#82828b' }}>
+                投信 <strong style={{ color: netColor(summaryData.trustNetShares) }}>{formatNet(summaryData.trustNetShares)}</strong>
+                {summaryData.trustConsecutiveDays ? ` (連${summaryData.trustConsecutiveDays > 0 ? '買' : '賣'}${Math.abs(summaryData.trustConsecutiveDays)}日)` : ''}
+              </span>
+              <span style={{ color: '#82828b' }}>
+                自營 <strong style={{ color: netColor(summaryData.dealerNetShares) }}>{formatNet(summaryData.dealerNetShares)}</strong>
+              </span>
+              <span style={{ color: '#82828b' }}>
+                合計 <strong style={{ color: netColor(summaryData.threeInstitutionsTotal) }}>{formatNet(summaryData.threeInstitutionsTotal)} 張</strong>
+              </span>
+            </div>
+          )}
+          <span
+            style={{
+              padding: '2px 8px',
+              borderRadius: '6px',
+              background: '#111114',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              color: '#fafafa',
+              fontWeight: 700,
+              fontSize: '12px',
+            }}
+          >
+            {summaryData.conclusionBadge}
+          </span>
+        </div>
+
+        {!isUs && (summaryData.verdictNote || summaryData.marginBalance !== undefined || summaryData.shortBalance !== undefined) && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', color: '#a1a1aa' }}>
+            {summaryData.verdictNote && <span>{summaryData.verdictNote}</span>}
+            {summaryData.marginBalance !== undefined && (
+              <span style={{ color: '#82828b' }}>
+                融資餘額 <strong style={{ color: '#fafafa' }}>{summaryData.marginBalance.toLocaleString()} 張</strong>
+              </span>
+            )}
+            {summaryData.shortBalance !== undefined && (
+              <span style={{ color: '#82828b' }}>
+                融券餘額 <strong style={{ color: '#fafafa' }}>{summaryData.shortBalance.toLocaleString()} 張</strong>
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 主體：Card 08 三大法人 20 日 / 美股微觀結構 */}

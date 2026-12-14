@@ -418,6 +418,10 @@ function mergeCookies(existingCookieStr, res) {
     .join('; ');
 }
 
+function isRateLimitResponse(res) {
+  return Boolean(res && (res.status === 403 || res.status === 429));
+}
+
 /**
  * 透過 TDCC 官方免費歷史查詢介面 (qryStock) 補齊單一標的近 N 週（最高 51 週）歷史集保
  * Spec 0245 T09: 支援官方發布日期差集補抓、逐週回呼即時落盤、單週暫態重試與 Cookie/Token 動態續期
@@ -446,7 +450,7 @@ async function fetchSymbolTdccHistoryFromOfficial(
       },
     });
     if (!initRes || !initRes.ok || typeof initRes.text !== 'function') {
-      const rateLimited = Boolean(initRes && (initRes.status === 403 || initRes.status === 429));
+      const rateLimited = isRateLimitResponse(initRes);
       return { cookies: '', synToken: '', firDate: '', dates: [], rateLimited };
     }
     const cookies = mergeCookies('', initRes);
@@ -507,7 +511,7 @@ async function fetchSymbolTdccHistoryFromOfficial(
           },
           body: body.toString(),
         });
-        if (postRes && (postRes.status === 403 || postRes.status === 429)) {
+        if (isRateLimitResponse(postRes)) {
           hitRateLimit = true;
           break;
         }
@@ -539,6 +543,10 @@ async function fetchSymbolTdccHistoryFromOfficial(
         }
         if (attempt < maxRetries && !signal?.aborted) {
           const refreshed = await initSession();
+          if (refreshed.rateLimited) {
+            hitRateLimit = true;
+            break;
+          }
           if (refreshed.synToken) {
             cookies = refreshed.cookies;
             synToken = refreshed.synToken;
@@ -665,6 +673,9 @@ async function backfillSymbolTdccHistory(
       timeoutMs: options?.timeoutMs ?? 15000,
       headers: { Accept: 'application/json', 'User-Agent': 'StockTracker/1.0 (local-sync)' },
     });
+    if (isRateLimitResponse(res)) {
+      return { savedCount: 0, rateLimited: true };
+    }
     if (!res || !res.ok || typeof res.json !== 'function') return { savedCount: 0 };
 
     const json = await res.json();

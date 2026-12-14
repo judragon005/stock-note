@@ -411,5 +411,108 @@ describe('Ticket 06 - 台灣集保結算所 (TDCC) 股權分散與千張大戶�
       expect(res1.savedCount).toBe(1);
       expect(res2.skipped).toBe(true);
     });
+
+    it('T1-5: runWeeklyLakehouseSync 偵測到 TDCC 結構性漏週時應自動觸發持倉批次自癒', async () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { runWeeklyLakehouseSync } = require('../../scripts/market-sync/weekly-lakehouse-sync.cjs');
+
+      closeSqliteDb();
+      initSqliteLakehouseDb(testDbPath);
+
+      const healCalls: Array<{ symbols: any; opts: any }> = [];
+      const report = await runWeeklyLakehouseSync({
+        customDbPath: testDbPath,
+        portfolioSymbols: ['0050', '2330'],
+        handlers: {
+          runTdccIngestion: async () => ({ savedCount: 2338 }),
+          detectTdccGapWeeks: () => [{ date: '2026-12-04', count: 27 }],
+          backfillPortfolioSeries: async (syms: any, opts: any) => {
+            healCalls.push({ symbols: syms, opts });
+            return { tdccSavedTotal: 2, abortedByRateLimit: false };
+          },
+          runCorporateActionsIngestion: async () => ({ savedCount: 10 }),
+          runMonthlyRevenueIngestion: async () => ({ savedCount: 100 }),
+          fetchAndIngestEtfDailyNav: async () => ({ count: 50 }),
+          fetchAndIngestTwseEtfOpenApiMeta: async () => ({ savedCount: 50 }),
+        },
+      });
+
+      expect(report.ok).toBe(true);
+      expect(report.tdccGapHealing.triggered).toBe(true);
+      expect(report.tdccGapHealing.gapWeeks).toEqual([{ date: '2026-12-04', count: 27 }]);
+      expect(report.tdccGapHealing.tdccSavedTotal).toBe(2);
+      expect(healCalls).toHaveLength(1);
+      expect(healCalls[0].symbols).toEqual(['0050', '2330']);
+      expect(healCalls[0].opts.tdccOnly).toBe(true);
+      closeSqliteDb();
+    });
+
+    it('T1-6: FinMind 備援遇 HTTP 429 應明確標記 rateLimited: true', async () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { backfillSymbolTdccHistory } = require('../../scripts/market-sync/ingest-tw-tdcc.cjs');
+
+      closeSqliteDb();
+      initSqliteLakehouseDb(testDbPath);
+
+      const mockFetcher = async (url: string) => {
+        if (url.includes('tdcc.com.tw')) {
+          return { ok: false, status: 503, text: async () => '' };
+        }
+        return { ok: false, status: 429, json: async () => ({}) };
+      };
+
+      const res = await backfillSymbolTdccHistory('2330', 12, testDbPath, mockFetcher);
+      expect(res.savedCount).toBe(0);
+      expect(res.rateLimited).toBe(true);
+      closeSqliteDb();
+    });
+
+    it('T1-7: POST /api/market/tdcc-backfill 遇無效 URL 編碼時應回傳 HTTP 400 而非拋錯崩潰', async () => {
+      const { initSqliteLakehouseDb, closeSqliteDb } = require('../../scripts/market-sync/sqlite-db-core.cjs');
+      const { createMarketApiMiddleware } = require('../../scripts/market-sync/vite-market-middleware.cjs');
+
+      closeSqliteDb();
+      initSqliteLakehouseDb(testDbPath);
+      const middleware = createMarketApiMiddleware(testDbPath);
+
+      let statusCode = 0;
+      let bodyText = '';
+      const req: any = { method: 'POST', url: '/api/market/tdcc-backfill/%E0%A4%A' };
+      const res: any = {
+        writeHead: (code: number) => {
+          statusCode = code;
+        },
+        end: (payload: string) => {
+          bodyText = payload;
+        },
+      };
+
+      middleware(req, res, () => {});
+      expect(statusCode).toBe(400);
+      expect(bodyText).toContain('INVALID_TW_SYMBOL');
+      closeSqliteDb();
+    });
+
+    it('T1-8: shouldTriggerMarketCatchup 與 evaluateWeeklyLaneDecision 於 tdcc.isStale=false 但存在 gapWeeks 時仍應觸發補漏', () => {
+      const { shouldTriggerMarketCatchup } = require('../../scripts/market-sync/vite-market-middleware.cjs');
+      const { evaluateWeeklyLaneDecision } = require('../../scripts/market-sync/nas-autonomous-scheduler.cjs');
+
+      const freshnessWithGap = {
+        tw: { isStale: false },
+        us: { isStale: false },
+        tdcc: { isStale: false, gapWeeks: [{ date: '2026-12-04', count: 27 }] },
+        revenue: { isStale: false },
+      };
+
+      expect(shouldTriggerMarketCatchup(freshnessWithGap, { hasGaps: false })).toBe(true);
+      const decision = evaluateWeeklyLaneDecision(
+        { dayOfWeek: 3, hour: 15, isoDate: '2026-12-16' },
+        freshnessWithGap,
+        { lanes: {} },
+        3
+      );
+      expect(decision.run).toBe(true);
+      expect(decision.reason).toBe('WEEKLY_DATA_STALE');
+    });
   });
 });

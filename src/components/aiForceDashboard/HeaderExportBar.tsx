@@ -56,6 +56,43 @@ export function resolveExportBarTexts(
   return { sourcesText, rangeText };
 }
 
+/**
+ * 共用戰情室報告匯出執行器 (Spec 0254 收斂去重，供 HeaderMarketBar 與 HeaderExportBar 複用)
+ */
+export function executeDashboardExportAction(
+  id: ExportActionItem['id'],
+  report: AiForceDashboardReport,
+  onFeedback: (msg: string) => void
+): void {
+  switch (id) {
+    case 'CSV':
+      triggerCsvDownload(report);
+      onFeedback('已匯出安全 CSV 數據報表');
+      break;
+    case 'HTML':
+      triggerHtmlDownload(report);
+      onFeedback('已生成並下載獨立 HTML 總結報告');
+      break;
+    case 'PDF':
+      triggerPrintPdf();
+      break;
+    case 'DASHBOARD_PNG': {
+      const memo = getInvestmentMemo(report.symbol);
+      Promise.resolve(triggerDashboardCanvasPngDownload(report, memo || undefined)).then((ok) => {
+        onFeedback(ok !== false ? '已生成並下載高解析度 1920x1080 決策快照圖檔 (PNG)' : '快照生成失敗，請稍後再試');
+      });
+      break;
+    }
+    case 'ALL_CHARTS_PNG': {
+      onFeedback('正在為您掃描並打包所有圖表快照...');
+      triggerAllChartsDownload(report.symbol).then((count) => {
+        onFeedback(count > 0 ? `已成功匯出 ${count} 張圖表 PNG 圖檔` : '未偵測到可匯出之圖表元素');
+      });
+      break;
+    }
+  }
+}
+
 export const HeaderExportBar: React.FC<HeaderExportBarProps> = ({
   report,
   sourcesText: customSourcesText,
@@ -80,41 +117,7 @@ export const HeaderExportBar: React.FC<HeaderExportBarProps> = ({
 
 
   const handleAction = (id: ExportActionItem['id']) => {
-    switch (id) {
-      case 'CSV':
-        triggerCsvDownload(report);
-        showToast('已匯出安全 CSV 數據報表');
-        break;
-      case 'HTML':
-        triggerHtmlDownload(report);
-        showToast('已生成並下載獨立 HTML 總結報告');
-        break;
-      case 'PDF':
-        triggerPrintPdf();
-        break;
-      case 'DASHBOARD_PNG': {
-        const memo = getInvestmentMemo(report.symbol);
-        Promise.resolve(triggerDashboardCanvasPngDownload(report, memo || undefined)).then((ok) => {
-          if (ok !== false) {
-            showToast('已生成並下載高解析度 1920x1080 決策快照圖檔 (PNG)');
-          } else {
-            showToast('快照生成失敗，請稍後再試');
-          }
-        });
-        break;
-      }
-      case 'ALL_CHARTS_PNG': {
-        showToast('正在為您掃描並打包所有圖表快照...');
-        triggerAllChartsDownload(report.symbol).then((count) => {
-          if (count > 0) {
-            showToast(`已成功匯出 ${count} 張圖表 PNG 圖檔`);
-          } else {
-            showToast('未偵測到可匯出之圖表元素');
-          }
-        });
-        break;
-      }
-    }
+    executeDashboardExportAction(id, report, showToast);
   };
 
   const showToast = (msg: string) => {

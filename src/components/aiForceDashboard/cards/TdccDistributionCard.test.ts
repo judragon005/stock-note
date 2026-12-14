@@ -476,6 +476,17 @@ describe('TdccDistributionCard - TDD Unit Tests', () => {
       expect(busyHtml).toContain('data-testid="tdcc-backfilling-badge"');
       expect(busyHtml).toContain('補齊中...');
       expect(busyHtml).not.toContain('data-testid="btn-tdcc-backfill"');
+
+      // 台股僅有 1 筆或 0 筆資料時也應顯示手動補齊鈕
+      const singleHtml = renderToStaticMarkup(
+        React.createElement(TdccDistributionCard, {
+          data: { ...data, history: [data.history[0]], hasDateGaps: false, missingWeekDates: [] },
+          colorTheme: 'taiwan',
+          isBackfilling: false,
+          onTriggerBackfill: () => {},
+        })
+      );
+      expect(singleHtml).toContain('data-testid="btn-tdcc-backfill"');
     });
   });
 });

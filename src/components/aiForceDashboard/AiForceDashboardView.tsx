@@ -32,29 +32,16 @@ import { TechnicalResonanceCard } from './cards/TechnicalResonanceCard';
 import { aggregateCandlesToTimeframe, type KlineTimeframe } from '../../engine/klineAggregationEngine';
 import { buildTechnicalResonance } from '../../engine/technicalResonanceEngine';
 import type { SubchartIndicatorMode } from '../../types/aiForceDashboard';
-import { AiDecisionCoreCard } from './cards/AiDecisionCoreCard';
-import { MultiDimensionRadarCard } from './cards/MultiDimensionRadarCard';
 import { VolumeProfileCard } from './cards/VolumeProfileCard';
-import { RiskSpiderCard } from './cards/RiskSpiderCard';
 import { ForecastConeCard } from './cards/ForecastConeCard';
 import { VwapCostStructureCard } from './cards/VwapCostStructureCard';
-import { InstitutionalFlowCard } from './cards/InstitutionalFlowCard';
-import { DayTradeRiskCard } from './cards/DayTradeRiskCard';
-import { HealthSummaryCard } from './cards/HealthSummaryCard';
-import { DynamicSignalsCard } from './cards/DynamicSignalsCard';
-import { AiConfidenceCard } from './cards/AiConfidenceCard';
-import { EnergySentimentTwinCard } from './cards/EnergySentimentTwinCard';
 import { ValuationMetricsCard } from './cards/ValuationMetricsCard';
-import { ChipsSummaryCard } from './cards/ChipsSummaryCard';
-import { ForceDistributionCard } from './cards/ForceDistributionCard';
-import { BullBearStrengthCard } from './cards/BullBearStrengthCard';
 import { MainForceVerdictCard } from './cards/MainForceVerdictCard';
 import { TdccDistributionCard } from './cards/TdccDistributionCard';
 import { MonthlyRevenueCard } from './cards/MonthlyRevenueCard';
 import { InstitutionalChipsDeckCard } from './cards/InstitutionalChipsDeckCard';
 import { DualRadarHealthCard } from './cards/DualRadarHealthCard';
 import { MomentumDayTradeCard } from './cards/MomentumDayTradeCard';
-import { HeaderExportBar } from './HeaderExportBar';
 import { TaskViewsSwitcher } from './TaskViewsSwitcher';
 import { TechnicalAlertsView, RawDataView } from './TaskPanels';
 import { resolveOfficialSecurityName } from '../../engine/stockNameResolver';
@@ -73,6 +60,7 @@ export const ENRICHMENT_POLL_DELAYS_MS = [1500, 2500, 3500, 4000, 4000] as const
 
 export interface SymbolRequestGuard {
   next: () => number;
+  current: () => number;
   isCurrent: (requestId: number) => boolean;
 }
 
@@ -86,8 +74,60 @@ export function createSymbolRequestGuard(): SymbolRequestGuard {
       latestId += 1;
       return latestId;
     },
+    current: () => latestId,
     isCurrent: (requestId: number) => requestId === latestId,
   };
+}
+
+/**
+ * Spec 0254 T2: 受控退避輪詢排程器，涵蓋 15.5s 後端補齊視窗並支援切換標的即時中止
+ */
+export function startEnrichmentPolling({
+  delaysMs = ENRICHMENT_POLL_DELAYS_MS,
+  isActive,
+  onTick,
+  onComplete,
+}: {
+  delaysMs?: readonly number[];
+  isActive: () => boolean;
+  onTick: (attemptIdx: number) => Promise<boolean>;
+  onComplete: () => void;
+}): () => void {
+  let timerId: ReturnType<typeof setTimeout> | null = null;
+  let cancelled = false;
+
+  const cancel = () => {
+    cancelled = true;
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  };
+
+  const scheduleNext = (attemptIdx: number) => {
+    if (cancelled || !isActive() || attemptIdx >= delaysMs.length) {
+      if (!cancelled && isActive()) onComplete();
+      return;
+    }
+    timerId = setTimeout(async () => {
+      timerId = null;
+      if (cancelled || !isActive()) return;
+      try {
+        const shouldContinue = await onTick(attemptIdx);
+        if (cancelled || !isActive()) return;
+        if (shouldContinue && attemptIdx + 1 < delaysMs.length) {
+          scheduleNext(attemptIdx + 1);
+        } else {
+          onComplete();
+        }
+      } catch {
+        if (!cancelled && isActive()) onComplete();
+      }
+    }, delaysMs[attemptIdx]);
+  };
+
+  scheduleNext(0);
+  return cancel;
 }
 
 export interface AiForceDashboardViewProps {
@@ -118,7 +158,7 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
   const [macroMaintenanceRatio, setMacroMaintenanceRatio] = useState<number | undefined>(undefined);
   const [isTdccBackfilling, setIsTdccBackfilling] = useState(false);
   const requestGuardRef = useRef(createSymbolRequestGuard());
-  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pollCancelRef = useRef<(() => void) | null>(null);
   const advancedDrawerRef = useRef<HTMLDivElement | null>(null);
   const mountedRef = useRef(true);
 
@@ -126,9 +166,9 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (pollTimerRef.current) {
-        clearTimeout(pollTimerRef.current);
-        pollTimerRef.current = null;
+      if (pollCancelRef.current) {
+        pollCancelRef.current();
+        pollCancelRef.current = null;
       }
     };
   }, []);
@@ -161,9 +201,9 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
 
   const loadDataForSymbol = async (targetSymbol: string, targetMarket: MarketType) => {
     const requestId = requestGuardRef.current.next();
-    if (pollTimerRef.current) {
-      clearTimeout(pollTimerRef.current);
-      pollTimerRef.current = null;
+    if (pollCancelRef.current) {
+      pollCancelRef.current();
+      pollCancelRef.current = null;
     }
     setIsLoading(true);
     setIsTdccBackfilling(false);
@@ -301,6 +341,29 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
         candles = res?.candles || [];
       }
 
+      const buildReportOptions = (
+        statusTag: 'NORMAL' | 'ATTENTION' | 'DISPOSITION' | undefined,
+        override?: Partial<GenerateReportOptions>
+      ): GenerateReportOptions => ({
+        statusTag,
+        currency: targetMarket === 'US' ? 'USD' : 'TWD',
+        volumeUnit: targetMarket === 'US' ? '股' : '張',
+        marginData,
+        tdccRecords,
+        revenueRecords,
+        us13fData,
+        etfMeta: etfMetaData,
+        metaType: lakehouseMetaType,
+        quarterlyFinancials: quarterlyFinancialsData,
+        valuationData: quarterlyValuationData,
+        macroData,
+        pledge: pledgeData,
+        etfNav: etfNavData,
+        etfNavHistory: etfNavHistoryData,
+        corporateActions: corporateActionsData,
+        ...override,
+      });
+
       // ⚡ 階段一：若日 K 在庫 (>= 1 根)，0.3 秒立即首屏渲染，結束等待 (Spec 0197 Ticket 03)
       if (candles.length >= 1) {
         const firstPaintReport = generateAiForceReportFromCandles(
@@ -311,24 +374,7 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
           undefined,
           institutionalRecords,
           undefined,
-          {
-            statusTag: lakehouseMetaStatus ?? (targetMarket === 'TW' ? 'NORMAL' : undefined),
-            currency: targetMarket === 'US' ? 'USD' : 'TWD',
-            volumeUnit: targetMarket === 'US' ? '股' : '張',
-            marginData,
-            tdccRecords,
-            revenueRecords,
-            us13fData,
-            etfMeta: etfMetaData,
-            metaType: lakehouseMetaType,
-            quarterlyFinancials: quarterlyFinancialsData,
-            valuationData: quarterlyValuationData,
-            macroData,
-            pledge: pledgeData,
-            etfNav: etfNavData,
-            etfNavHistory: etfNavHistoryData,
-            corporateActions: corporateActionsData,
-          }
+          buildReportOptions(lakehouseMetaStatus ?? (targetMarket === 'TW' ? 'NORMAL' : undefined))
         );
         firstPaintReport.marketBar.dataSourceText = `本地盤後歷史資料庫 (共 ${candles.length} 日 K)`;
         if (!requestGuardRef.current.isCurrent(requestId)) return;
@@ -449,24 +495,7 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
           quote || undefined,
           institutionalRecords,
           undefined,
-          {
-            statusTag: targetMarket === 'TW' ? resolvedStatusTag : undefined,
-            currency: targetMarket === 'US' ? 'USD' : 'TWD',
-            volumeUnit: targetMarket === 'US' ? '股' : '張',
-            marginData,
-            tdccRecords,
-            revenueRecords,
-            us13fData,
-            etfMeta: etfMetaData,
-            metaType: lakehouseMetaType,
-            quarterlyFinancials: quarterlyFinancialsData,
-            valuationData: quarterlyValuationData,
-            macroData,
-            pledge: pledgeData,
-            etfNav: etfNavData,
-            etfNavHistory: etfNavHistoryData,
-            corporateActions: corporateActionsData,
-          }
+          buildReportOptions(targetMarket === 'TW' ? resolvedStatusTag : undefined)
         );
         if (!quote && targetMarket === 'TW') {
           fullReport.marketBar.dataSourceText = `本地盤後歷史資料庫 (共 ${candles.length} 日 K)`;
@@ -476,65 +505,58 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
         // Spec 0254 T2: 退避輪詢拉齊至 15.5s (完整覆蓋後端 15s 背景補齊時窗) 並在完成後熱重繪
         if (enrichmentPending) {
           setIsTdccBackfilling(targetMarket === 'TW');
-          const pollEnrichment = (attemptIdx: number) => {
-            if (attemptIdx >= ENRICHMENT_POLL_DELAYS_MS.length) {
-              if (mountedRef.current && requestGuardRef.current.isCurrent(requestId)) {
-                setIsTdccBackfilling(false);
-              }
-              return;
-            }
-            pollTimerRef.current = setTimeout(async () => {
-              if (!mountedRef.current || !requestGuardRef.current.isCurrent(requestId)) return;
-              try {
-                const refreshed = await loadSymbolFullLakehouseData(targetSymbol, targetMarket);
-                if (!mountedRef.current || !requestGuardRef.current.isCurrent(requestId)) return;
-                if (!refreshed || refreshed.candles.length === 0) {
-                  setIsTdccBackfilling(false);
-                  return;
-                }
-                const hydratedReport = generateAiForceReportFromCandles(
-                  targetSymbol,
-                  resolvedName,
-                  targetMarket,
-                  refreshed.candles,
-                  quote || undefined,
-                  refreshed.institutionalRecords || institutionalRecords,
-                  undefined,
-                  {
-                    statusTag: targetMarket === 'TW' ? resolvedStatusTag : undefined,
-                    currency: targetMarket === 'US' ? 'USD' : 'TWD',
-                    volumeUnit: targetMarket === 'US' ? '股' : '張',
-                    marginData,
-                    tdccRecords: refreshed.tdccRecords || tdccRecords,
-                    revenueRecords: refreshed.revenueRecords || revenueRecords,
-                    us13fData: refreshed.us13fData || us13fData,
-                    etfMeta: refreshed.etfMeta || etfMetaData,
-                    metaType: refreshed.meta?.type || lakehouseMetaType,
-                    quarterlyFinancials: refreshed.quarterlyFinancials || quarterlyFinancialsData,
-                    valuationData: refreshed.valuation
-                      ? { ...(quarterlyValuationData || {}), ...refreshed.valuation }
-                      : quarterlyValuationData,
-                    macroData: refreshed.macro || macroData,
-                    pledge: refreshed.pledge || pledgeData,
-                    etfNav: refreshed.etfNav || etfNavData,
-                    etfNavHistory: refreshed.etfNavHistory || etfNavHistoryData,
-                    corporateActions: refreshed.corporateActions || corporateActionsData,
-                  }
-                );
-                setReport(hydratedReport);
-                if (refreshed.enrichmentPending && attemptIdx + 1 < ENRICHMENT_POLL_DELAYS_MS.length) {
-                  pollEnrichment(attemptIdx + 1);
-                } else {
-                  setIsTdccBackfilling(false);
-                }
-              } catch {
-                if (mountedRef.current && requestGuardRef.current.isCurrent(requestId)) {
-                  setIsTdccBackfilling(false);
-                }
-              }
-            }, ENRICHMENT_POLL_DELAYS_MS[attemptIdx]);
-          };
-          pollEnrichment(0);
+          const cancelPoll = startEnrichmentPolling({
+            isActive: () => mountedRef.current && requestGuardRef.current.isCurrent(requestId),
+            onTick: async () => {
+              const refreshed = await loadSymbolFullLakehouseData(targetSymbol, targetMarket);
+              if (!mountedRef.current || !requestGuardRef.current.isCurrent(requestId)) return false;
+              if (!refreshed || refreshed.candles.length === 0) return false;
+              const refreshedMarginData =
+                refreshed.marginBalance !== undefined ||
+                refreshed.shortBalance !== undefined ||
+                refreshed.dayTradeRate !== undefined ||
+                refreshed.sblBalance !== undefined
+                  ? {
+                      marginBalance: refreshed.marginBalance ?? marginData?.marginBalance,
+                      shortBalance: refreshed.shortBalance ?? marginData?.shortBalance,
+                      dayTradeRate: refreshed.dayTradeRate ?? marginData?.dayTradeRate,
+                      sblBalance: refreshed.sblBalance ?? marginData?.sblBalance,
+                      marginBalanceChange: refreshed.marginBalanceChange ?? marginData?.marginBalanceChange,
+                      shortBalanceChange: refreshed.shortBalanceChange ?? marginData?.shortBalanceChange,
+                    }
+                  : marginData;
+              const hydratedReport = generateAiForceReportFromCandles(
+                targetSymbol,
+                resolvedName,
+                targetMarket,
+                refreshed.candles,
+                quote || undefined,
+                refreshed.institutionalRecords || institutionalRecords,
+                undefined,
+                buildReportOptions(targetMarket === 'TW' ? resolvedStatusTag : undefined, {
+                  marginData: refreshedMarginData,
+                  tdccRecords: refreshed.tdccRecords || tdccRecords,
+                  revenueRecords: refreshed.revenueRecords || revenueRecords,
+                  us13fData: refreshed.us13fData || us13fData,
+                  etfMeta: refreshed.etfMeta || etfMetaData,
+                  metaType: refreshed.meta?.type || lakehouseMetaType,
+                  quarterlyFinancials: refreshed.quarterlyFinancials || quarterlyFinancialsData,
+                  valuationData: refreshed.valuation
+                    ? { ...(quarterlyValuationData || {}), ...refreshed.valuation }
+                    : quarterlyValuationData,
+                  macroData: refreshed.macro || macroData,
+                  pledge: refreshed.pledge || pledgeData,
+                  etfNav: refreshed.etfNav || etfNavData,
+                  etfNavHistory: refreshed.etfNavHistory || etfNavHistoryData,
+                  corporateActions: refreshed.corporateActions || corporateActionsData,
+                })
+              );
+              setReport(hydratedReport);
+              return Boolean(refreshed.enrichmentPending);
+            },
+            onComplete: () => setIsTdccBackfilling(false),
+          });
+          pollCancelRef.current = cancelPoll;
         }
       } else {
         const fallback = createDefaultAiForceReport(targetSymbol, resolvedName, targetMarket, quote?.price);
@@ -603,12 +625,18 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
 
   const handleManualTdccBackfill = async () => {
     if (market !== 'TW' || isTdccBackfilling) return;
+    const targetSym = symbol;
+    const targetMkt = market;
+    const startReqId = requestGuardRef.current.current();
     setIsTdccBackfilling(true);
     try {
-      await requestManualTdccBackfill(symbol);
-      await loadDataForSymbol(symbol, market);
+      const res = await requestManualTdccBackfill(targetSym);
+      if (!mountedRef.current || !requestGuardRef.current.isCurrent(startReqId)) return;
+      if (res && !res.inFlight && !res.rateLimited && res.savedCount > 0) {
+        await loadDataForSymbol(targetSym, targetMkt);
+      }
     } finally {
-      if (mountedRef.current) {
+      if (mountedRef.current && requestGuardRef.current.isCurrent(startReqId)) {
         setIsTdccBackfilling(false);
       }
     }
@@ -626,21 +654,6 @@ export const AiForceDashboardView: React.FC<AiForceDashboardViewProps> = ({
     activeTab === 'TASK_2_TECHNICAL_ALERTS' || activeTab === 'TASK_5_RAW_DATA'
       ? activeTab
       : 'TASK_1_COMPREHENSIVE';
-
-  // 保留匯入模組參照確保舊元件持續納管
-  void AiDecisionCoreCard;
-  void MultiDimensionRadarCard;
-  void RiskSpiderCard;
-  void InstitutionalFlowCard;
-  void DayTradeRiskCard;
-  void HealthSummaryCard;
-  void DynamicSignalsCard;
-  void AiConfidenceCard;
-  void EnergySentimentTwinCard;
-  void ChipsSummaryCard;
-  void ForceDistributionCard;
-  void BullBearStrengthCard;
-  void HeaderExportBar;
 
   return (
     <div
